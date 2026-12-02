@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="NLP 课程学习助手：基于 Graph-RAG、个性化引导与多步工具调用的教育 AI Agent。">
+  <meta name="theme-color" content="#111619">
+  <title>NLP 课程学习助手 · cosmos4ever</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body class="case-body">
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="header case-header">
+    <a class="brand" href="index.html"><span class="brand-icon">✳</span> cosmos4ever<span class="brand-dot">.</span></a>
+    <nav aria-label="项目导航"><a href="#product">产品</a><a href="#system">系统</a><a href="#evaluation">评测</a></nav>
+    <a class="back-link" href="index.html">← 返回首页</a>
+  </header>
+  <main id="main" class="case-main">
+    <section class="case-hero">
+      <p class="eyebrow">EDUCATION AI · GRAPH-RAG / AGENT</p>
+      <div class="case-hero-grid">
+        <div>
+          <h1>NLP 课程<br><span>学习助手。</span></h1>
+          <p class="case-lead">不是要求学习者先想清楚要调用哪个功能，而是从“我现在该怎么学”出发，通过个性化引导、证据检索和专项工具，把模糊目标转成可执行的学习步骤。</p>
+          <div class="case-actions">
+            <a class="primary" href="https://nlp-rag-learning-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">体验在线 Demo <span>↗</span></a>
+            <a class="outline-button" href="https://github.com/cosmos4ever-eva/NLP-RAG-Learning-Assistant" target="_blank" rel="noopener noreferrer">查看 GitHub <span>↗</span></a>
+          </div>
+        </div>
+        <aside class="case-summary" aria-label="项目摘要">
+          <div><span>角色</span><strong>产品设计 · Agent 工作流 · RAG 评测</strong></div>
+          <div><span>核心能力</span><strong>个性化引导 · 课程证据 · 学练诊推</strong></div>
+          <div><span>技术</span><strong>DeepSeek · LangGraph · TF-IDF · 知识图谱</strong></div>
+          <div><span>状态</span><strong class="live-text">● 公开 Demo 已上线</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="case-section" id="product">
+      <div class="case-section-title"><span>01</span><div><p class="eyebrow">PRODUCT DECISION</p><h2>先帮助学习者确定方向，<br>再开始调用工具。</h2></div></div>
+      <div class="case-grid three-columns">
+        <article class="insight-card"><span class="card-number">01</span><h3>低门槛进入</h3><p>学习目标改为可选输入。学习者可以说明想学的内容，也可以直接让系统依据学习阶段、可用时间与历史记录推荐。</p></article>
+        <article class="insight-card"><span class="card-number">02</span><h3>计划可理解</h3><p>复合目标不再堆成一段长回答，而是拆成清晰的步骤卡片，说明每一步为什么做、会使用哪个能力。</p></article>
+        <article class="insight-card"><span class="card-number">03</span><h3>行动可跳转</h3><p>Agent 负责理解与编排；课程问答、概念辨析、路径规划和练习等专项页面负责深度交互，用户可从计划直接进入对应任务。</p></article>
+      </div>
+    </section>
+
+    <section class="case-section dark-panel" id="system">
+      <div class="case-section-title"><span>02</span><div><p class="eyebrow">SYSTEM WORKFLOW</p><h2>一个编排入口，<br>连接六类专项学习能力。</h2></div></div>
+      <div class="workflow" aria-label="学习 Agent 工作流">
+        <div class="workflow-step"><b>1</b><span>个性化引导</span><small>阶段 · 时间 · 可选主题</small></div><i>→</i>
+        <div class="workflow-step"><b>2</b><span>规划与调用</span><small>拆解目标 · 选择工具</small></div><i>→</i>
+        <div class="workflow-step"><b>3</b><span>证据判定</span><small>课件文本 · 图谱关系</small></div><i>→</i>
+        <div class="workflow-step"><b>4</b><span>学习行动</span><small>解释 · 路径 · 练习 · Todo</small></div>
+      </div>
+      <div class="system-notes">
+        <div><h3>三级检索</h3><p>先召回 Top-3 核心课件片段，再扩展相邻页面补全跨页证据，最后联合问题与文本实体查询知识图谱，为回答提供可追溯依据。</p></div>
+        <div><h3>学习闭环</h3><p>将提问、证据解释、针对性练习、提交作答、错题诊断和下一步推荐连接起来；练习答案在提交前保持隐藏。</p></div>
+        <div><h3>失败保护</h3><p>课程索引自动检查；证据不足时触发拒答；工具失败时保留可读提示和替代入口，内部调用轨迹不暴露给普通学习者。</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" id="evaluation">
+      <div class="case-section-title"><span>03</span><div><p class="eyebrow">EVALUATION & ITERATION</p><h2>把“看起来能用”，<br>变成可复现的验证。</h2></div></div>
+      <div class="metric-grid">
+        <div class="metric"><strong>56</strong><span>题可复现评测集</span><small>开发集与封存测试隔离</small></div>
+        <div class="metric"><strong>91.7%</strong><span>扩展检索命中率</span><small>跨页证据是否被补全</small></div>
+        <div class="metric"><strong>93.2%</strong><span>图关系召回率</span><small>必需知识关系是否找全</small></div>
+        <div class="metric"><strong>105</strong><span>自动化测试通过</span><small>覆盖当前应用关键流程</small></div>
+      </div>
+      <div class="iteration-copy">
+        <h3>从 Bad Case 推动产品变化</h3>
+        <p>多轮分析暴露出跨页证据缺失、关系重复、无证据仍作答、复合任务结果难操作等问题。对应迭代了邻域上下文扩展、图谱实体补全、关系去重、证据门控、结构化练习和个性化引导。</p>
+        <p class="scope-note">当前公开 Demo 使用共享服务额度；独立账号体系与跨设备学习状态持久化仍是后续工程项。评测指标反映固定数据集上的系统表现，不等同于真实用户学习效果。</p>
+      </div>
+    </section>
+
+    <section class="case-cta"><p class="eyebrow">TRY THE PRODUCT</p><h2>从“不知道怎么学”开始，<br>让 Agent 帮你形成下一步。</h2><a class="primary" href="https://nlp-rag-learning-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">打开 NLP 学习助手 <span>↗</span></a></section>
+  </main>
+  <footer><a class="brand" href="index.html">cosmos4ever<span class="brand-dot">.</span></a><span>© 2026 cosmos4ever · 一个持续生长的小宇宙</span><a href="#main">回到顶部 ↑</a></footer>
+</body>
+</html>

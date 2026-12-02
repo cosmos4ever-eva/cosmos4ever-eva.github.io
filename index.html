@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="cosmos4ever 的个人空间。这里收录教育 AI Agent、独立游戏和持续生长的产品想法。">
+  <meta name="theme-color" content="#111619">
+  <title>cosmos4ever · 保持好奇，持续创造</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="cosmos4ever 首页"><span class="brand-icon">✳</span> cosmos4ever<span class="brand-dot">.</span></a>
+    <nav aria-label="主导航"><a href="#agents">Agents</a><a href="#games">Games</a><a href="#about">关于</a></nav>
+    <span class="header-note"><i></i> 星球建设中</span>
+  </header>
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow">A SMALL CORNER OF THE INTERNET</p>
+        <h1>保持好奇。<br>创造一点<span>新东西。</span></h1>
+        <p class="intro">欢迎来到 cosmos4ever。<br>这里生长着能真正试用的 Agent、交互实验，<br class="desktop">还有一些暂时没有名字的想法。</p>
+        <a class="primary" href="#agents">看看最新项目 <span>↗</span></a>
+        <p class="hero-foot">从一个真实问题开始，慢慢把它变成可以使用的产品。</p>
+      </div>
+      <div class="universe" role="img" aria-label="星点与轨道围绕着一颗橙色星球">
+        <div class="grid"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <span class="star s1">+</span><span class="star s2">✦</span><span class="star s3">+</span><span class="star s4">✧</span>
+        <div class="planet"></div><div class="satellite"></div>
+        <span class="coordinate">27° N / ∞ POSSIBILITIES</span><span class="planet-label"><i></i> YOU ARE HERE</span>
+        <span class="space-caption">THE NEXT THING<br>IS STILL AN IDEA.</span>
+      </div>
+      <div class="hero-bottom"><span>PERSONAL SPACE / EST. 2026</span><a href="#explore">继续向下探索 ↓</a></div>
+    </section>
+
+    <section class="explore section" id="explore">
+      <div class="section-heading">
+        <div><p class="eyebrow">SELECTED WORK</p><h2>把想法，做成能被使用的东西。</h2></div>
+        <p>从问题定义、交互设计到评测迭代，<br>记录每个产品真正落地的过程。</p>
+      </div>
+      <div class="cards">
+        <article class="card project-card" id="agents">
+          <div class="card-top"><span>01 / EDUCATION AI</span><span class="badge badge-live">已上线</span></div>
+          <div class="agent-art agent-product-art" aria-hidden="true">
+            <span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span>
+            <div class="agent-core">NLP</div>
+            <span class="flow-label flow-a">引导</span><span class="flow-label flow-b">检索</span><span class="flow-label flow-c">练习</span>
+          </div>
+          <div class="card-bottom">
+            <p class="project-kicker">GRAPH-RAG · LEARNING AGENT</p>
+            <h3>NLP 课程学习助手</h3>
+            <p>当学习者不知道“该学什么、怎么开始”时，Agent 会结合学习阶段、可用时间和历史记录生成学习计划，再调用课程问答、概念辨析、学习路径、练习与诊断工具完成学习闭环。</p>
+            <div class="tag-list"><span>个性化引导</span><span>Graph-RAG</span><span>多步工具调用</span><span>评测迭代</span></div>
+            <div class="project-actions">
+              <a class="card-link" href="nlp-learning-agent.html">查看项目设计 <span>→</span></a>
+              <a class="card-link secondary-link" href="https://nlp-rag-learning-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">打开在线 Demo <span>↗</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card project-card" id="fitmind">
+          <div class="card-top"><span>02 / MOVEMENT AI</span><span class="badge badge-live">已上线</span></div>
+          <div class="agent-art agent-product-art" aria-hidden="true"><div class="agent-core">FIT</div><span class="flow-label flow-a">观察</span><span class="flow-label flow-b">复盘</span><span class="flow-label flow-c">记忆</span></div>
+          <div class="card-bottom"><p class="project-kicker">HOME WORKOUT · PERSONAL AGENT</p><h3>FitMind · 居家训练复盘</h3>
+          <p>一个人跟练时，也能知道接下来该关注什么。上传训练视频，查看动作计数与复盘依据，通过对话纠正结果、表达偏好，让下一次训练建立在已确认的历史上。</p>
+          <div class="tag-list"><span>视频动作分析</span><span>Agent 记忆</span><span>有引用的问答</span><span>训练趋势</span></div>
+          <div class="project-actions"><a class="card-link" href="fitmind.html">查看项目设计</a><a class="card-link secondary-link" href="https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html" target="_blank" rel="noopener noreferrer">打开 FitMind</a></div></div>
+        </article>
+
+        <article class="card game-card" id="games">
+          <div class="card-top"><span>03 / GAMES</span><span class="badge">即将开始</span></div>
+          <div class="game-art" aria-hidden="true"><div class="game-window"><div class="window-bar"><i></i><i></i><i></i></div><div class="pixel-star">✦</div><span class="game-word">PRESS START</span><div class="platform p1"></div><div class="platform p2"></div><div class="platform p3"></div></div></div>
+          <div class="card-bottom"><h3>给快乐，一种新玩法。</h3><p>独立游戏与交互体验的小小试验场。<br>下一场冒险，从这里出发。</p><span class="empty-note"><span>○</span> 暂无已发布游戏</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <span class="about-symbol" aria-hidden="true">✳</span>
+      <div><p class="eyebrow">HELLO, WORLD.</p><h2>宇宙很大，<br>从这里开始。</h2></div>
+      <div class="about-copy"><p>我是 cosmos4ever。<br>我想在这里，把脑海里的想法一点点做出来。</p><p>这个网站会持续记录我的 Agent 产品、交互实验和独立创作。每个项目既保留最终结果，也保留问题、判断与迭代过程。</p><span class="signature">Stay curious. Keep making.</span></div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#home">cosmos4ever<span class="brand-dot">.</span></a><span>© 2026 cosmos4ever · 一个持续生长的小宇宙</span><a href="#home">回到顶部 ↑</a></footer>
+</body>
+</html>
