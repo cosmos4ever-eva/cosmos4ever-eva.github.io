@@ -5,7 +5,7 @@
   let context, master, loaded, sources = [], wanted = false, revision = 0;
   function paint(label) {
     button.dataset.state = label?.includes('LOADING') ? 'loading' : label ? 'error' : wanted ? 'on' : 'off';
-    button.title = label?.includes('LOADING') ? '声音加载中…' : label ? '加载失败，点击重试' : wanted ? '关闭营火与木吉他' : '开启营火与木吉他';
+    button.title = label?.includes('LOADING') ? '声音加载中…' : label ? '加载失败，点击重试' : wanted ? 'turn off' : 'turn on';
     if (label) status.textContent = button.title;
     button.setAttribute('aria-pressed', String(wanted));
     button.setAttribute('aria-label', wanted ? '关闭营火与木吉他背景音' : '播放营火与木吉他背景音');
