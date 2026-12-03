@@ -7,43 +7,19 @@
   if (!hero || !image || !button || !heading) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const orbit=world.querySelector('.planet-orbit'),planetImage=orbit.querySelector('img');
-  const planetCanvas=document.createElement('canvas');
-  planetCanvas.className='planet-pixels';planetCanvas.width=440;planetCanvas.height=440;
-  planetCanvas.setAttribute('aria-hidden','true');planetCanvas.hidden=true;orbit.append(planetCanvas);
-  const planetCtx=planetCanvas.getContext('2d'),planetAtlas=new Image();
-  let planetFrames=null;
+  const planetAtlas=new Image();let planetFrames=null,flights=[];
   planetAtlas.src='assets/pixel-planet-frames.png';
-  planetAtlas.decode().then(()=>{
-    if(!planetCtx)return;
+  const planetLoaded=planetAtlas.decode().then(()=>{
     const buffer=makeCanvas(6000,100),ink=buffer.getContext('2d',{willReadFrequently:true});
     ink.drawImage(planetAtlas,0,0);planetFrames=ink.getImageData(0,0,6000,100).data;
-    planetImage.hidden=true;planetCanvas.hidden=false;drawPlanet(clock);
-  }).catch(()=>{}); // Keep the original GIF if the frame atlas cannot load.
-  function drawPlanet(now){
-    if(!planetFrames)return;
-    const t=reduced.matches?0:now*.001,frameIndex=reduced.matches?0:Math.floor(now/510)%60;
-    const assemble=reduced.matches?1:ease((progress-.12)/.32);
-    planetCtx.clearRect(0,0,440,440);
-    for(let y=0;y<100;y++)for(let x=0;x<100;x++){
-      const k=(y*6000+frameIndex*100+x)*4;
-      if(planetFrames[k+3]<128)continue;
-      const seed=rand(x+y*100),phase=seed*Math.PI*2;
-      const drift=reduced.matches?0:Math.sin(t*.3+phase)*.28;
-      const scatter=(1-assemble)*14;
-      const px=20+x*4+(drift+Math.cos(phase)*scatter)*4;
-      const py=20+y*4+(Math.cos(t*.26+phase)*.22+Math.sin(phase)*scatter)*4;
-      planetCtx.fillStyle=`rgb(${planetFrames[k]},${planetFrames[k+1]},${planetFrames[k+2]})`;
-      planetCtx.globalAlpha=.92;planetCtx.fillRect(px,py,3.45,3.45);
-    }
-    planetCtx.globalAlpha=1;
-  }
+  }).catch(()=>{});
 
   const canvas = document.createElement('canvas');
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   let portraitPixels=[],pixelSize=5;
-  let points = [],visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
+  let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
   let progress = 0, target = 0, ready = false, inView = true, timer, clock = 0;
@@ -53,6 +29,7 @@
   function makeCanvas(w,h) { const c=document.createElement('canvas'); c.width=w;c.height=h;return c; }
   function prepare() {
     const bounds=hero.getBoundingClientRect();width=bounds.width;height=bounds.height;
+    pixelSize=Math.max(4,Math.round(width/210));
     ratio=Math.min(devicePixelRatio||1,1.5,1800/width);
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     atlas=makeCanvas(canvas.width,canvas.height);
@@ -64,7 +41,10 @@
       ink.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       if('letterSpacing' in ink) ink.letterSpacing=style.letterSpacing;
       const m=ink.measureText(line.textContent),a=m.fontBoundingBoxAscent??parseFloat(style.fontSize)*.8,d=m.fontBoundingBoxDescent??parseFloat(style.fontSize)*.2;
-      ink.fillText(line.textContent,r.left-bounds.left+r.width/2,r.top-bounds.top+(r.height-a-d)/2+a);
+      const textX=r.left-bounds.left+r.width/2,textY=r.top-bounds.top+(r.height-a-d)/2+a;
+      ink.fillText(line.textContent,textX,textY);
+      ink.strokeStyle='#fff5e8';ink.lineWidth=Math.max(1,pixelSize*.25);
+      ink.strokeText(line.textContent,textX,textY);
       const left=r.left-bounds.left+(r.width-m.width)/2,letters=[];
       let prefix='';
       for(const ch of line.textContent){
@@ -74,7 +54,7 @@
       letterLines.push({center:r.top-bounds.top+r.height/2,letters});
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
-    const textCell=Math.max(3,Math.round(width/300)),step=Math.max(1,Math.round(textCell*ratio));
+    const textCell=pixelSize,step=Math.max(1,Math.round(textCell*ratio));
     for(let y=0;y<atlas.height;y+=step)for(let x=0;x<atlas.width;x+=step){
       const px=Math.min(atlas.width-1,x+Math.floor(step/2)),py=Math.min(atlas.height-1,y+Math.floor(step/2));
       if(textPixels[(py*atlas.width+px)*4+3]>100)targets.push([px/ratio,py/ratio]);
@@ -84,7 +64,7 @@
       const letter=line.letters.reduce((best,letter)=>Math.abs(letter.center-t[0])<Math.abs(best.center-t[0])?letter:best);
       t.push(letter.order/Math.max(1,letterCount-1)*.68);
     }
-    // Jittered, mask-checked destinations break the grid while preserving thin strokes.
+    // Shuffle assignment, while keeping destinations on the same square grid.
     for(let i=targets.length-1;i>0;i--){const j=Math.floor(rand(i+19)*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
     if(!targets.length)throw new Error('Empty verse mask');
     const sw=Math.min(900,Math.round(width)),sh=Math.round(height*sw/width),sample=makeCanvas(sw,sh),s=sample.getContext('2d',{willReadFrequently:true});
@@ -109,84 +89,62 @@
         const distance=v=>(v[0]-r)**2+(v[1]-g)**2+(v[2]-b)**2;
         return distance(c)<distance(best)?c:best;
       });
-      portraitPixels.push({x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,seed:rand(x+y*pw),dx:0,dy:0});
+      portraitPixels.push({x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,rgb:color,seed:rand(x+y*pw),dx:0,dy:0});
     }
-    const pixels=s.getImageData(0,0,sw,sh).data,candidates=[];
-    for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2){
-      const px=Math.min(sw-1,x+Math.floor(rand(x+y*sw+6)*2)),py=Math.min(sh-1,y+Math.floor(rand(x+y*sw+15)*2));
-      const k=(py*sw+px)*4,r=pixels[k],g=pixels[k+1],b=pixels[k+2];
-      if(Math.max(r,g,b)<38)continue;
-      candidates.push({x:(px+rand(x+y*sw+23))/sw*width,y:(py+rand(x+y*sw+31))/sh*height,r,g,b});
+    // Each visible block travels directly from the portrait to its own destination.
+    const destinations=targets.map(t=>({x:t[0],y:t[1],delay:.08+t[2]*.48,duration:.5,size:pixelSize,kind:'text'}));
+    if(planetFrames){
+      const cell=orbit.offsetWidth/110,left=orbit.offsetLeft+cell*5,top=orbit.offsetTop+cell*5;
+      for(let y=0;y<100;y++)for(let x=0;x<100;x++){
+        const k=(y*6000+x)*4;
+        if(planetFrames[k+3]<128)continue;
+        destinations.push({x:left+x*cell,y:top+y*cell,px:x,py:y,delay:rand(x+y*100)*.14,duration:.72,size:cell*.88,kind:'planet'});
+      }
     }
-    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(rand(i+67)*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-    const count=Math.min(width<650?14000:24000,candidates.length,targets.length);
-    points=Array.from({length:count},(_,i)=>{
-      const p=candidates[Math.floor(i*candidates.length/count)],t=targets[Math.floor(i*targets.length/count)];
-      const mean=(p.r+p.g+p.b)/3;
-      const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
-      const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
-      const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],delay:t[2],seed:rand(i+41),size:textCell*.86};
+    for(let i=portraitPixels.length-1;i>0;i--){const j=Math.floor(rand(i+81)*(i+1));[portraitPixels[i],portraitPixels[j]]=[portraitPixels[j],portraitPixels[i]];}
+    const count=Math.max(portraitPixels.length,destinations.length);
+    flights=Array.from({length:count},(_,i)=>{
+      const source=portraitPixels[i%portraitPixels.length],dest=destinations[i%destinations.length];
+      return {source,dest,seed:rand(i+46),dx:0,dy:0};
     });
     ready=true;hero.classList.add('morph-ready');
   }
   function fallback() {
-    ready=false;canvas.hidden=true;hero.classList.remove('morph-ready');
+    ready=false;canvas.hidden=true;orbit.style.visibility='visible';hero.classList.remove('morph-ready');
     image.style.opacity=target?'0':'1';heading.classList.toggle('verse-fallback',!!target);
     world.style.opacity=String(target);world.style.clipPath=target?'none':'circle(0px)';
-  }
-  function grain(p,x,y,size,alpha){
-    ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha*alpha;
-    ctx.fillRect(Math.round(x-size/2),Math.round(y-size/2),size,size);
   }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
-    const entry=ease(progress/.24),portraitAlpha=1-entry;
-    if(entry>0)drawPlanet(now);
-    world.style.opacity=String(entry);
-    world.style.clipPath=entry===1?'none':`circle(${entry*Math.hypot(width,height)}px at ${visor.x}px ${visor.y}px)`;
+    world.style.opacity=String(ease(progress));world.style.clipPath='none';
+    // The original GIF is only a fallback; all scene pixels share this canvas.
+    orbit.style.visibility=planetFrames?'hidden':'visible';
     const time=reduced.matches?0:now*.001,radius=Math.min(165,Math.max(100,width*.11));
-    if(portraitAlpha>.001){
-      const zoom=1+entry*1.8;
-      for(const p of portraitPixels){
-        const x=visor.x+(p.x-visor.x)*zoom,y=visor.y+(p.y-visor.y)*zoom;
-        const phase=p.seed*Math.PI*2;
-        const influence=pointer.active&&!reduced.matches?ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius):0;
-        // A coherent slow drift keeps the silhouette intact; hover mixes locally.
-        const driftX=reduced.matches?0:Math.sin(time*.2)*12;
-        const driftY=reduced.matches?0:Math.cos(time*.17)*10;
-        p.dx+=((driftX+influence*((pointer.x-x)*.45+Math.sin(time*1.3+phase)*radius*.25))-p.dx)*.1;
-        p.dy+=((driftY+influence*((pointer.y-y)*.45+Math.cos(time*1.5+phase)*radius*.25))-p.dy)*.1;
-        ctx.fillStyle=p.color;ctx.globalAlpha=portraitAlpha;
-        const edge=Math.ceil(pixelSize*zoom);
-        ctx.fillRect(Math.round(x+p.dx),Math.round(y+p.dy),edge,edge);
+    const frameIndex=reduced.matches?0:Math.floor(now/510)%60;
+    const portraitAlpha=1-ease(progress/.7);
+    for(const p of flights){
+      const a=p.source,b=p.dest,u=ease((progress-b.delay)/b.duration),phase=p.seed*Math.PI*2;
+      const arc=Math.sin(u*Math.PI),distance=Math.hypot(b.x-a.x,b.y-a.y);
+      // Curved flights have zero offset at both ends, so there is no hand-off snap.
+      let x=a.x+(b.x-a.x)*u+Math.sin(phase)*Math.min(180,distance*.22)*arc;
+      let y=a.y+(b.y-a.y)*u-Math.min(160,distance*.18)*arc;
+      const driftX=reduced.matches?0:Math.sin(time*.2)*12;
+      const driftY=reduced.matches?0:Math.cos(time*.17)*10;
+      const influence=pointer.active&&!reduced.matches?ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius):0;
+      p.dx+=(influence*((pointer.x-x)*.45+Math.sin(time*1.3+phase)*radius*.25)-p.dx)*.1;
+      p.dy+=(influence*((pointer.y-y)*.45+Math.cos(time*1.5+phase)*radius*.25)-p.dy)*.1;
+      x+=driftX+p.dx;y+=driftY+p.dy;
+      let rgb=a.rgb,alpha=1;
+      if(b.kind==='planet'&&planetFrames){
+        const k=(b.py*6000+frameIndex*100+b.px)*4;
+        rgb=a.rgb.map((v,c)=>Math.round(v+(planetFrames[k+c]-v)*u));
+        alpha=1-u+u*planetFrames[k+3]/255;
+        if(!reduced.matches){x+=Math.sin(time*.3+phase)*u*.6;y+=Math.cos(time*.26+phase)*u*.6;}
       }
-    }
-    for(const p of points){
-      if(portraitAlpha>.001)continue;
-      const gather=ease((progress-.25-p.delay*.8)/.2);
-      const phase=p.seed*Math.PI*2;
-      let x,y,alpha,size;
-      if(portraitAlpha>.001){
-        const zoom=1+entry*1.8;
-        x=visor.x+(p.x-visor.x)*zoom;y=visor.y+(p.y-visor.y)*zoom;
-        alpha=portraitAlpha;size=p.size*(1+entry*.6);
-      }else{
-        if(gather<=0)continue;
-        x=p.tx+Math.sin(phase)*24*(1-gather);y=p.ty+40*(1-gather);
-        alpha=gather;size=p.size;
-      }
-      const coherence=.25-gather*.17;
-      const waveX=Math.sin(time*.27+phase*coherence+x*.002)*.9+Math.sin(time*.17+phase*1.3)*.1;
-      const waveY=Math.cos(time*.23+phase*coherence+y*.002)*.9+Math.sin(time*.15+phase*1.1)*.1;
-      let influence=0;
-      if(pointer.active&&!reduced.matches)influence=ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius);
-      const ambient=reduced.matches?0:(22-gather*8)*(.85+p.seed*.15),spread=radius*(.22+p.seed*.18);
-      const breezeX=waveX*ambient+influence*((pointer.x-x)*.72+Math.sin(time*1.9+phase*2.7)*spread);
-      const breezeY=waveY*ambient*.9+influence*((pointer.y-y)*.72+Math.sin(time*2.3+phase*4.1)*spread*.85);
-      p.dx+=(breezeX-p.dx)*.1;p.dy+=(breezeY-p.dy)*.1;
-      grain(p,x+p.dx,y+p.dy,size,alpha);
+      const size=pixelSize+(b.size-pixelSize)*u;
+      ctx.fillStyle=`rgb(${rgb.join(',')})`;ctx.globalAlpha=alpha;
+      ctx.fillRect(Math.round(x),Math.round(y),Math.max(2,Math.floor(size)),Math.max(2,Math.floor(size)));
     }
     // Meteors are reflections clipped to the visor, never full-page streaks.
     if(portraitAlpha>0&&!reduced.matches){
@@ -246,7 +204,7 @@
   hero.addEventListener('pointercancel',()=>{down=null;pointer.active=false;suppressClick=true;start();});
   async function init(){
     try{
-      await Promise.all([image.decode(),document.fonts.load('100px "Motto Script"')]);
+      await Promise.all([image.decode(),planetLoaded,document.fonts.load('100px "Motto Script"')]);
       if(!ctx)throw new Error('Canvas unavailable');
       prepare();canvas.hidden=false;
       draw(clock);if(!reduced.matches)start();

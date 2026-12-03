@@ -21,3 +21,5 @@ Blue world generated with built-in image tool. Prompt: cinematic 16:9 deep-blue 
 2026-12-03: Astronaut rendered as a fixed square-pixel grid using a 16-color ivory/slate/gold palette, retaining slow drift and local hover mixing. Pixel planet GIF delay multiplied by 3; all 60 decoded frames verified identical, loop 10.2 to 30.6 seconds. Original export retained.
 
 2026-12-03: Removed the home quarter-planet outline. Verse uses spaced square pixel cells. Interior planet is drawn from the original 60 GIF frames as independently drifting square fragments, assembling on entry, at 510ms/frame (30.6-second rotation). GIF retained as fallback.
+
+2026-12-03: Unified portrait, verse, and planet in one canvas particle flight. Same square block size for portrait and verse; coherent idle movement preserves lettering. Pixels follow curved paths directly from astronaut to staggered character and planet destinations, with interpolated planet colors and reversible trajectories. Removed zoom/fade and separate planet assembly hand-off.
