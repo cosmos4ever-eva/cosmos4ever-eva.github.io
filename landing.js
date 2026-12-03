@@ -6,12 +6,44 @@
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const orbit=world.querySelector('.planet-orbit'),planetImage=orbit.querySelector('img');
+  const planetCanvas=document.createElement('canvas');
+  planetCanvas.className='planet-pixels';planetCanvas.width=440;planetCanvas.height=440;
+  planetCanvas.setAttribute('aria-hidden','true');planetCanvas.hidden=true;orbit.append(planetCanvas);
+  const planetCtx=planetCanvas.getContext('2d'),planetAtlas=new Image();
+  let planetFrames=null;
+  planetAtlas.src='assets/pixel-planet-frames.png';
+  planetAtlas.decode().then(()=>{
+    if(!planetCtx)return;
+    const buffer=makeCanvas(6000,100),ink=buffer.getContext('2d',{willReadFrequently:true});
+    ink.drawImage(planetAtlas,0,0);planetFrames=ink.getImageData(0,0,6000,100).data;
+    planetImage.hidden=true;planetCanvas.hidden=false;drawPlanet(clock);
+  }).catch(()=>{}); // Keep the original GIF if the frame atlas cannot load.
+  function drawPlanet(now){
+    if(!planetFrames)return;
+    const t=reduced.matches?0:now*.001,frameIndex=reduced.matches?0:Math.floor(now/510)%60;
+    const assemble=reduced.matches?1:ease((progress-.12)/.32);
+    planetCtx.clearRect(0,0,440,440);
+    for(let y=0;y<100;y++)for(let x=0;x<100;x++){
+      const k=(y*6000+frameIndex*100+x)*4;
+      if(planetFrames[k+3]<128)continue;
+      const seed=rand(x+y*100),phase=seed*Math.PI*2;
+      const drift=reduced.matches?0:Math.sin(t*.3+phase)*.28;
+      const scatter=(1-assemble)*14;
+      const px=20+x*4+(drift+Math.cos(phase)*scatter)*4;
+      const py=20+y*4+(Math.cos(t*.26+phase)*.22+Math.sin(phase)*scatter)*4;
+      planetCtx.fillStyle=`rgb(${planetFrames[k]},${planetFrames[k+1]},${planetFrames[k+2]})`;
+      planetCtx.globalAlpha=.92;planetCtx.fillRect(px,py,3.45,3.45);
+    }
+    planetCtx.globalAlpha=1;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   let portraitPixels=[],pixelSize=5;
-  let points = [], planetDust=[],visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
+  let points = [],visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
   let progress = 0, target = 0, ready = false, inView = true, timer, clock = 0;
@@ -42,12 +74,10 @@
       letterLines.push({center:r.top-bounds.top+r.height/2,letters});
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
-    const gap=Math.max(1.15,Math.min(3.8,width/650)),step=1;
+    const textCell=Math.max(3,Math.round(width/300)),step=Math.max(1,Math.round(textCell*ratio));
     for(let y=0;y<atlas.height;y+=step)for(let x=0;x<atlas.width;x+=step){
-      const seed=x+y*atlas.width;
-      const px=Math.min(atlas.width-1,x+Math.floor(rand(seed+3)*step)),py=Math.min(atlas.height-1,y+Math.floor(rand(seed+5)*step));
-      if(textPixels[(py*atlas.width+px)*4+3]>100)targets.push([(px+.15+rand(seed+8)*.7)/ratio,(py+.15+rand(seed+12)*.7)/ratio]);
-      else if(textPixels[(y*atlas.width+x)*4+3]>100)targets.push([x/ratio,y/ratio]);
+      const px=Math.min(atlas.width-1,x+Math.floor(step/2)),py=Math.min(atlas.height-1,y+Math.floor(step/2));
+      if(textPixels[(py*atlas.width+px)*4+3]>100)targets.push([px/ratio,py/ratio]);
     }
     for(const t of targets){
       const line=letterLines.reduce((best,line)=>Math.abs(line.center-t[1])<Math.abs(best.center-t[1])?line:best);
@@ -64,12 +94,6 @@
     s.drawImage(image,ox,oy,image.naturalWidth*scale,image.naturalHeight*scale);
     const projection=width/sw;
     visor={x:(ox+image.naturalWidth*scale*.68)*projection,y:(oy+image.naturalHeight*scale*.46)*projection,rx:image.naturalWidth*scale*.145*projection,ry:image.naturalHeight*scale*.225*projection};
-    const planetRadius=Math.max(150,Math.min(420,width*.27));
-    planetDust=Array.from({length:2100},(_,i)=>{
-      const a=-Math.PI/2+rand(i+901)*Math.PI/2,r=planetRadius*(i<1600?.96+rand(i+902)*.065:Math.sqrt(rand(i+903))*.93);
-      const light=i<1600?100+Math.floor(rand(i+904)*145):25+Math.floor(rand(i+905)*50);
-      return {x:Math.cos(a)*r,y:height+Math.sin(a)*r,seed:rand(i+906),size:.7+rand(i+907)*2.2,color:`rgb(${light},${light},${light})`};
-    });
     // Sample on a fixed pixel grid and use a compact ivory / slate / gold palette.
     pixelSize=Math.max(4,Math.round(width/210));
     const pw=Math.ceil(width/pixelSize),ph=Math.ceil(height/pixelSize);
@@ -102,7 +126,7 @@
       const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
       const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
       const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],delay:t[2],seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
+      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],delay:t[2],seed:rand(i+41),size:textCell*.86};
     });
     ready=true;hero.classList.add('morph-ready');
   }
@@ -113,32 +137,16 @@
   }
   function grain(p,x,y,size,alpha){
     ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha*alpha;
-      if(p.kind<.78){
-        // Fine sand: tiny uneven flecks, not a field of identical circles.
-        ctx.beginPath();ctx.ellipse(x,y,size*.45,size*(.16+p.seed*.2),p.rotation,0,Math.PI*2);ctx.fill();
-      }else if(p.kind<.975){
-        const u=p.ux*size*.7,v=p.uy*size*.7;
-        ctx.beginPath();ctx.moveTo(x+u,y+v);ctx.lineTo(x-u*.65-v*.4,y-v*.65+u*.4);ctx.lineTo(x-u*.3+v*.3,y-v*.3-u*.3);ctx.closePath();ctx.fill();
-      }else{
-        // Only a few points carry a soft halo; no full-canvas blur or shadow pass.
-        ctx.globalAlpha=p.alpha*alpha*.12;ctx.beginPath();ctx.arc(x,y,size*1.2,0,Math.PI*2);ctx.fill();
-        ctx.globalAlpha=p.alpha*alpha;ctx.fillRect(x-size*.3,y-size*.3,size*.6,size*.6);
-      }
+    ctx.fillRect(Math.round(x-size/2),Math.round(y-size/2),size,size);
   }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
     const entry=ease(progress/.24),portraitAlpha=1-entry;
+    if(entry>0)drawPlanet(now);
     world.style.opacity=String(entry);
     world.style.clipPath=entry===1?'none':`circle(${entry*Math.hypot(width,height)}px at ${visor.x}px ${visor.y}px)`;
     const time=reduced.matches?0:now*.001,radius=Math.min(165,Math.max(100,width*.11));
-    if(portraitAlpha>0){
-      for(const p of planetDust){
-        const sway=reduced.matches?0:Math.sin(time*.26+p.seed*6)*7;
-        ctx.fillStyle=p.color;ctx.globalAlpha=portraitAlpha*(.55+p.seed*.4);
-        ctx.fillRect(p.x+sway,p.y+Math.cos(time*.22+p.seed*5)*sway*.7,p.size,p.size*.65);
-      }
-    }
     if(portraitAlpha>.001){
       const zoom=1+entry*1.8;
       for(const p of portraitPixels){
@@ -167,7 +175,7 @@
       }else{
         if(gather<=0)continue;
         x=p.tx+Math.sin(phase)*24*(1-gather);y=p.ty+40*(1-gather);
-        alpha=gather;size=p.size*.7;
+        alpha=gather;size=p.size;
       }
       const coherence=.25-gather*.17;
       const waveX=Math.sin(time*.27+phase*coherence+x*.002)*.9+Math.sin(time*.17+phase*1.3)*.1;

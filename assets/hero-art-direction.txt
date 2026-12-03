@@ -19,3 +19,5 @@ Blue world generated with built-in image tool. Prompt: cinematic 16:9 deep-blue 
 2026-12-03: Replaced helmet interior background with user-exported Pixel Planet Generator GIF (Deep-Fold). Original 100x100 transparent 60-frame loop retained byte-for-byte as pixel-planet-user.gif. Pixelated scaling, lower-left placement, sparse ivory/slate fragments; existing sequential verse preserved. Source: https://deep-fold.itch.io/pixel-planet-generator
 
 2026-12-03: Astronaut rendered as a fixed square-pixel grid using a 16-color ivory/slate/gold palette, retaining slow drift and local hover mixing. Pixel planet GIF delay multiplied by 3; all 60 decoded frames verified identical, loop 10.2 to 30.6 seconds. Original export retained.
+
+2026-12-03: Removed the home quarter-planet outline. Verse uses spaced square pixel cells. Interior planet is drawn from the original 60 GIF frames as independently drifting square fragments, assembling on entry, at 510ms/frame (30.6-second rotation). GIF retained as fallback.
