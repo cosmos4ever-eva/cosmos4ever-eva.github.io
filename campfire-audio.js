@@ -1,11 +1,12 @@
 (() => {
   const button = document.getElementById('campfire-toggle');
-  const volume = document.getElementById('campfire-volume');
   const status = document.getElementById('campfire-status');
-  if (!button || !volume) return;
+  if (!button) return;
   let context, master, loaded, sources = [], wanted = false, revision = 0;
   function paint(label) {
-    button.textContent = label || (wanted ? '♫ SOUND ON' : '♫ SOUND OFF');
+    button.dataset.state = label?.includes('LOADING') ? 'loading' : label ? 'error' : wanted ? 'on' : 'off';
+    button.title = label?.includes('LOADING') ? '声音加载中…' : label ? '加载失败，点击重试' : wanted ? '关闭营火与木吉他' : '开启营火与木吉他';
+    if (label) status.textContent = button.title;
     button.setAttribute('aria-pressed', String(wanted));
     button.setAttribute('aria-label', wanted ? '关闭营火与木吉他背景音' : '播放营火与木吉他背景音');
   }
@@ -47,7 +48,7 @@
       await loaded;
       if (token !== revision || !wanted) return;
       if (document.hidden) await context.suspend();
-      gain(Number(volume.value) / 100, 1.2);
+      gain(.35, 1.2);
       paint(); status.textContent = '正在播放营火与木吉他';
     } catch {
       if (token !== revision) return;
@@ -55,7 +56,6 @@
       status.textContent = '声音加载失败，请点击重试';
     }
   });
-  volume.addEventListener('input', () => gain(wanted ? Number(volume.value) / 100 : 0, .1));
   document.addEventListener('visibilitychange', async () => {
     if (!context) return;
     try {
@@ -66,4 +66,42 @@
   window.addEventListener('pagehide', () => { context?.suspend().catch(() => {}); });
   window.addEventListener('pageshow', () => { if (context && wanted) context.resume().catch(() => { wanted = false; paint(); }); });
   paint();
+  // A small pixel Saturn: retain a recognisable core while stirring local blocks.
+  const canvas = document.getElementById('sound-planet'), ink = canvas?.getContext('2d');
+  if (!ink) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pixels = [], pointer = { x: 32, y: 32, active: false };
+  for (let y=8;y<56;y+=2) for (let x=6;x<58;x+=2) {
+    const dx=x-32,dy=y-32,body=dx*dx+dy*dy<13*13;
+    const u=dx*.9-dy*.44,v=dx*.44+dy*.9;
+    const ring=Math.abs(u*u/(25*25)+v*v/(7*7)-1)<.24;
+    if(body||ring) pixels.push({x,y,ring:!body||v>1,seed:((x*17+y*31)%97)/97,dx:0,dy:0});
+  }
+  let raf=0,last=0;
+  function draw(now=0) {
+    raf=0;
+    if(document.hidden)return;
+    if(now-last>32||reduced.matches||!last){
+      last=now;ink.setTransform(2,0,0,2,0,0);ink.clearRect(0,0,64,64);
+      const t=reduced.matches?0:now/1000;
+      for(const p of pixels){
+        const influence=pointer.active&&!reduced.matches?Math.max(0,1-Math.hypot(p.x-pointer.x,p.y-pointer.y)/24):0;
+        p.dx+=(Math.sin(t*3+p.seed*9)*influence*5-p.dx)*.2;
+        p.dy+=(Math.cos(t*2.7+p.seed*8)*influence*5-p.dy)*.2;
+        const pulse=reduced.matches?1:.65+.35*(.5+.5*Math.sin(t*1.7+p.seed*8));
+        ink.globalAlpha=pulse*(wanted?1:.65);
+        ink.fillStyle=button.dataset.state==='error'?'#c99b86':p.ring?(wanted?'#f7ead2':'#c3c5ca'):(wanted?'#dadde8':'#9097a3');
+        ink.fillRect(Math.round(p.x+p.dx),Math.round(p.y+p.dy),1.6,1.6);
+      }
+    }
+    if(!reduced.matches)raf=requestAnimationFrame(draw);
+  }
+  function start(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
+  button.addEventListener('pointermove',e=>{const r=button.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*64;pointer.y=(e.clientY-r.top)/r.height*64;pointer.active=true;start();});
+  button.addEventListener('pointerleave',()=>{pointer.active=false;});
+  button.addEventListener('blur',()=>{pointer.active=false;});
+  button.addEventListener('click',()=>{last=0;start();});
+  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);raf=0;start();});
+  reduced.addEventListener('change',()=>{cancelAnimationFrame(raf);raf=0;last=0;start();});
+  start();
 })();

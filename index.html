@@ -9,8 +9,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/astronaut-warm-white.png" as="image" fetchpriority="high">
   <link rel="preload" href="assets/fonts/NothingYouCouldDo.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="landing.css?v=campfire-23">
-  <script src="landing.js?v=campfire-23" defer></script>
+  <link rel="stylesheet" href="landing.css?v=sound-planet-24">
+  <script src="landing.js?v=sound-planet-24" defer></script>
 </head>
 <body class="astronaut-home">
   <a class="skip" href="#main">跳到内容</a>
@@ -20,9 +20,7 @@
     <span class="header-note">A QUIET EXPLORATION</span>
   </header>
   <div class="campfire-player" aria-label="营火与木吉他背景音">
-    <button id="campfire-toggle" type="button" aria-pressed="false">♫ SOUND OFF</button>
-    <label class="campfire-volume">音量 <input id="campfire-volume" type="range" min="0" max="100" value="35" aria-label="背景音音量"></label>
-    <a href="assets/audio/CREDITS.md" target="_blank" rel="noopener" title="音源与 CC0 授权">音源</a>
+    <button id="campfire-toggle" type="button" aria-pressed="false" aria-label="播放营火与木吉他背景音" title="开启营火与木吉他"><canvas id="sound-planet" width="128" height="128" aria-hidden="true">🪐</canvas></button>
     <span id="campfire-status" class="sr-only" role="status"></span>
   </div>
   <main id="main" tabindex="-1" aria-label="Portfolio pages">
@@ -92,6 +90,6 @@
     </section>
   </main>
   <footer><a class="brand" href="#home">cosmos4ever<span class="brand-dot">.</span></a><span>© 2026 cosmos4ever · 一个持续生长的小宇宙</span><a href="#home">回到顶部</a></footer>
-<script src="campfire-audio.js?v=1" defer></script>
+<script src="campfire-audio.js?v=2" defer></script>
 </body>
 </html>

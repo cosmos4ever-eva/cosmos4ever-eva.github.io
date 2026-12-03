@@ -87,7 +87,13 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 /* EXPLORE is rendered as individual interactive blocks by the main canvas. */
 .morph-ready .explor-word{opacity:0;transform:none!important}.touch-surface:hover .explor-word{transform:none}
 
-.campfire-player{position:fixed;left:4.5vw;bottom:24px;z-index:15;display:flex;align-items:center;gap:14px;background:#08090bd9;padding:9px 12px;border:1px solid #ffffff24;color:#ddd;font:11px monospace}
-.campfire-player button{background:none;border:0;color:inherit;font:inherit;padding:4px;letter-spacing:.08em;cursor:pointer}.campfire-player button[aria-pressed=true]{color:#fff}.campfire-volume{display:flex;align-items:center;gap:7px;font-size:10px}.campfire-volume input{width:65px;accent-color:#ddd}.campfire-player a{font-size:10px;color:#999}
-.world-open .world-back{bottom:90px}
-@media(max-width:650px){.campfire-player{left:5vw;bottom:18px;gap:9px;padding:8px}.campfire-volume input{width:50px}}
+/* One quiet pixel planet controls the campfire audio. */
+.campfire-player{position:fixed;left:4.5vw;bottom:20px;z-index:15}
+#campfire-toggle{display:block;width:64px;height:64px;background:none;border:0;padding:0;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+#sound-planet{display:block;width:64px;height:64px;image-rendering:pixelated;pointer-events:none}
+#campfire-toggle:focus-visible{outline:1px dashed #c3c5ca;outline-offset:3px}
+#campfire-toggle[data-state=loading]{animation:sound-loading 1s ease-in-out infinite}
+@keyframes sound-loading{50%{opacity:.35}}
+.world-open .world-back{bottom:100px}
+@media(max-width:650px){.campfire-player{left:5vw;bottom:14px}}
+@media(prefers-reduced-motion:reduce){#campfire-toggle[data-state=loading]{animation:none}}
