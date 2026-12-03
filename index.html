@@ -9,6 +9,9 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="project.css">
+  <link rel="preload" href="assets/fonts/GreatVibes-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="motto.css">
+  <script src="motto.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到内容</a>
@@ -21,7 +24,8 @@
     <section class="hero" id="home">
       <div class="hero-copy">
         <p class="eyebrow">A SMALL CORNER OF THE INTERNET</p>
-        <h1 class="hero-motto" lang="en">Do not go<br>gentle into<br><span>that good night.</span></h1>
+        <h1 class="hero-motto" lang="en" aria-label="Do not go gentle into that good night."><span class="motto-fallback" aria-hidden="true">Do not go gentle<br><span>into that good night.</span></span></h1>
+        <button class="motto-replay" type="button" hidden>重播文字</button>
         <p class="intro">欢迎来到 cosmos4ever。<br>这里生长着能真正试用的 Agent、交互实验，<br class="desktop">还有一些暂时没有名字的想法。</p>
         <a class="primary" href="#agents">看看最新项目 <span>↗</span></a>
         <p class="hero-foot">从一个真实问题开始，慢慢把它变成可以使用的产品。</p>
