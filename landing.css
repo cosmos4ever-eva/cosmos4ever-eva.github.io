@@ -66,3 +66,20 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 /* Native-size pixel cursor: no trailing overlay and no pointer lag. */
 @media(pointer:fine){body,body a,body button[class],.world-open .touch-surface{cursor:url("assets/pixel-cursor.svg?v=white-19") 3 2,auto}input,textarea,[contenteditable="true"]{cursor:text}}
+
+/* Explicit entry on the left; each planet links to a real project page. */
+.touch-surface{inset:auto;left:7vw;top:46%;width:clamp(150px,19vw,300px);height:auto;padding:22px 0;z-index:4;text-align:left}
+.explor-word{display:block;width:100%;height:auto;image-rendering:pixelated;transition:transform .25s}
+.touch-surface:hover .explor-word{transform:translateX(6px)}
+.world-open .touch-surface{visibility:hidden;pointer-events:none}
+.planet-project-link{position:absolute;left:-5vw;bottom:-10%;width:clamp(220px,43vw,650px);aspect-ratio:1;border-radius:50%;z-index:3}
+.planet-project-link:focus-visible{outline:2px dashed #fff;outline-offset:-24px}
+.planet-project-panel{position:absolute;right:4.5vw;bottom:38px;z-index:4;text-align:right;max-width:50vw}
+.planet-project-count{margin:0 0 5px;color:#a6a6a6;font:12px monospace;letter-spacing:.2em}
+.planet-project-title{font-size:clamp(16px,1.5vw,24px);color:#eee}
+.planet-project-title:hover{text-decoration:underline;text-underline-offset:6px}
+.planet-project-summary{font-size:12px;color:#aaa;margin:6px 0 16px}
+.planet-project-controls{display:flex;align-items:center;justify-content:flex-end;gap:20px;font:11px monospace;color:#aaa}
+.planet-project-controls button{color:white;border:1px solid #555;background:#111;padding:6px 14px}
+.planet-project-link[hidden],.planet-project-panel[hidden]{display:none}
+@media(max-width:650px){.touch-surface{left:6vw;top:25%;width:145px}.planet-project-link{width:65vw;left:-12vw;bottom:-4%}.planet-project-panel{right:5vw;bottom:85px;max-width:55vw}.planet-project-summary{max-width:180px}.planet-project-controls{gap:10px}}

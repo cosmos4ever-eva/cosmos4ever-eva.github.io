@@ -5,6 +5,25 @@
   const heading = document.querySelector('.hero-verse');
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
+  const projectPanel=hero.querySelector('.planet-project-panel'),projectLink=hero.querySelector('.planet-project-link');
+  const projectTitle=hero.querySelector('.planet-project-title'),projectCount=hero.querySelector('.planet-project-count'),projectSummary=hero.querySelector('.planet-project-summary');
+  const projects=[
+    {title:'NLP 课程学习助手',summary:'课程问答、学习计划与练习反馈',href:'nlp-learning-agent.html'},
+    {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'fitmind.html'}
+  ];
+  let activeProject=0,planetTint=0;
+  function selectProject(index){
+    activeProject=(index+projects.length)%projects.length;
+    const project=projects[activeProject];
+    projectLink.href=project.href;projectLink.setAttribute('aria-label',`打开 ${project.title}项目`);
+    projectTitle.href=project.href;projectTitle.textContent=project.title+' ↗';
+    projectSummary.textContent=project.summary;projectCount.textContent=`0${activeProject+1} / 0${projects.length}`;
+    if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
+    if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
+  }
+  hero.querySelector('.planet-prev').addEventListener('click',()=>selectProject(activeProject-1));
+  hero.querySelector('.planet-next').addEventListener('click',()=>selectProject(activeProject+1));
+  projectPanel.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();selectProject(activeProject+(e.key==='ArrowRight'?1:-1));}});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const orbit=world.querySelector('.planet-orbit'),planetImage=orbit.querySelector('img');
   const planetAtlas=new Image();let planetFrames=null,flights=[];
@@ -128,6 +147,7 @@
     ready=false;canvas.hidden=true;orbit.style.visibility='visible';hero.classList.remove('morph-ready');
     image.style.opacity=target?'0':'1';heading.classList.toggle('verse-fallback',!!target);
     world.style.opacity=String(target);world.style.clipPath=target?'none':'circle(0px)';
+    projectPanel.hidden=projectLink.hidden=!target;
   }
   function drawNightSky(time){
     ctx.globalAlpha=1;ctx.drawImage(nightSky,0,0,width,height);
@@ -173,6 +193,8 @@
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
+    planetTint+=(activeProject-planetTint)*.055;
+    projectPanel.hidden=projectLink.hidden=!(target===1&&progress>=.92);
     world.style.opacity=String(ease(progress));world.style.clipPath='none';
     // The original GIF is only a fallback; all scene pixels share this canvas.
     orbit.style.visibility=planetFrames?'hidden':'visible';
@@ -194,7 +216,10 @@
       let rgb=a.rgb,alpha=1;
       if(b.kind==='planet'&&planetFrames){
         const k=(b.py*6000+frameIndex*100+b.px)*4;
-        rgb=a.rgb.map((v,c)=>Math.round(v+(planetFrames[k+c]-v)*u));
+        const original=[planetFrames[k],planetFrames[k+1],planetFrames[k+2]];
+        const light=(original[0]+original[1]+original[2])/3;
+        const blue=[light*.55,light*.8,Math.min(255,light*1.15)];
+        rgb=a.rgb.map((v,c)=>Math.round(v+(original[c]+(blue[c]-original[c])*planetTint-v)*u));
         alpha=1-u+u*planetFrames[k+3]/255;
         if(!reduced.matches){x+=Math.sin(time*.3+phase)*u*.6;y+=Math.cos(time*.26+phase)*u*.6;}
       }
@@ -229,7 +254,9 @@
   function syncText(){
     button.setAttribute('aria-expanded',String(!!target));
     button.querySelector('.sr-only').textContent=target?'头盔中的星球世界':'进入头盔中的星球世界';
-    button.setAttribute('aria-label',target?'头盔中的星球世界':'进入头盔中的星球世界');
+    button.setAttribute('aria-label',target?'项目星球':'explor：探索项目星球');
+    button.tabIndex=target?-1:0;
+    if(!target){projectPanel.hidden=true;projectLink.hidden=true;}
     back.hidden=!target;hero.classList.toggle('world-open',!!target);
   }
   button.addEventListener('click',()=>{

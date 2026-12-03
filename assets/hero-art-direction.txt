@@ -27,3 +27,5 @@ Blue world generated with built-in image tool. Prompt: cinematic 16:9 deep-blue 
 2026-12-03: Dark pixel-tile night sky with sparse square stars. Replaced visor-clipped meteors with occasional grayscale stepped-tail meteors drawn behind the portrait/planet/verse. Verse reduced to 5.4vw desktop and positioned right of planet; mobile verse placed above the lower-left planet. Continuous pixel flights retained.
 
 2026-12-03: Excluded helmet region from background meteor rendering; added native all-white pixel cursor and white blinking end-of-verse caret after completion. Particle brightness cycles now span 32%-100%, with 22% of blocks spanning 12%-100%; independently phased over roughly 3-6 seconds. Reduced-motion keeps brightness steady.
+
+2026-12-03: Replaced lower-right explore link with left-side white pixel explor entry. The world exposes two project planets, original warm palette for NLP learning assistant and blue palette variant for FitMind, with previous/next controls and direct project links on the planet and title. Unpublished games are excluded.
