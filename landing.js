@@ -307,7 +307,11 @@
       if(reduced.matches||Math.floor((now-caretStarted)/620)%2===0){
         const dx=reduced.matches?0:Math.sin(time*.2)*12,dy=reduced.matches?0:Math.cos(time*.17)*10;
         ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
-        ctx.fillRect(Math.round(verseCaret.x+dx),Math.round(verseCaret.y+dy),Math.max(3,Math.floor(pixelSize*.6)),Math.round(verseCaret.height));
+        const block=Math.max(3,Math.round(pixelSize*.75)),gap=Math.max(1,Math.round(block*.25));
+        const rows=Math.max(1,Math.floor((verseCaret.height+gap)/(block+gap)));
+        for(let row=0;row<rows;row++){
+          ctx.fillRect(Math.round(verseCaret.x+dx),Math.round(verseCaret.y+dy+row*(block+gap)),block,block);
+        }
       }
     }else caretStarted=null;
     drawExplore(time);
