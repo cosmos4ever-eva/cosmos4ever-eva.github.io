@@ -8,3 +8,13 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-verse,.verse-veil,.hero-coordinate{transition:none;transform:none}}
 
 .hero::after{content:"";position:absolute;bottom:0;left:0;right:0;height:130px;background:linear-gradient(transparent,rgba(238,238,236,.7));pointer-events:none;z-index:0}
+
+/* Dark, opaque photographic scene. Clicking never changes the image or its opacity. */
+:root{color-scheme:dark;--ink:#e6e6e3;--muted:#a5a5a0;--paper:#08090a;--line:#323335}
+.header{color:#ededeb;text-shadow:0 1px 8px #000}.hero{background:#08090a}.astronaut-image{object-position:center;opacity:1}.hero-coordinate{color:#aaa;opacity:1!important}.hero::after{background:linear-gradient(transparent,rgba(0,0,0,.55))}.hero-bottom{color:#e2e2df}.hero-bottom a{border-color:#9c9c98}.hint-line{background:#aaa}
+.hero-verse{color:#efefed;transition:none;transform:none;opacity:0!important}.hero-verse.verse-fallback{opacity:1!important}.verse-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.verse-canvas[hidden]{display:none}.touch-surface:focus-visible{outline-color:#d0d0cb}
+.card{background:#101113}.game-card{background:transparent}.card-top,.project-kicker,.eyebrow{color:#92938f}.card p,.about-copy{color:#a5a6a1}.tag-list span{color:#b5b6b1;border-color:#38393b}.badge{border-color:#464749}.project-actions{border-color:#333436}.secondary-link,.signature{color:#c6c7c2}.empty-note{color:#92938f}a:focus-visible,button:focus-visible{outline-color:#ddd}
+@media(max-width:800px){.astronaut-image{object-position:80% center}.header{background:linear-gradient(#0008,transparent)}}
+
+/* Keep ivory lettering legible over the brighter visor without dimming the photograph. */
+.hero-verse{text-shadow:0 2px 12px #0009}.verse-canvas{filter:drop-shadow(0 2px 5px #0009)}.hero-coordinate{text-shadow:0 1px 6px #000;color:#ddd}

@@ -1,0 +1,4 @@
+Generated with the built-in image generation tool.
+Prompt: Preserve the large upward-facing helmet and open five-finger glove reaching toward camera; black background, no torso. Brighten ivory suit fabrics and curved reflective visor, with a blue-white Earth horizon naturally distorted in the glass. Mostly monochrome, subtle reflection color, no text or logos.
+Visual reference: https://esahubble.org/images/sts103_302_002/
+Animation adapted to Canvas 2D from the visual idea of Codrops Photon (variation 18): https://tympanus.net/Demos/TextCharacterAnimations/
