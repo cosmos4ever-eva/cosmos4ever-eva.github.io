@@ -3,13 +3,14 @@
   const image = document.querySelector('.astronaut-image');
   const button = document.querySelector('.touch-surface');
   const heading = document.querySelector('.hero-verse');
+  const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
-  let points = [], atlas, width, height, ratio, frame = 0, last = 0;
+  let points = [], planetDust=[],visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
   let progress = 0, target = 0, ready = false, inView = true, timer, clock = 0;
@@ -24,12 +25,20 @@
     atlas=makeCanvas(canvas.width,canvas.height);
     const ink=atlas.getContext('2d',{willReadFrequently:true});ink.scale(ratio,ratio);
     ink.fillStyle='#fff5e8';ink.textAlign='center';ink.textBaseline='alphabetic';
+    const letterLines=[];let letterCount=0;
     for(const line of heading.querySelectorAll('span')) {
       const style=getComputedStyle(line),r=line.getBoundingClientRect();
       ink.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       if('letterSpacing' in ink) ink.letterSpacing=style.letterSpacing;
       const m=ink.measureText(line.textContent),a=m.fontBoundingBoxAscent??parseFloat(style.fontSize)*.8,d=m.fontBoundingBoxDescent??parseFloat(style.fontSize)*.2;
       ink.fillText(line.textContent,r.left-bounds.left+r.width/2,r.top-bounds.top+(r.height-a-d)/2+a);
+      const left=r.left-bounds.left+(r.width-m.width)/2,letters=[];
+      let prefix='';
+      for(const ch of line.textContent){
+        const from=ink.measureText(prefix).width;prefix+=ch;const to=ink.measureText(prefix).width;
+        if(ch.trim())letters.push({center:left+(from+to)/2,order:letterCount++});
+      }
+      letterLines.push({center:r.top-bounds.top+r.height/2,letters});
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
     const gap=Math.max(1.15,Math.min(3.8,width/650)),step=1;
@@ -39,6 +48,11 @@
       if(textPixels[(py*atlas.width+px)*4+3]>100)targets.push([(px+.15+rand(seed+8)*.7)/ratio,(py+.15+rand(seed+12)*.7)/ratio]);
       else if(textPixels[(y*atlas.width+x)*4+3]>100)targets.push([x/ratio,y/ratio]);
     }
+    for(const t of targets){
+      const line=letterLines.reduce((best,line)=>Math.abs(line.center-t[1])<Math.abs(best.center-t[1])?line:best);
+      const letter=line.letters.reduce((best,letter)=>Math.abs(letter.center-t[0])<Math.abs(best.center-t[0])?letter:best);
+      t.push(letter.order/Math.max(1,letterCount-1)*.68);
+    }
     // Jittered, mask-checked destinations break the grid while preserving thin strokes.
     for(let i=targets.length-1;i>0;i--){const j=Math.floor(rand(i+19)*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
     if(!targets.length)throw new Error('Empty verse mask');
@@ -47,6 +61,14 @@
     const pos=getComputedStyle(image).objectPosition.split(' ');
     const ox=(sw-image.naturalWidth*scale)*parseFloat(pos[0])/100,oy=(sh-image.naturalHeight*scale)*parseFloat(pos[1])/100;
     s.drawImage(image,ox,oy,image.naturalWidth*scale,image.naturalHeight*scale);
+    const projection=width/sw;
+    visor={x:(ox+image.naturalWidth*scale*.68)*projection,y:(oy+image.naturalHeight*scale*.46)*projection,rx:image.naturalWidth*scale*.145*projection,ry:image.naturalHeight*scale*.225*projection};
+    const planetRadius=Math.max(150,Math.min(420,width*.27));
+    planetDust=Array.from({length:2100},(_,i)=>{
+      const a=-Math.PI/2+rand(i+901)*Math.PI/2,r=planetRadius*(i<1600?.96+rand(i+902)*.065:Math.sqrt(rand(i+903))*.93);
+      const light=i<1600?100+Math.floor(rand(i+904)*145):25+Math.floor(rand(i+905)*50);
+      return {x:Math.cos(a)*r,y:height+Math.sin(a)*r,seed:rand(i+906),size:.7+rand(i+907)*2.2,color:`rgb(${light},${light},${light})`};
+    });
     const pixels=s.getImageData(0,0,sw,sh).data,candidates=[];
     for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2){
       const px=Math.min(sw-1,x+Math.floor(rand(x+y*sw+6)*2)),py=Math.min(sh-1,y+Math.floor(rand(x+y*sw+15)*2));
@@ -62,45 +84,17 @@
       const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
       const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
       const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
+      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],delay:t[2],seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
     });
     ready=true;hero.classList.add('morph-ready');
   }
   function fallback() {
     ready=false;canvas.hidden=true;hero.classList.remove('morph-ready');
     image.style.opacity=target?'0':'1';heading.classList.toggle('verse-fallback',!!target);
+    world.style.opacity=String(target);world.style.clipPath=target?'none':'circle(0px)';
   }
-  function draw(now) {
-    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
-    const gather=ease(progress);
-    // Image and text atlas are sampling sources only; every visible mark is a particle.
-    image.style.opacity='0';
-    const radius=Math.min(165,Math.max(100,width*.11));
-    const time=reduced.matches?0:now*.001;
-    for(const p of points){
-      let x=p.x+(p.tx-p.x)*gather;
-      let y=p.y+(p.ty-p.y)*gather;
-      const phase=p.seed*Math.PI*2,coherence=.25-gather*.17;
-      const waveX=Math.sin(time*.27+phase*coherence+x*.002)*.9+Math.sin(time*.17+phase*1.3)*.1;
-      const waveY=Math.cos(time*.23+phase*coherence+y*.002)*.9+Math.sin(time*.15+phase*1.1)*.1;
-      let influence=0;
-      if(pointer.active&&!reduced.matches){
-        const d=Math.hypot(x-pointer.x,y-pointer.y);
-        influence=ease(1-d/radius);
-      }
-      const ambient=reduced.matches?0:(22-gather*8)*(.85+p.seed*.15);
-      // Mix inward from the neighborhood and across the cursor, never push radially away.
-      // Independent phases give opposing trajectories; the inward term keeps the center populated.
-      const spread=radius*(.22+p.seed*.18);
-      const mixX=Math.sin(time*1.9+phase*2.7)*spread;
-      const mixY=Math.sin(time*2.3+phase*4.1)*spread*.85;
-      const breezeX=waveX*ambient+influence*((pointer.x-x)*.72+mixX);
-      const breezeY=waveY*ambient*.9+influence*((pointer.y-y)*.72+mixY);
-      p.dx+=(breezeX-p.dx)*.1;p.dy+=(breezeY-p.dy)*.1;
-      x+=p.dx;y+=p.dy;
-      ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;
-      // Keep the same grain size, silhouette, rotation and color throughout the morph.
-      const size=p.size;
+  function grain(p,x,y,size,alpha){
+    ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha*alpha;
       if(p.kind<.78){
         // Fine sand: tiny uneven flecks, not a field of identical circles.
         ctx.beginPath();ctx.ellipse(x,y,size*.45,size*(.16+p.seed*.2),p.rotation,0,Math.PI*2);ctx.fill();
@@ -109,9 +103,63 @@
         ctx.beginPath();ctx.moveTo(x+u,y+v);ctx.lineTo(x-u*.65-v*.4,y-v*.65+u*.4);ctx.lineTo(x-u*.3+v*.3,y-v*.3-u*.3);ctx.closePath();ctx.fill();
       }else{
         // Only a few points carry a soft halo; no full-canvas blur or shadow pass.
-        ctx.globalAlpha=p.alpha*.12;ctx.beginPath();ctx.arc(x,y,size*1.2,0,Math.PI*2);ctx.fill();
-        ctx.globalAlpha=p.alpha;ctx.fillRect(x-size*.3,y-size*.3,size*.6,size*.6);
+        ctx.globalAlpha=p.alpha*alpha*.12;ctx.beginPath();ctx.arc(x,y,size*1.2,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=p.alpha*alpha;ctx.fillRect(x-size*.3,y-size*.3,size*.6,size*.6);
       }
+  }
+  function draw(now) {
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+    image.style.opacity='0';
+    const entry=ease(progress/.24),portraitAlpha=1-entry;
+    world.style.opacity=String(entry);
+    world.style.clipPath=entry===1?'none':`circle(${entry*Math.hypot(width,height)}px at ${visor.x}px ${visor.y}px)`;
+    const time=reduced.matches?0:now*.001,radius=Math.min(165,Math.max(100,width*.11));
+    if(portraitAlpha>0){
+      for(const p of planetDust){
+        const sway=reduced.matches?0:Math.sin(time*.26+p.seed*6)*7;
+        ctx.fillStyle=p.color;ctx.globalAlpha=portraitAlpha*(.55+p.seed*.4);
+        ctx.fillRect(p.x+sway,p.y+Math.cos(time*.22+p.seed*5)*sway*.7,p.size,p.size*.65);
+      }
+    }
+    for(const p of points){
+      const gather=ease((progress-.25-p.delay*.8)/.2);
+      const phase=p.seed*Math.PI*2;
+      let x,y,alpha,size;
+      if(portraitAlpha>.001){
+        const zoom=1+entry*1.8;
+        x=visor.x+(p.x-visor.x)*zoom;y=visor.y+(p.y-visor.y)*zoom;
+        alpha=portraitAlpha;size=p.size*(1+entry*.6);
+      }else{
+        if(gather<=0)continue;
+        x=p.tx+Math.sin(phase)*24*(1-gather);y=p.ty+40*(1-gather);
+        alpha=gather;size=p.size*.7;
+      }
+      const coherence=.25-gather*.17;
+      const waveX=Math.sin(time*.27+phase*coherence+x*.002)*.9+Math.sin(time*.17+phase*1.3)*.1;
+      const waveY=Math.cos(time*.23+phase*coherence+y*.002)*.9+Math.sin(time*.15+phase*1.1)*.1;
+      let influence=0;
+      if(pointer.active&&!reduced.matches)influence=ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius);
+      const ambient=reduced.matches?0:(22-gather*8)*(.85+p.seed*.15),spread=radius*(.22+p.seed*.18);
+      const breezeX=waveX*ambient+influence*((pointer.x-x)*.72+Math.sin(time*1.9+phase*2.7)*spread);
+      const breezeY=waveY*ambient*.9+influence*((pointer.y-y)*.72+Math.sin(time*2.3+phase*4.1)*spread*.85);
+      p.dx+=(breezeX-p.dx)*.1;p.dy+=(breezeY-p.dy)*.1;
+      grain(p,x+p.dx,y+p.dy,size,alpha);
+    }
+    // Meteors are reflections clipped to the visor, never full-page streaks.
+    if(portraitAlpha>0&&!reduced.matches){
+      ctx.save();ctx.beginPath();ctx.ellipse(visor.x,visor.y,visor.rx,visor.ry,-.18,0,Math.PI*2);ctx.clip();
+      for(const shift of [0,5.4]){
+        const flight=(time+shift)%12;
+        if(flight>1.8)continue;
+        const u=flight/1.8;
+        const hx=visor.x+visor.rx*(.85-1.8*u),hy=visor.y+visor.ry*(-.65+1.4*u);
+        for(let j=0;j<12;j++){
+          ctx.globalAlpha=portraitAlpha*Math.sin(u*Math.PI)*(1-j/12)*.9;
+          ctx.fillStyle=j<2?'#fff':'#bcc7d3';
+          const size=j<2?2.6:1.8;ctx.fillRect(hx+j*4,hy-j*2.8,size,size);
+        }
+      }
+      ctx.restore();
     }
     ctx.globalAlpha=1;
   }
@@ -122,7 +170,7 @@
     const dt=Math.min(now-last,70);
     if(dt>=32){
       last=now;clock+=dt;
-      if(progress!==target)progress=target>progress?Math.min(target,progress+dt/4200):Math.max(target,progress-dt/4200);
+      if(progress!==target)progress=target>progress?Math.min(target,progress+dt/8000):Math.max(target,progress-dt/8000);
       draw(clock);
     }
     frame=requestAnimationFrame(tick);
@@ -130,15 +178,20 @@
   function start(){if(!frame&&ready&&!reduced.matches&&!document.hidden&&inView){last=0;frame=requestAnimationFrame(tick);}}
   function syncText(){
     button.setAttribute('aria-expanded',String(!!target));
-    button.querySelector('.sr-only').textContent=target?'轻触，让诗句重聚成宇航员':'轻触，让宇航员散成星尘，聚成诗句';
+    button.querySelector('.sr-only').textContent=target?'头盔中的星球世界':'进入头盔中的星球世界';
+    button.setAttribute('aria-label',target?'头盔中的星球世界':'进入头盔中的星球世界');
+    back.hidden=!target;hero.classList.toggle('world-open',!!target);
   }
   button.addEventListener('click',()=>{
     if(suppressClick){suppressClick=false;return;}
-    target=1-target;syncText();
+    if(target)return;target=1;pointer.active=false;syncText();
     if(!ready){progress=target;fallback();return;}
     if(reduced.matches){progress=target;draw(clock);return;}
     heading.classList.remove('verse-fallback');start();
   });
+  function leaveWorld(){target=0;pointer.active=false;syncText();if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();}
+  back.addEventListener('click',leaveWorld);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&target)leaveWorld();});
   hero.addEventListener('pointermove',e=>{
     if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)suppressClick=true;
     if(e.pointerType==='touch'||reduced.matches)return;
