@@ -3,7 +3,6 @@
   const image = document.querySelector('.astronaut-image');
   const button = document.querySelector('.touch-surface');
   const heading = document.querySelector('.hero-verse');
-  const hint = document.querySelector('.touch-hint');
   if (!hero || !image || !button || !heading) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
@@ -11,6 +10,8 @@
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   let points = [], atlas, width, height, ratio, frame = 0, last = 0;
+  const pointer={x:0,y:0,active:false};
+  let down=null,suppressClick=false;
   let progress = 0, target = 0, ready = false, inView = true, timer, clock = 0;
   const clamp = t => Math.max(0, Math.min(1, t));
   const ease = t => { t = clamp(t); return t*t*(3-2*t); };
@@ -62,7 +63,7 @@
       const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
       const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
       const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
+      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
     });
     ready=true;hero.classList.add('morph-ready');
   }
@@ -75,10 +76,26 @@
     const scatter=ease(progress/.38),gather=ease((progress-.32)/.68);
     // Image and text atlas are sampling sources only; every visible mark is a particle.
     image.style.opacity='0';
+    const radius=Math.min(165,Math.max(100,width*.11));
+    const time=reduced.matches?0:now*.001;
     for(const p of points){
-      const drift=(1-scatter)*Math.sin(now*.0007+p.seed*20)*1.3;
-      const x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather+drift;
-      const y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather+drift*.6;
+      let x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather;
+      let y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather;
+      const phase=p.seed*Math.PI*2;
+      // A bounded, multi-directional breeze: no radial evacuation around the cursor.
+      const waveX=Math.sin(time*1.05+phase+x*.008)*.7+Math.sin(time*.61+phase*2.3)*.3;
+      const waveY=Math.cos(time*.87+phase+y*.009)*.7+Math.sin(time*.53+phase*1.7)*.3;
+      let influence=0;
+      if(pointer.active&&!reduced.matches){
+        const d=Math.hypot(x-pointer.x,y-pointer.y);
+        influence=ease(1-d/radius);
+      }
+      // Text has a tighter motion envelope to keep its thin strokes readable.
+      const ambient=(1.5-gather*.6)*(.7+p.seed*.3);
+      const amplitude=reduced.matches?0:ambient+influence*(7-gather*3);
+      const breezeX=waveX*amplitude,breezeY=waveY*amplitude*.8;
+      p.dx+=(breezeX-p.dx)*.12;p.dy+=(breezeY-p.dy)*.12;
+      x+=p.dx;y+=p.dy;
       ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;
       // Keep the same grain size, silhouette, rotation and color throughout the morph.
       const size=p.size;
@@ -106,20 +123,29 @@
       if(progress!==target)progress=target>progress?Math.min(target,progress+dt/5200):Math.max(target,progress-dt/5200);
       draw(clock);
     }
-    if(progress!==1||target!==1)frame=requestAnimationFrame(tick);
+    frame=requestAnimationFrame(tick);
   }
   function start(){if(!frame&&ready&&!reduced.matches&&!document.hidden&&inView){last=0;frame=requestAnimationFrame(tick);}}
   function syncText(){
     button.setAttribute('aria-expanded',String(!!target));
     button.querySelector('.sr-only').textContent=target?'轻触，让诗句重聚成宇航员':'轻触，让宇航员散成星尘，聚成诗句';
-    hint.firstChild.textContent=target?'再轻触，回到星际':'轻触，让星尘写成诗';
   }
   button.addEventListener('click',()=>{
+    if(suppressClick){suppressClick=false;return;}
     target=1-target;syncText();
     if(!ready){progress=target;fallback();return;}
     if(reduced.matches){progress=target;draw(clock);return;}
     heading.classList.remove('verse-fallback');start();
   });
+  hero.addEventListener('pointermove',e=>{
+    if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)suppressClick=true;
+    if(e.pointerType==='touch'||reduced.matches)return;
+    const r=hero.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true;start();
+  });
+  hero.addEventListener('pointerleave',()=>{pointer.active=false;start();});
+  hero.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};suppressClick=false;});
+  hero.addEventListener('pointerup',()=>{down=null;});
+  hero.addEventListener('pointercancel',()=>{down=null;pointer.active=false;suppressClick=true;start();});
   async function init(){
     try{
       await Promise.all([image.decode(),document.fonts.load('100px "Motto Script"')]);
@@ -131,6 +157,29 @@
   window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!image.complete)return;try{prepare();canvas.hidden=false;draw(clock);if(!reduced.matches)start();}catch{fallback();}},180);});
   reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);frame=0;progress=target;init();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else start();});
-  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;}else start();},{threshold:0}).observe(hero);
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(!inView){pointer.active=false;cancelAnimationFrame(frame);frame=0;}else start();},{threshold:0}).observe(hero);
   syncText();init();
+})();
+
+
+(() => {
+  const rail=document.querySelector('#main');
+  const pages=[...rail.children].filter(el=>el.tagName==='SECTION');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const aliases={explore:'work',agents:'work',games:'work',fitmind:'work',main:'home'};
+  function go(id){const page=document.getElementById(aliases[id]||id);if(!pages.includes(page))return;rail.scrollTo({left:page.offsetLeft,behavior:reduced.matches?'instant':'smooth'});}
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.hash.slice(1);if(!pages.some(p=>p.id===(aliases[id]||id)))return;e.preventDefault();history.pushState(null,'','#'+(aliases[id]||id));go(id);}));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();const i=Math.round(rail.scrollLeft/rail.clientWidth);go(pages[Math.max(0,Math.min(pages.length-1,i+(e.key==='ArrowRight'?1:-1)))].id);});
+  let wheelTime=0;
+  rail.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||Math.abs(e.deltaY)<5)return;
+    const i=Math.round(rail.scrollLeft/rail.clientWidth),page=pages[i];
+    if(page.scrollHeight>page.clientHeight+2&&((e.deltaY>0&&page.scrollTop+page.clientHeight<page.scrollHeight-2)||(e.deltaY<0&&page.scrollTop>2)))return;
+    e.preventDefault();if(performance.now()-wheelTime<850)return;
+    wheelTime=performance.now();go(pages[Math.max(0,Math.min(pages.length-1,i+(e.deltaY>0?1:-1)))].id);
+  },{passive:false});
+  // Observe each page for navigation state, including native horizontal swipes.
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.intersectionRatio>.6)document.querySelectorAll('.header nav a').forEach(a=>{if(a.hash==='#'+e.target.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}),{root:rail,threshold:.6});pages.forEach(p=>observer.observe(p));
+  if(location.hash)requestAnimationFrame(()=>go(location.hash.slice(1)));
 })();
