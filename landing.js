@@ -58,12 +58,11 @@
     const count=Math.min(width<650?14000:24000,candidates.length,targets.length);
     points=Array.from({length:count},(_,i)=>{
       const p=candidates[Math.floor(i*candidates.length/count)],t=targets[Math.floor(i*targets.length/count)];
-      const angle=rand(i+7)*Math.PI*2,spread=(.14+rand(i+13)*.32)*Math.min(width,height);
       const mean=(p.r+p.g+p.b)/3;
       const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
       const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
       const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
+      return {...p,dx:0,dy:0,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
     });
     ready=true;hero.classList.add('morph-ready');
   }
@@ -73,23 +72,23 @@
   }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
-    const scatter=ease(progress/.38),gather=ease((progress-.32)/.68);
+    const gather=ease(progress);
     // Image and text atlas are sampling sources only; every visible mark is a particle.
     image.style.opacity='0';
     const radius=Math.min(165,Math.max(100,width*.11));
     const time=reduced.matches?0:now*.001;
     for(const p of points){
-      let x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather;
-      let y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather;
-      const phase=p.seed*Math.PI*2;
-      const waveX=Math.sin(time*1.15+phase+x*.008)*.7+Math.sin(time*.67+phase*2.3)*.3;
-      const waveY=Math.cos(time*.97+phase+y*.009)*.7+Math.sin(time*.59+phase*1.7)*.3;
+      let x=p.x+(p.tx-p.x)*gather;
+      let y=p.y+(p.ty-p.y)*gather;
+      const phase=p.seed*Math.PI*2,coherence=.25-gather*.17;
+      const waveX=Math.sin(time*.27+phase*coherence+x*.002)*.9+Math.sin(time*.17+phase*1.3)*.1;
+      const waveY=Math.cos(time*.23+phase*coherence+y*.002)*.9+Math.sin(time*.15+phase*1.1)*.1;
       let influence=0;
       if(pointer.active&&!reduced.matches){
         const d=Math.hypot(x-pointer.x,y-pointer.y);
         influence=ease(1-d/radius);
       }
-      const ambient=reduced.matches?0:(4.8-gather*1.8)*(.75+p.seed*.25);
+      const ambient=reduced.matches?0:(22-gather*8)*(.85+p.seed*.15);
       // Mix inward from the neighborhood and across the cursor, never push radially away.
       // Independent phases give opposing trajectories; the inward term keeps the center populated.
       const spread=radius*(.22+p.seed*.18);
@@ -123,7 +122,7 @@
     const dt=Math.min(now-last,70);
     if(dt>=32){
       last=now;clock+=dt;
-      if(progress!==target)progress=target>progress?Math.min(target,progress+dt/5200):Math.max(target,progress-dt/5200);
+      if(progress!==target)progress=target>progress?Math.min(target,progress+dt/4200):Math.max(target,progress-dt/4200);
       draw(clock);
     }
     frame=requestAnimationFrame(tick);

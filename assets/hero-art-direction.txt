@@ -10,3 +10,5 @@ Dense stardust revision: particle budget up to 24,000 desktop / 14,000 narrow sc
 Breeze interaction: continuous multi-directional idle motion in both silhouettes. Pointer increases local wave amplitude with smooth spatial falloff; no outward radial force or opacity loss. Displacement is bounded (astronaut amplitude at most 8.5px per x-axis, text 4.9px), then smoothly returns to ambient motion. Horizontal home/work/about navigation.
 
 Mixing revision: stronger ambient motion, local inward mixing plus independent crossing waves instead of amplified offsets alone. Synthetic uniform-field check confirms center occupancy is maintained throughout hover; colors, grain sizes and shapes remain unchanged.
+
+Direct-drift revision: removed intermediate scatter positions and edge clamping. Each grain interpolates directly between its image and handwriting location. Ambient drift now uses slow 23-42 second waves, up to 22px for the portrait and 14px for lettering with coherent nearby motion. New locally hosted OFL font: Nothing You Could Do by Kimberly Geswein.
