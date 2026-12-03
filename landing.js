@@ -82,19 +82,22 @@
       let x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather;
       let y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather;
       const phase=p.seed*Math.PI*2;
-      // A bounded, multi-directional breeze: no radial evacuation around the cursor.
-      const waveX=Math.sin(time*1.05+phase+x*.008)*.7+Math.sin(time*.61+phase*2.3)*.3;
-      const waveY=Math.cos(time*.87+phase+y*.009)*.7+Math.sin(time*.53+phase*1.7)*.3;
+      const waveX=Math.sin(time*1.15+phase+x*.008)*.7+Math.sin(time*.67+phase*2.3)*.3;
+      const waveY=Math.cos(time*.97+phase+y*.009)*.7+Math.sin(time*.59+phase*1.7)*.3;
       let influence=0;
       if(pointer.active&&!reduced.matches){
         const d=Math.hypot(x-pointer.x,y-pointer.y);
         influence=ease(1-d/radius);
       }
-      // Text has a tighter motion envelope to keep its thin strokes readable.
-      const ambient=(1.5-gather*.6)*(.7+p.seed*.3);
-      const amplitude=reduced.matches?0:ambient+influence*(7-gather*3);
-      const breezeX=waveX*amplitude,breezeY=waveY*amplitude*.8;
-      p.dx+=(breezeX-p.dx)*.12;p.dy+=(breezeY-p.dy)*.12;
+      const ambient=reduced.matches?0:(4.8-gather*1.8)*(.75+p.seed*.25);
+      // Mix inward from the neighborhood and across the cursor, never push radially away.
+      // Independent phases give opposing trajectories; the inward term keeps the center populated.
+      const spread=radius*(.22+p.seed*.18);
+      const mixX=Math.sin(time*1.9+phase*2.7)*spread;
+      const mixY=Math.sin(time*2.3+phase*4.1)*spread*.85;
+      const breezeX=waveX*ambient+influence*((pointer.x-x)*.72+mixX);
+      const breezeY=waveY*ambient*.9+influence*((pointer.y-y)*.72+mixY);
+      p.dx+=(breezeX-p.dx)*.1;p.dy+=(breezeY-p.dy)*.1;
       x+=p.dx;y+=p.dy;
       ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;
       // Keep the same grain size, silhouette, rotation and color throughout the morph.
