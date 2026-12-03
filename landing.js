@@ -1,92 +1,113 @@
 (() => {
-  const hero = document.querySelector('.hero'), surface = document.querySelector('.touch-surface');
-  const heading = document.querySelector('.hero-verse'), hint = document.querySelector('.touch-hint');
-  if (!hero || !surface || !heading) return;
+  const hero = document.querySelector('.hero');
+  const image = document.querySelector('.astronaut-image');
+  const button = document.querySelector('.touch-surface');
+  const heading = document.querySelector('.hero-verse');
+  const hint = document.querySelector('.touch-hint');
+  if (!hero || !image || !button || !heading) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const canvas = document.createElement('canvas'); canvas.className = 'verse-canvas';
-  canvas.setAttribute('aria-hidden','true'); canvas.hidden = true; hero.append(canvas);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
+  hero.append(canvas);
   const ctx = canvas.getContext('2d');
-  let visible = false, frame = 0, revision = 0, atlas = null, pieces = [], width = 0, height = 0, ratio = 1, timer;
-  const fontReady = document.fonts ? Promise.race([document.fonts.load('100px "Motto Script"'), new Promise(resolve => setTimeout(resolve,4000))]) : Promise.resolve();
+  let points = [], atlas, width, height, ratio, frame = 0, last = 0;
+  let progress = 0, target = 0, ready = false, inView = true, timer, clock = 0;
+  const clamp = t => Math.max(0, Math.min(1, t));
+  const ease = t => { t = clamp(t); return t*t*(3-2*t); };
+  const rand = n => { const v = Math.sin(n*127.1+311.7)*43758.5453; return v-Math.floor(v); };
+  function makeCanvas(w,h) { const c=document.createElement('canvas'); c.width=w;c.height=h;return c; }
   function prepare() {
-    const bounds = hero.getBoundingClientRect(); width = bounds.width; height = bounds.height;
-    ratio = Math.min(window.devicePixelRatio || 1, 1.25, 1600 / width);
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    atlas = document.createElement('canvas'); atlas.width = canvas.width; atlas.height = canvas.height;
-    const ink = atlas.getContext('2d', {willReadFrequently:true}); ink.scale(ratio,ratio);
-    ink.fillStyle = '#efefed'; ink.textAlign = 'center'; ink.textBaseline = 'alphabetic';
-    for (const span of heading.querySelectorAll('span')) {
-      const style = getComputedStyle(span), rect = span.getBoundingClientRect();
-      ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      if ('letterSpacing' in ink) ink.letterSpacing = style.letterSpacing;
-      const metrics = ink.measureText(span.textContent);
-      const ascent = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * .8;
-      const descent = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * .2;
-      const baseline = rect.top - bounds.top + (rect.height-ascent-descent)/2 + ascent;
-      ink.fillText(span.textContent, rect.left-bounds.left+rect.width/2, baseline);
+    const bounds=hero.getBoundingClientRect();width=bounds.width;height=bounds.height;
+    ratio=Math.min(devicePixelRatio||1,1.5,1800/width);
+    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    atlas=makeCanvas(canvas.width,canvas.height);
+    const ink=atlas.getContext('2d',{willReadFrequently:true});ink.scale(ratio,ratio);
+    ink.fillStyle='#fff5e8';ink.textAlign='center';ink.textBaseline='alphabetic';
+    for(const line of heading.querySelectorAll('span')) {
+      const style=getComputedStyle(line),r=line.getBoundingClientRect();
+      ink.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      if('letterSpacing' in ink) ink.letterSpacing=style.letterSpacing;
+      const m=ink.measureText(line.textContent),a=m.fontBoundingBoxAscent??parseFloat(style.fontSize)*.8,d=m.fontBoundingBoxDescent??parseFloat(style.fontSize)*.2;
+      ink.fillText(line.textContent,r.left-bounds.left+r.width/2,r.top-bounds.top+(r.height-a-d)/2+a);
     }
-    const pixels = ink.getImageData(0,0,atlas.width,atlas.height).data;
-    // Photon-inspired exposure: fine grain precedes the letters, then clears.
-    // Sample only ink, cap the grain count, and keep a single canvas.
-    pieces = [];
-    const step = Math.max(2, Math.ceil(Math.sqrt(atlas.width * atlas.height / 55000)));
-    for(let y=0;y<atlas.height;y+=step) for(let x=0;x<atlas.width;x+=step) {
-      if(pixels[(y*atlas.width+x)*4+3] < 35) continue;
-      const seed = ((x * 73 + y * 151) % 997) / 997;
-      pieces.push({x,y,seed,delay:x/atlas.width*1450+(y>atlas.height*.55?650:0)});
+    const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
+    for(let y=0;y<atlas.height;y+=2)for(let x=0;x<atlas.width;x+=2)if(textPixels[(y*atlas.width+x)*4+3]>100)targets.push([x/ratio,y/ratio]);
+    if(!targets.length)throw new Error('Empty verse mask');
+    const sw=Math.min(640,Math.round(width)),sh=Math.round(height*sw/width),sample=makeCanvas(sw,sh),s=sample.getContext('2d',{willReadFrequently:true});
+    const scale=Math.max(sw/image.naturalWidth,sh/image.naturalHeight);
+    const pos=getComputedStyle(image).objectPosition.split(' ');
+    const ox=(sw-image.naturalWidth*scale)*parseFloat(pos[0])/100,oy=(sh-image.naturalHeight*scale)*parseFloat(pos[1])/100;
+    s.drawImage(image,ox,oy,image.naturalWidth*scale,image.naturalHeight*scale);
+    const pixels=s.getImageData(0,0,sw,sh).data,candidates=[];
+    for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2){
+      const k=(y*sw+x)*4,r=pixels[k],g=pixels[k+1],b=pixels[k+2];
+      if(Math.max(r,g,b)<38)continue;
+      candidates.push({x:x/sw*width,y:y/sh*height,r,g,b});
     }
+    const count=Math.min(width<650?7000:12000,candidates.length);
+    points=Array.from({length:count},(_,i)=>{
+      const p=candidates[Math.floor(i*candidates.length/count)],t=targets[Math.floor(rand(i+19)*targets.length)];
+      const angle=rand(i+7)*Math.PI*2,spread=(.14+rand(i+13)*.32)*Math.min(width,height);
+      return {...p,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:.8+rand(i+9)*1.3};
+    });
+    ready=true;hero.classList.add('morph-ready');
   }
-  function finish() {
-    cancelAnimationFrame(frame); frame=0;
-    if(!ctx || !atlas) return;
-    ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(atlas,0,0);
+  function fallback() {
+    ready=false;canvas.hidden=true;hero.classList.remove('morph-ready');
+    image.style.opacity=target?'0':'1';heading.classList.toggle('verse-fallback',!!target);
   }
-  async function reveal(animate = true) {
-    const current=++revision; cancelAnimationFrame(frame); heading.classList.remove('verse-fallback');
-    await fontReady; if(current!==revision || !visible) return;
-    if(!ctx || reduced.matches){canvas.hidden=true;heading.classList.add('verse-fallback');return;}
-    try {
-      prepare(); canvas.hidden=false;
-      if(!animate){finish();return;}
-      const start=performance.now(); let last=0;
-      const draw=now=>{
-        if(current!==revision || !visible) return;
-        if(now-start>=4200){finish();return;}
-        // Cap animation to 30 fps; the exposure and grain share one canvas and one text atlas.
-        if(now-last<32){frame=requestAnimationFrame(draw);return;} last=now;
-        ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
-        const elapsed=now-start;
-        // Narrow strips keep the connected script intact as exposure crosses it.
-        const strip=4, split=Math.round(canvas.height*.55);
-        for(let row=0;row<2;row++) for(let x=0;x<canvas.width;x+=strip){
-          const t=Math.max(0,Math.min(1,(elapsed-x/canvas.width*1450-row*650-300)/1600));
-          if(!t)continue;
-          ctx.globalAlpha=t*t*(3-2*t);
-          const y=row?split:0,h=row?canvas.height-split:split;
-          ctx.drawImage(atlas,x,y,Math.min(strip,canvas.width-x),h,x,y,Math.min(strip,canvas.width-x),h);
-        }
-        ctx.fillStyle='#f5f5f2';
-        for(const p of pieces){
-          const t=(elapsed-p.delay)/2000;
-          if(t<=0||t>=1)continue;
-          const noise=(Math.sin(p.seed*920+Math.floor(elapsed/140)*17.13)+1)/2;
-          const envelope=Math.min(1,t*5)*(1-t);
-          ctx.globalAlpha=noise*envelope*.65;
-          const spread=(1-t)*9*ratio;
-          ctx.fillRect(p.x+Math.cos(p.seed*60)*spread,p.y+Math.sin(p.seed*60)*spread,ratio,ratio);
-        }
-        ctx.globalAlpha=1;
-        frame=requestAnimationFrame(draw);
-      };frame=requestAnimationFrame(draw);
-    } catch {canvas.hidden=true;heading.classList.add('verse-fallback');}
+  function draw(now) {
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+    const scatter=ease(progress/.38),gather=ease((progress-.32)/.68),solid=ease((progress-.88)/.12);
+    // The photograph supplies fine details at rest; it vanishes as its sampled points leave.
+    image.style.opacity=String(.88*(1-ease(progress/.22)));
+    if(progress===1){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(atlas,0,0);return;}
+    for(const p of points){
+      const drift=(1-scatter)*Math.sin(now*.0007+p.seed*20)*1.3;
+      const x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather+drift;
+      const y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather+drift*.6;
+      const r=Math.round(p.r+(255-p.r)*gather),g=Math.round(p.g+(245-p.g)*gather),b=Math.round(p.b+(232-p.b)*gather);
+      ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.globalAlpha=(.55+p.seed*.4)*(1-solid*.7);
+      ctx.fillRect(x,y,p.size,p.size);
+    }
+    ctx.globalAlpha=1;
+    if(solid){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=solid;ctx.drawImage(atlas,0,0);ctx.globalAlpha=1;}
   }
-  surface.addEventListener('click',()=>{
-    visible=!visible;surface.setAttribute('aria-expanded',String(visible));
-    surface.querySelector('.sr-only').textContent=visible?'轻触，隐藏诗句':'轻触，让光点显影成诗句';
-    hint.firstChild.textContent=visible?'再轻触，让文字归于静谧':'轻触此刻，让文字浮现';
-    if(visible)reveal();else{revision++;cancelAnimationFrame(frame);canvas.hidden=true;heading.classList.remove('verse-fallback');}
+  function tick(now) {
+    frame=0;
+    if(document.hidden||!inView||!ready||reduced.matches)return;
+    if(!last)last=now;
+    const dt=Math.min(now-last,70);
+    if(dt>=32){
+      last=now;clock+=dt;
+      if(progress!==target)progress=target>progress?Math.min(target,progress+dt/5200):Math.max(target,progress-dt/5200);
+      draw(clock);
+    }
+    if(progress!==1||target!==1)frame=requestAnimationFrame(tick);
+  }
+  function start(){if(!frame&&ready&&!reduced.matches&&!document.hidden&&inView){last=0;frame=requestAnimationFrame(tick);}}
+  function syncText(){
+    button.setAttribute('aria-expanded',String(!!target));
+    button.querySelector('.sr-only').textContent=target?'轻触，让诗句重聚成宇航员':'轻触，让宇航员散成星尘，聚成诗句';
+    hint.firstChild.textContent=target?'再轻触，回到星际':'轻触，让星尘写成诗';
+  }
+  button.addEventListener('click',()=>{
+    target=1-target;syncText();
+    if(reduced.matches||!ready){progress=target;fallback();return;}
+    heading.classList.remove('verse-fallback');start();
   });
-  window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(visible)reveal(false);},150);});
-  reduced.addEventListener('change',()=>{if(visible)reveal(false);});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden && visible)finish();});
+  async function init(){
+    try{
+      await Promise.all([image.decode(),document.fonts.load('100px "Motto Script"')]);
+      if(!ctx)throw new Error('Canvas unavailable');
+      prepare();canvas.hidden=false;
+      if(reduced.matches){fallback();return;}
+      draw(clock);start();
+    }catch{fallback();}
+  }
+  window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!image.complete)return;try{prepare();if(reduced.matches)fallback();else{canvas.hidden=false;draw(clock);start();}}catch{fallback();}},180);});
+  reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);frame=0;progress=target;init();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else start();});
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;}else start();},{threshold:0}).observe(hero);
+  syncText();init();
 })();

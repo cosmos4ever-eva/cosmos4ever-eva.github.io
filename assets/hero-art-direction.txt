@@ -1,4 +1,2 @@
-Generated with built-in image generation, using the user-provided NASA astronaut photograph as a composition reference.
-Prompt: No hands or reaching arms. Three-quarter upward-looking helmet and upper chest on the right, black negative space on the left. Fine luminous silver-white point-cloud stippling builds coherent suit fabric and mirrored visor. Subtle Earth colors in curved reflection. Edges dissolve into sparse star dust. No text, logos or foreground machinery.
-The astronaut particle texture is a static artwork; the poem uses a Canvas 2D photon-inspired exposure animation.
-Animation visual reference: https://tympanus.net/Demos/TextCharacterAnimations/ (variation 18 Photon).
+Built-in image generation edit. Prompt: Preserve helmet and upper torso on right with black negative space and no hands. Brighten suit substantially to luminous ivory white like a well-exposed EVA photograph. Add subtle warm orange amber sunlight in mirrored visor and rim lighting. Preserve Earth reflection and fine particle edges.
+Runtime effect: Canvas samples actual image colors and positions, disperses those particles, then maps the same particles into a Great Vibes text mask. Click reverses the transition. Detail image fades away during scattering.
