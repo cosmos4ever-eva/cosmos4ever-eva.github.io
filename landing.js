@@ -10,6 +10,7 @@
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
+  let portraitPixels=[],pixelSize=5;
   let points = [], planetDust=[],visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
@@ -69,6 +70,23 @@
       const light=i<1600?100+Math.floor(rand(i+904)*145):25+Math.floor(rand(i+905)*50);
       return {x:Math.cos(a)*r,y:height+Math.sin(a)*r,seed:rand(i+906),size:.7+rand(i+907)*2.2,color:`rgb(${light},${light},${light})`};
     });
+    // Sample on a fixed pixel grid and use a compact ivory / slate / gold palette.
+    pixelSize=Math.max(4,Math.round(width/210));
+    const pw=Math.ceil(width/pixelSize),ph=Math.ceil(height/pixelSize);
+    const pixelMap=makeCanvas(pw,ph),pixelInk=pixelMap.getContext('2d',{willReadFrequently:true});
+    pixelInk.drawImage(sample,0,0,pw,ph);
+    const rgba=pixelInk.getImageData(0,0,pw,ph).data;
+    const palette=[[17,19,25],[35,39,51],[55,61,78],[79,87,107],[111,121,143],[149,157,172],[186,188,187],[218,217,205],[247,239,215],[255,245,221],[104,75,42],[159,111,49],[207,161,76],[247,218,137],[44,67,112],[74,107,160]];
+    portraitPixels=[];
+    for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){
+      const k=(y*pw+x)*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+      if(Math.max(r,g,b)<30)continue;
+      const color=palette.reduce((best,c)=>{
+        const distance=v=>(v[0]-r)**2+(v[1]-g)**2+(v[2]-b)**2;
+        return distance(c)<distance(best)?c:best;
+      });
+      portraitPixels.push({x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,seed:rand(x+y*pw),dx:0,dy:0});
+    }
     const pixels=s.getImageData(0,0,sw,sh).data,candidates=[];
     for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2){
       const px=Math.min(sw-1,x+Math.floor(rand(x+y*sw+6)*2)),py=Math.min(sh-1,y+Math.floor(rand(x+y*sw+15)*2));
@@ -121,7 +139,24 @@
         ctx.fillRect(p.x+sway,p.y+Math.cos(time*.22+p.seed*5)*sway*.7,p.size,p.size*.65);
       }
     }
+    if(portraitAlpha>.001){
+      const zoom=1+entry*1.8;
+      for(const p of portraitPixels){
+        const x=visor.x+(p.x-visor.x)*zoom,y=visor.y+(p.y-visor.y)*zoom;
+        const phase=p.seed*Math.PI*2;
+        const influence=pointer.active&&!reduced.matches?ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius):0;
+        // A coherent slow drift keeps the silhouette intact; hover mixes locally.
+        const driftX=reduced.matches?0:Math.sin(time*.2)*12;
+        const driftY=reduced.matches?0:Math.cos(time*.17)*10;
+        p.dx+=((driftX+influence*((pointer.x-x)*.45+Math.sin(time*1.3+phase)*radius*.25))-p.dx)*.1;
+        p.dy+=((driftY+influence*((pointer.y-y)*.45+Math.cos(time*1.5+phase)*radius*.25))-p.dy)*.1;
+        ctx.fillStyle=p.color;ctx.globalAlpha=portraitAlpha;
+        const edge=Math.ceil(pixelSize*zoom);
+        ctx.fillRect(Math.round(x+p.dx),Math.round(y+p.dy),edge,edge);
+      }
+    }
     for(const p of points){
+      if(portraitAlpha>.001)continue;
       const gather=ease((progress-.25-p.delay*.8)/.2);
       const phase=p.seed*Math.PI*2;
       let x,y,alpha,size;
