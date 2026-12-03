@@ -52,3 +52,14 @@ entrance, click the diamond return-key billboard or press Enter to open details.
 Entrance animation follows the supplied recording: idle diamond, 320ms hover title
 reveal, 240ms click pulse, then a 420ms dialog reveal. Repeated activation is guarded;
 Escape cancels a pending open. Reduced-motion skips transitions; touch shows labels.
+
+## Greenhouse inspection
+
+Activating GROW LAB now moves the camera into a 3D inspection view of the actual
+greenhouse. Glazing fades to expose the planters, irrigation, potting bench and terminal.
+Drag to orbit, scroll or use buttons to zoom, and use Escape / Back to return.
+Walking is paused during inspection; the original player position is retained.
+The other facilities keep their existing project dialogs.
+
+The local Amatic SC Regular font (Google Fonts, SIL OFL; vendor/AmaticSC-OFL.txt)
+provides a narrow handwritten sign style, not an assertion of Bruno Simon font identity.

@@ -69,17 +69,28 @@ function place(id,name,x,z,height,front,create){
   facilities.push({id,name,group,x,z,height,front:{x:front[0],z:front[1]},label});return group;
 }
 
+let labMode=false,labYaw=.65,labZoom=1,labBlend=0;
+const labShell=[];
 // 01 / Greenhouse: frame, translucent glazing, raised beds and little plants.
-place('greenhouse','01 / 温室小屋',-8,-7,4.6,[-8,-3.5],g=>{
-  box(g,0,.18,0,5,.36,4,M.cream);box(g,0,1.6,0,4.6,2.8,3.6,M.glass);
+const greenhouse=place('greenhouse','01 / 温室小屋',-8,-7,4.6,[-8,-3.5],g=>{
+  box(g,0,.18,0,5,.36,4,M.cream);labShell.push(box(g,0,1.6,0,4.6,2.8,3.6,M.glass.clone()));
   for(const x of [-2.3,0,2.3])for(const z of [-1.8,1.8]){
     box(g,x,1.6,z,.13,2.8,.13,M.mint);rod(g,[x,3,z],[x,4.25,0],.075,M.mint);
   }
   for(const z of [-1.8,1.8])box(g,0,3,z,4.7,.12,.12,M.mint);
   rod(g,[-2.4,4.25,0],[2.4,4.25,0],.09,M.mint);
-  for(const side of [-1,1]){const roof=box(g,0,3.62,side*.9,4.6,.06,2.2,M.glass);roof.rotation.x=side*.61;}
+  for(const side of [-1,1]){const roof=box(g,0,3.62,side*.9,4.6,.06,2.2,M.glass);roof.material=roof.material.clone();labShell.push(roof);roof.rotation.x=side*.61;}
   for(const x of [-1.4,1.4]){box(g,x,.55,0,1.15,.5,2.7,M.rust);box(g,x,.82,0,1.02,.05,2.5,M.soil);for(const z of [-.8,0,.8]){cyl(g,x,1.1,z,.045,.045,.65,M.leaf,6);for(const a of [-1,1]){const leaf=ball(g,x+a*.18,1.3,z,.24,M.leaf);leaf.scale.set(1,.45,.65);leaf.rotation.z=a*.5;}}}
   box(g,0,1.15,1.85,1.05,2.1,.07,M.mint);box(g,0,1.35,1.9,.8,1.2,.02,M.glass);sign(g,'GROW LAB',0,3.3,1.91);
+  // Rear potting bench, tools, seed trays, irrigation and a small terminal.
+  box(g,0,1.05,-1.35,1.65,.12,.65,M.cream);
+  for(const x of [-.7,.7])for(const z of [-1.6,-1.1])box(g,x,.65,z,.08,.8,.08,M.mint);
+  box(g,0,1.4,-1.5,.65,.5,.09,M.navy);box(g,0,1.4,-1.44,.53,.36,.02,M.light);
+  box(g,.5,1.17,-1.25,.25,.1,.3,M.orange);
+  for(let i=0;i<6;i++){const x=-1.6+i*.65;cyl(g,x,.51,-1.65,.16,.12,.28,M.rust,10);const leaf=ball(g,x,.79,-1.65,.21,M.leaf);leaf.scale.set(.7,1.5,.7);}
+  for(const x of [-1.4,1.4])rod(g,[x,.88,-1.2],[x,.88,1.2],.035,M.navy);
+  for(let i=0;i<5;i++)box(g,0,.38,-.7+i*.45,.7,.025,.32,M.mint);
+  const watering=cyl(g,.65,.6,1.2,.17,.17,.35,M.orange,12);rod(g,[.7,.65,1.2],[.98,.85,1.2],.045,M.orange);
   collider(-8,-7,5,4,3.8);
 });
 
@@ -162,29 +173,36 @@ function beep(frequency=280,duration=.08,volume=.035){if(!sound)return;audioCont
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},3000);}
 let opening=false,openTimer;
 function cancelOpening(){clearTimeout(openTimer);opening=false;$('interact').classList.remove('opening');}
-function openFacility(){if(!nearest||dialog.open||opening)return;const data=info[nearest.id];keys.clear();path=[];targetMarker.visible=false;$('dialog-kicker').textContent=data.kicker;$('dialog-title').textContent=data.title;$('dialog-copy').textContent=data.copy;const actions=$('dialog-actions');actions.replaceChildren();for(const [title,url] of data.links??[]){const a=document.createElement('a');a.textContent=title;a.href=url;actions.append(a);}if(data.launch){const b=document.createElement('button');b.textContent='点火，出发！ ↗';b.addEventListener('click',()=>{dialog.close();launchTime=elapsed;beep(100,.5,.07);toast('下一站，未知的好风景。');});actions.append(b);}opening=true;$('interact').classList.add('opening');beep(520);openTimer=setTimeout(()=>{opening=false;$('interact').classList.remove('opening');dialog.showModal();},reduced?0:240);}
+function openFacility(){if(!nearest||dialog.open||opening)return;const selectedId=nearest.id;const data=info[selectedId];keys.clear();path=[];targetMarker.visible=false;$('dialog-kicker').textContent=data.kicker;$('dialog-title').textContent=data.title;$('dialog-copy').textContent=data.copy;const actions=$('dialog-actions');actions.replaceChildren();for(const [title,url] of data.links??[]){const a=document.createElement('a');a.textContent=title;a.href=url;actions.append(a);}if(data.launch){const b=document.createElement('button');b.textContent='点火，出发！ ↗';b.addEventListener('click',()=>{dialog.close();launchTime=elapsed;beep(100,.5,.07);toast('下一站，未知的好风景。');});actions.append(b);}opening=true;$('interact').classList.add('opening');beep(520);openTimer=setTimeout(()=>{opening=false;$('interact').classList.remove('opening');if(selectedId==='greenhouse')enterLab();else dialog.showModal();},reduced?0:240);}
 $('dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>host.focus({preventScroll:true}));$('interact').addEventListener('click',openFacility);
+function enterLab(){labMode=true;keys.clear();path=[];targetMarker.visible=false;toggleMap(false);document.body.classList.add('in-lab');$('lab-panel').hidden=false;$('lab-back').focus();}
+function leaveLab(){labMode=false;keys.clear();document.body.classList.remove('in-lab');$('lab-panel').hidden=true;host.focus({preventScroll:true});}
+$('lab-back').addEventListener('click',leaveLab);
+$('lab-left').addEventListener('click',()=>labYaw-=.35);$('lab-right').addEventListener('click',()=>labYaw+=.35);
+$('lab-in').addEventListener('click',()=>labZoom=Math.min(1.5,labZoom+.15));$('lab-out').addEventListener('click',()=>labZoom=Math.max(.75,labZoom-.15));
 function toggleMap(open){$('base-map').hidden=!open;$('map-toggle').setAttribute('aria-expanded',String(open));}
 $('map-toggle').addEventListener('click',()=>toggleMap($('base-map').hidden));$('map-close').addEventListener('click',()=>toggleMap(false));
-function walkTo(goal){if(opening)return;const p=player.translation();path=route(p,goal,obstacles,WORLD_RADIUS);if(path.length){targetMarker.position.set(goal.x,.06,goal.z);targetMarker.visible=true;}else toast('这边暂时走不过去，换个落脚点试试。');}
+function walkTo(goal){if(opening||labMode)return;const p=player.translation();path=route(p,goal,obstacles,WORLD_RADIUS);if(path.length){targetMarker.position.set(goal.x,.06,goal.z);targetMarker.visible=true;}else toast('这边暂时走不过去，换个落脚点试试。');}
 document.querySelectorAll('[data-place]').forEach(button=>button.addEventListener('click',()=>{const place=facilities.find(p=>p.id===button.dataset.place);walkTo(place.front);toggleMap(false);host.focus({preventScroll:true});}));
-function reset(){cancelOpening();player.setTranslation({x:0,y:.9,z:5},true);player.setLinvel({x:0,y:0,z:0},true);path=[];keys.clear();targetMarker.visible=false;for(const item of dynamic){item.body.setTranslation(item.start,true);item.body.setLinvel({x:0,y:0,z:0},true);item.body.setAngvel({x:0,y:0,z:0},true);}toast('欢迎回到着陆点。');}
+function reset(){leaveLab();cancelOpening();player.setTranslation({x:0,y:.9,z:5},true);player.setLinvel({x:0,y:0,z:0},true);path=[];keys.clear();targetMarker.visible=false;for(const item of dynamic){item.body.setTranslation(item.start,true);item.body.setLinvel({x:0,y:0,z:0},true);item.body.setAngvel({x:0,y:0,z:0},true);}toast('欢迎回到着陆点。');}
 $('reset').addEventListener('click',reset);
 $('sound').addEventListener('click',()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent=sound?'声音 ON':'声音 OFF';if(sound)beep(480,.12);});
-function jump(){if(dialog.open)return;const p=player.translation(),v=player.linvel();if(p.y<1.04&&Math.abs(v.y)<.2){player.setLinvel({x:v.x,y:3.1,z:v.z},true);beep(360,.15);}}
+function jump(){if(dialog.open||labMode)return;const p=player.translation(),v=player.linvel();if(p.y<1.04&&Math.abs(v.y)<.2){player.setLinvel({x:v.x,y:3.1,z:v.z},true);beep(360,.15);}}
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
-window.addEventListener('keydown',e=>{if(opening){if(e.code==='Escape')cancelOpening();return;}if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(['KeyE','Enter','NumpadEnter'].includes(e.code)&&!e.repeat){e.preventDefault();openFacility();}if(e.code==='Escape')toggleMap(false);});
+window.addEventListener('keydown',e=>{if(labMode){if(e.code==='Escape'){e.preventDefault();leaveLab();}return;}if(opening){if(e.code==='Escape')cancelOpening();return;}if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(['KeyE','Enter','NumpadEnter'].includes(e.code)&&!e.repeat){e.preventDefault();openFacility();}if(e.code==='Escape')toggleMap(false);});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 document.addEventListener('visibilitychange',()=>{keys.clear();lastTime=performance.now();accumulator=0;});
 const touchCodes={up:'KeyW',left:'KeyA',down:'KeyS',right:'KeyD'};
 document.querySelectorAll('[data-move]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(touchCodes[b.dataset.move]);path=[];});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(touchCodes[b.dataset.move]));});$('jump').addEventListener('click',jump);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pointerDown;
-host.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
-host.addEventListener('pointerup',e=>{if(!pointerDown||dialog.open||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>10)return;pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([ground,...facilities.map(p=>p.group)],true);if(!hits.length)return;const hit=hits[0],facility=facilities.find(p=>p.id===hit.object.userData.facility);if(facility){if(nearest?.id===facility.id)openFacility();else walkTo(facility.front);}else if(Math.hypot(hit.point.x,hit.point.z)<WORLD_RADIUS-1)walkTo(hit.point);host.focus({preventScroll:true});});
+host.addEventListener('pointerdown',e=>{if(labMode)host.setPointerCapture(e.pointerId);pointerDown={x:e.clientX,y:e.clientY};});
+host.addEventListener('pointermove',e=>{if(labMode&&pointerDown&&e.buttons){labYaw+=(e.clientX-pointerDown.x)*.008;pointerDown={x:e.clientX,y:e.clientY};}});
+host.addEventListener('wheel',e=>{if(labMode){e.preventDefault();labZoom=Math.max(.75,Math.min(1.5,labZoom-e.deltaY*.001));}},{passive:false});
+host.addEventListener('pointerup',e=>{if(labMode){pointerDown=null;return;}if(!pointerDown||dialog.open||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>10)return;pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([ground,...facilities.map(p=>p.group)],true);if(!hits.length)return;const hit=hits[0],facility=facilities.find(p=>p.id===hit.object.userData.facility);if(facility){if(nearest?.id===facility.id)openFacility();else walkTo(facility.front);}else if(Math.hypot(hit.point.x,hit.point.z)<WORLD_RADIUS-1)walkTo(hit.point);host.focus({preventScroll:true});});
 
 function step(dt){
   const p=player.translation();let vx=0,vz=0;
-  if(!dialog.open&&!opening){
+  if(!dialog.open&&!opening&&!labMode){
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
     const sideways=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
     vx=sideways*.8-forward*.6;vz=-sideways*.6-forward*.8;
@@ -209,7 +227,7 @@ function updateUI(){
   }
   $('position-readout').textContent=`${Math.round(p.x)} / ${Math.round(p.z)} · ${nearest?nearest.name.slice(5):'月面探索中'}`;
   $('map-player').setAttribute('cx',String(p.x));$('map-player').setAttribute('cy',String(p.z));
-  const trigger=$('interact');trigger.hidden=!nearest||dialog.open;
+  const trigger=$('interact');trigger.hidden=!nearest||dialog.open||labMode;
   if(nearest){
     trigger.querySelector('.sign-title').textContent=({greenhouse:'GROW LAB',rover:'FITMIND',camp:'ABOUT ME',rocket:'LIFT OFF'})[nearest.id];
     trigger.setAttribute('aria-label',`${nearest.name.slice(5)}，按 Enter 或点击打开`);
@@ -221,7 +239,15 @@ function updateUI(){
 function resize(){const aspect=innerWidth/innerHeight,half=innerWidth<750?12:11;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',resize);resize();
 function frame(now){requestAnimationFrame(frame);if(document.hidden){lastTime=now;return;}const dt=Math.min((now-lastTime)/1000,.06);lastTime=now;elapsed+=dt;accumulator+=dt;while(accumulator>=1/60){step(1/60);accumulator-=1/60;}
-  const p=player.translation();const look=new THREE.Vector3(p.x,0,p.z);cameraTarget.lerp(look,reduced?1:1-Math.exp(-dt*2.5));camera.position.copy(cameraTarget).add(cameraOffset);camera.lookAt(cameraTarget);sun.position.set(p.x-18,28,p.z+10);sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
+  const p=player.translation();labBlend=THREE.MathUtils.lerp(labBlend,labMode?1:0,reduced?1:1-Math.exp(-dt*3));
+  const look=new THREE.Vector3(p.x,0,p.z).lerp(new THREE.Vector3(-36,1.3,-32),labBlend);
+  cameraTarget.lerp(look,reduced?1:1-Math.exp(-dt*4));
+  const labOffset=new THREE.Vector3(Math.sin(labYaw)*25,24,Math.cos(labYaw)*25);
+  camera.position.copy(cameraTarget).add(cameraOffset.clone().lerp(labOffset,labBlend));
+  const desiredZoom=THREE.MathUtils.lerp(1,(innerWidth<750?3:3.2)*labZoom,labBlend);
+  camera.zoom=desiredZoom;camera.updateProjectionMatrix();
+  for(const shell of labShell){shell.material.opacity=.38*(1-labBlend);shell.visible=labBlend<.99;}
+camera.lookAt(cameraTarget);sun.position.set(p.x-18,28,p.z+10);sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
   if(!reduced)for(const update of animated)update(elapsed);
   const launch=elapsed-launchTime;if(launch<12){const height=launch<5?Math.pow(launch/5,2)*18:Math.max(0,(12-launch)/7)*18;rocketBody.position.y=height;flame.visible=true;flame.scale.y=.7+Math.sin(elapsed*24)*.15;}else{rocketBody.position.y=0;flame.visible=false;}
   updateUI();renderer.render(scene,camera);

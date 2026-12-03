@@ -26,3 +26,11 @@
 @media(max-width:750px){#interact .sign-title{font-size:21px;padding:8px 27px 8px 10px}#facility-dialog{padding:32px 25px}}
 @media(hover:none){#interact .sign-title{transform:translateY(-50%) scaleX(1);opacity:1;clip-path:inset(0)}#interact .sign-key{width:34px;height:34px;background:#3b303d;border:3px solid #fff7e6}#interact .sign-key b{opacity:1;transform:rotate(-45deg) scale(1)}}
 @media(prefers-reduced-motion:reduce){#interact *,#facility-dialog[open],#facility-dialog::backdrop{animation:none!important;transition:none!important}}
+
+@font-face{font-family:MoonHand;src:url('./vendor/AmaticSC-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+#interact .sign-title{font-family:MoonHand,'Arial Narrow',sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;line-height:1;padding:5px 36px 7px 14px}
+#lab-panel{position:fixed;inset:0;z-index:6;pointer-events:none;padding:100px 35px 25px;color:#342e35}
+#lab-panel button,#lab-panel a{pointer-events:auto}#lab-panel button{border:1px solid #766959;background:#fff1d9e8;border-radius:8px;padding:10px 14px;color:#3b303d}
+#lab-panel h2{font:400 48px/1 MoonHand,sans-serif;margin:25px 0 10px}#lab-panel p{font-size:12px}.lab-controls{display:flex;gap:6px}.lab-project{position:absolute;bottom:30px;right:30px;background:#fff1d9ee;border:1px solid #d2bfa5;padding:20px;border-radius:12px;pointer-events:auto}.lab-project a{display:inline-block;margin:8px 16px 0 0;text-decoration:underline;font-size:13px}
+.in-lab .world-title,.in-lab .hud,.in-lab #labels,.in-lab .touch-controls,.in-lab #map-toggle{display:none}
+@media(max-width:750px){#interact .sign-title{font-size:34px}#lab-panel{padding:85px 20px 20px}#lab-panel h2{font-size:36px;margin:15px 0}.lab-project{bottom:18px;right:18px;padding:14px}.lab-project p{display:none}}

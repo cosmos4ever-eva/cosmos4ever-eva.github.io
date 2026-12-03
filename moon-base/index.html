@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#202737"><title>Moonbase — cosmos4ever</title>
   <meta name="description" content="一个温暖的小小月球基地。和小宇航员一起探索作品与想法。">
-  <link rel="icon" href="../icon.svg"><link rel="stylesheet" href="moon.css?v=4">
+  <link rel="icon" href="../icon.svg"><link rel="stylesheet" href="moon.css?v=5">
 </head>
 <body>
   <main id="world" aria-label="可探索的三维月球基地" tabindex="0"></main>
@@ -16,10 +16,15 @@
   <footer class="hud"><div class="instructions"><span><kbd>W A S D</kbd> / 方向键 · 移动</span><span><kbd>SPACE</kbd> · 月球跳跃</span><span>Shift · 加速 / 点击地面前往</span></div><button id="reset" title="回到着陆点">↺ 回到着陆点</button><span class="edition"><span id="position-readout">月面探索中</span></span></footer>
   <div class="touch-controls" aria-label="触屏移动"><button data-move="up" aria-label="向前">↑</button><button data-move="left" aria-label="向左">←</button><button data-move="down" aria-label="向后">↓</button><button data-move="right" aria-label="向右">→</button><button id="jump" aria-label="跳跃">↟</button></div>
   <aside id="base-map" hidden><div class="map-head"><span>YOUR LITTLE UNIVERSE</span><button id="map-close" aria-label="关闭地图">×</button></div><h2>接下来去哪里？</h2><svg class="survey-map" viewBox="-125 -125 250 250" aria-label="月球地图：白点为当前位置"><circle r="114" fill="#e6d9c4" stroke="#bda88d"/><path d="M-36 -32 L0 0 L40 -24 M0 0 L-30 35 M0 0 L45 42" fill="none" stroke="#bda88d" stroke-width="3"/><g fill="#496c64"><circle cx="-36" cy="-32" r="5"/><circle cx="40" cy="-24" r="5"/><circle cx="-30" cy="35" r="5"/><circle cx="45" cy="42" r="5"/></g><g font-size="9" fill="#443b33"><text x="-62" y="-42">温室</text><text x="40" y="-34">施工车</text><text x="-55" y="53">营地</text><text x="45" y="60">火箭</text></g><circle id="map-player" r="4" fill="white" stroke="#cc7848" stroke-width="2"/></svg><p>四个区域散布在月面上。选择目的地自动前往，或自由探索。</p><button data-place="greenhouse"><i>01</i><span>温室小屋<small>NLP 课程学习助手</small></span>↗</button><button data-place="rover"><i>02</i><span>施工车<small>FitMind · 居家训练复盘</small></span>↗</button><button data-place="camp"><i>03</i><span>营地帐篷<small>关于这个小宇宙</small></span>↗</button><button data-place="rocket"><i>04</i><span>火箭发射台<small>来一场小小的发射</small></span>↗</button></aside>
+  <section id="lab-panel" hidden aria-label="三维温室观察模式">
+    <button id="lab-back">← 返回月面 · Esc</button><h2>THE GROW LAB</h2><p>拖动旋转 · 滚轮缩放</p>
+    <div class="lab-controls"><button id="lab-left" aria-label="向左旋转">↶</button><button id="lab-right" aria-label="向右旋转">↷</button><button id="lab-out" aria-label="缩小">−</button><button id="lab-in" aria-label="放大">＋</button></div>
+    <div class="lab-project"><strong>NLP 课程学习助手</strong><p>让知识像植物一样慢慢生长。</p><a href="../nlp-learning-agent.html">项目介绍 ↗</a><a href="https://nlp-rag-learning-assistant.streamlit.app/">体验 Demo ↗</a></div>
+  </section>
   <dialog id="facility-dialog"><button id="dialog-close" aria-label="关闭设施介绍">×</button><p id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-actions"></div><small>ESC 返回基地 · 继续你的探索</small></dialog>
   <div id="toast" role="status" hidden></div>
   <script type="module">
-    import('./moon.js?v=4').catch(error=>{
+    import('./moon.js?v=5').catch(error=>{
       console.error(error);
       const box=document.getElementById('loading');box.hidden=false;
       box.innerHTML='<p>这次着陆没有成功。</p><small>请使用支持 WebGL 的浏览器，刷新后再试。</small><a href="../index.html#work">直接查看项目 →</a>';
