@@ -37,6 +37,8 @@
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
+  const exploreCells=[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[6,0],[10,0],[6,1],[10,1],[7,2],[9,2],[8,3],[7,4],[9,4],[6,5],[10,5],[6,6],[10,6],[12,0],[13,0],[14,0],[15,0],[12,1],[16,1],[12,2],[16,2],[12,3],[13,3],[14,3],[15,3],[12,4],[12,5],[12,6],[18,0],[18,1],[18,2],[18,3],[18,4],[18,5],[18,6],[19,6],[20,6],[21,6],[22,6],[25,0],[26,0],[27,0],[24,1],[28,1],[24,2],[28,2],[24,3],[28,3],[24,4],[28,4],[24,5],[28,5],[25,6],[26,6],[27,6],[30,0],[31,0],[32,0],[33,0],[30,1],[34,1],[30,2],[34,2],[30,3],[31,3],[32,3],[33,3],[30,4],[32,4],[30,5],[33,5],[30,6],[34,6],[36,0],[37,0],[38,0],[39,0],[40,0],[36,1],[36,2],[36,3],[37,3],[38,3],[39,3],[36,4],[36,5],[36,6],[37,6],[38,6],[39,6],[40,6]];
+  let explorePixels=[],exploreBounds=null,clickWave=null;
   let portraitPixels=[],pixelSize=5,nightSky,verseCaret=null,caretStarted=null;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
@@ -48,6 +50,9 @@
   function makeCanvas(w,h) { const c=document.createElement('canvas'); c.width=w;c.height=h;return c; }
   function prepare() {
     const bounds=hero.getBoundingClientRect();width=bounds.width;height=bounds.height;
+    const word=button.querySelector('.explor-word').getBoundingClientRect();
+    exploreBounds={x:word.left-bounds.left,y:word.top-bounds.top,w:word.width,h:word.height};
+    explorePixels=exploreCells.flatMap(([gx,gy],i)=>Array.from({length:4},(_,j)=>({x:gx+(j%2)*.5,y:gy+Math.floor(j/2)*.5,seed:rand(i*4+j+91),dx:0,dy:0})));
     pixelSize=Math.max(4,Math.round(width/210));
     ratio=Math.min(devicePixelRatio||1,1.5,1800/width);
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
@@ -190,6 +195,37 @@
     const floor=seed>.78?.12:.32;
     return floor+(1-floor)*Math.pow(wave,.65);
   }
+  function drawExplore(time){
+    if(!exploreBounds)return;
+    const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
+    if(fade>0){
+      for(const p of explorePixels){
+        const x=b.x+p.x*unit,y=b.y+p.y*unit,phase=p.seed*Math.PI*2;
+        const distance=Math.hypot(x-pointer.x,y-pointer.y);
+        const force=pointer.active&&!reduced.matches?ease(1-distance/85):0;
+        // Stir locally rather than evacuating the pointer center.
+        p.dx+=(force*(Math.sin(time*2.3+phase)*19+(pointer.y-y)*.13)-p.dx)*.14;
+        p.dy+=(force*(Math.cos(time*2+phase)*15-(pointer.x-x)*.13)-p.dy)*.14;
+        const shimmer=reduced.matches?1:.3+.7*(.5+.5*Math.sin(time*(1.3+p.seed)+phase));
+        ctx.globalAlpha=fade*shimmer;ctx.fillStyle='#fff';
+        const drift=reduced.matches?0:Math.sin(time*.7+phase)*1.4;
+        ctx.fillRect(Math.round(x+p.dx+drift),Math.round(y+p.dy),Math.max(1,unit*.43),Math.max(1,unit*.43));
+      }
+    }
+    if(clickWave){
+      const age=(time*1000-clickWave.at)/1500;
+      if(age>=1){clickWave=null;}else{
+        const reach=Math.min(width*.6,650)*(1-Math.pow(1-age,2));
+        for(let i=0;i<180;i++){
+          const seed=rand(i+801),angle=i/180*Math.PI*2;
+          const radius=reach+(seed-.5)*28*age,size=3+Math.floor(seed*5);
+          ctx.globalAlpha=(1-age)*(.45+seed*.55);ctx.fillStyle='#fff';
+          ctx.fillRect(Math.round(clickWave.x+Math.cos(angle)*radius),Math.round(clickWave.y+Math.sin(angle)*radius),size,size);
+        }
+      }
+    }
+    ctx.globalAlpha=1;
+  }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
@@ -236,6 +272,7 @@
         ctx.fillRect(Math.round(verseCaret.x+dx),Math.round(verseCaret.y+dy),Math.max(3,Math.floor(pixelSize*.6)),Math.round(verseCaret.height));
       }
     }else caretStarted=null;
+    drawExplore(time);
     ctx.globalAlpha=1;
   }
   function tick(now) {
@@ -259,9 +296,11 @@
     if(!target){projectPanel.hidden=true;projectLink.hidden=true;}
     back.hidden=!target;hero.classList.toggle('world-open',!!target);
   }
-  button.addEventListener('click',()=>{
+  button.addEventListener('click',e=>{
     if(suppressClick){suppressClick=false;return;}
-    if(target)return;target=1;pointer.active=false;syncText();
+    if(target)return;
+    if(ready&&!reduced.matches){const r=hero.getBoundingClientRect();clickWave={x:e.detail?e.clientX-r.left:exploreBounds.x+exploreBounds.w/2,y:e.detail?e.clientY-r.top:exploreBounds.y+exploreBounds.h/2,at:clock};}
+    target=1;pointer.active=false;syncText();
     if(!ready){progress=target;fallback();return;}
     if(reduced.matches){progress=target;draw(clock);return;}
     heading.classList.remove('verse-fallback');start();

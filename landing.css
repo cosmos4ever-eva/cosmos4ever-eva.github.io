@@ -83,3 +83,6 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-project-controls button{color:white;border:1px solid #555;background:#111;padding:6px 14px}
 .planet-project-link[hidden],.planet-project-panel[hidden]{display:none}
 @media(max-width:650px){.touch-surface{left:6vw;top:25%;width:145px}.planet-project-link{width:65vw;left:-12vw;bottom:-4%}.planet-project-panel{right:5vw;bottom:85px;max-width:55vw}.planet-project-summary{max-width:180px}.planet-project-controls{gap:10px}}
+
+/* EXPLORE is rendered as individual interactive blocks by the main canvas. */
+.morph-ready .explor-word{opacity:0;transform:none!important}.touch-surface:hover .explor-word{transform:none}
