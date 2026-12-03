@@ -160,18 +160,20 @@ const info={
 };
 function beep(frequency=280,duration=.08,volume=.035){if(!sound)return;audioContext??=new AudioContext();audioContext.resume();const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,audioContext.currentTime);gain.gain.setValueAtTime(volume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start();oscillator.stop(audioContext.currentTime+duration);}
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},3000);}
-function openFacility(){if(!nearest||dialog.open)return;const data=info[nearest.id];keys.clear();path=[];targetMarker.visible=false;$('dialog-kicker').textContent=data.kicker;$('dialog-title').textContent=data.title;$('dialog-copy').textContent=data.copy;const actions=$('dialog-actions');actions.replaceChildren();for(const [title,url] of data.links??[]){const a=document.createElement('a');a.textContent=title;a.href=url;actions.append(a);}if(data.launch){const b=document.createElement('button');b.textContent='点火，出发！ ↗';b.addEventListener('click',()=>{dialog.close();launchTime=elapsed;beep(100,.5,.07);toast('下一站，未知的好风景。');});actions.append(b);}dialog.showModal();beep(520);}
+let opening=false,openTimer;
+function cancelOpening(){clearTimeout(openTimer);opening=false;$('interact').classList.remove('opening');}
+function openFacility(){if(!nearest||dialog.open||opening)return;const data=info[nearest.id];keys.clear();path=[];targetMarker.visible=false;$('dialog-kicker').textContent=data.kicker;$('dialog-title').textContent=data.title;$('dialog-copy').textContent=data.copy;const actions=$('dialog-actions');actions.replaceChildren();for(const [title,url] of data.links??[]){const a=document.createElement('a');a.textContent=title;a.href=url;actions.append(a);}if(data.launch){const b=document.createElement('button');b.textContent='点火，出发！ ↗';b.addEventListener('click',()=>{dialog.close();launchTime=elapsed;beep(100,.5,.07);toast('下一站，未知的好风景。');});actions.append(b);}opening=true;$('interact').classList.add('opening');beep(520);openTimer=setTimeout(()=>{opening=false;$('interact').classList.remove('opening');dialog.showModal();},reduced?0:240);}
 $('dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>host.focus({preventScroll:true}));$('interact').addEventListener('click',openFacility);
 function toggleMap(open){$('base-map').hidden=!open;$('map-toggle').setAttribute('aria-expanded',String(open));}
 $('map-toggle').addEventListener('click',()=>toggleMap($('base-map').hidden));$('map-close').addEventListener('click',()=>toggleMap(false));
-function walkTo(goal){const p=player.translation();path=route(p,goal,obstacles,WORLD_RADIUS);if(path.length){targetMarker.position.set(goal.x,.06,goal.z);targetMarker.visible=true;}else toast('这边暂时走不过去，换个落脚点试试。');}
+function walkTo(goal){if(opening)return;const p=player.translation();path=route(p,goal,obstacles,WORLD_RADIUS);if(path.length){targetMarker.position.set(goal.x,.06,goal.z);targetMarker.visible=true;}else toast('这边暂时走不过去，换个落脚点试试。');}
 document.querySelectorAll('[data-place]').forEach(button=>button.addEventListener('click',()=>{const place=facilities.find(p=>p.id===button.dataset.place);walkTo(place.front);toggleMap(false);host.focus({preventScroll:true});}));
-function reset(){player.setTranslation({x:0,y:.9,z:5},true);player.setLinvel({x:0,y:0,z:0},true);path=[];keys.clear();targetMarker.visible=false;for(const item of dynamic){item.body.setTranslation(item.start,true);item.body.setLinvel({x:0,y:0,z:0},true);item.body.setAngvel({x:0,y:0,z:0},true);}toast('欢迎回到着陆点。');}
+function reset(){cancelOpening();player.setTranslation({x:0,y:.9,z:5},true);player.setLinvel({x:0,y:0,z:0},true);path=[];keys.clear();targetMarker.visible=false;for(const item of dynamic){item.body.setTranslation(item.start,true);item.body.setLinvel({x:0,y:0,z:0},true);item.body.setAngvel({x:0,y:0,z:0},true);}toast('欢迎回到着陆点。');}
 $('reset').addEventListener('click',reset);
 $('sound').addEventListener('click',()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent=sound?'声音 ON':'声音 OFF';if(sound)beep(480,.12);});
 function jump(){if(dialog.open)return;const p=player.translation(),v=player.linvel();if(p.y<1.04&&Math.abs(v.y)<.2){player.setLinvel({x:v.x,y:3.1,z:v.z},true);beep(360,.15);}}
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
-window.addEventListener('keydown',e=>{if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(['KeyE','Enter','NumpadEnter'].includes(e.code)&&!e.repeat){e.preventDefault();openFacility();}if(e.code==='Escape')toggleMap(false);});
+window.addEventListener('keydown',e=>{if(opening){if(e.code==='Escape')cancelOpening();return;}if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(['KeyE','Enter','NumpadEnter'].includes(e.code)&&!e.repeat){e.preventDefault();openFacility();}if(e.code==='Escape')toggleMap(false);});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 document.addEventListener('visibilitychange',()=>{keys.clear();lastTime=performance.now();accumulator=0;});
 const touchCodes={up:'KeyW',left:'KeyA',down:'KeyS',right:'KeyD'};
@@ -182,7 +184,7 @@ host.addEventListener('pointerup',e=>{if(!pointerDown||dialog.open||Math.hypot(e
 
 function step(dt){
   const p=player.translation();let vx=0,vz=0;
-  if(!dialog.open){
+  if(!dialog.open&&!opening){
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
     const sideways=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
     vx=sideways*.8-forward*.6;vz=-sideways*.6-forward*.8;
@@ -212,7 +214,7 @@ function updateUI(){
     trigger.querySelector('.sign-title').textContent=({greenhouse:'GROW LAB',rover:'FITMIND',camp:'ABOUT ME',rocket:'LIFT OFF'})[nearest.id];
     trigger.setAttribute('aria-label',`${nearest.name.slice(5)}，按 Enter 或点击打开`);
     projected.set(nearest.x,nearest.height+.65,nearest.z).project(camera);
-    trigger.style.left=`${Math.max(150,Math.min(innerWidth-150,(projected.x+1)*innerWidth/2))}px`;
+    trigger.style.left=`${Math.max(Math.min(260,innerWidth-45),Math.min(innerWidth-45,(projected.x+1)*innerWidth/2))}px`;
     trigger.style.top=`${Math.max(100,Math.min(innerHeight-155,(1-projected.y)*innerHeight/2))}px`;
   }
 }

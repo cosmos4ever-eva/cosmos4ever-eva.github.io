@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#202737"><title>Moonbase — cosmos4ever</title>
   <meta name="description" content="一个温暖的小小月球基地。和小宇航员一起探索作品与想法。">
-  <link rel="icon" href="../icon.svg"><link rel="stylesheet" href="moon.css?v=3">
+  <link rel="icon" href="../icon.svg"><link rel="stylesheet" href="moon.css?v=4">
 </head>
 <body>
   <main id="world" aria-label="可探索的三维月球基地" tabindex="0"></main>
@@ -19,7 +19,7 @@
   <dialog id="facility-dialog"><button id="dialog-close" aria-label="关闭设施介绍">×</button><p id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-actions"></div><small>ESC 返回基地 · 继续你的探索</small></dialog>
   <div id="toast" role="status" hidden></div>
   <script type="module">
-    import('./moon.js?v=3').catch(error=>{
+    import('./moon.js?v=4').catch(error=>{
       console.error(error);
       const box=document.getElementById('loading');box.hidden=false;
       box.innerHTML='<p>这次着陆没有成功。</p><small>请使用支持 WebGL 的浏览器，刷新后再试。</small><a href="../index.html#work">直接查看项目 →</a>';

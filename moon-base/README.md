@@ -48,3 +48,7 @@ Expanded-world checks cover all 16 inter-facility/spawn routes and perimeter rej
 
 Project title billboards follow facilities in screen space. Within five units of an
 entrance, click the diamond return-key billboard or press Enter to open details.
+
+Entrance animation follows the supplied recording: idle diamond, 320ms hover title
+reveal, 240ms click pulse, then a 420ms dialog reveal. Repeated activation is guarded;
+Escape cancels a pending open. Reduced-motion skips transitions; touch shows labels.
