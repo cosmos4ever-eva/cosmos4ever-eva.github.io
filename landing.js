@@ -94,7 +94,7 @@
       verseCaret={x:Math.min(width-pixelSize*2,left+m.width+pixelSize*1.6),y:textY-fontSize*.72,height:fontSize*.8};
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
-    const textCell=pixelSize,step=Math.max(1,Math.round(textCell*ratio));
+    const textCell=Math.max(3,pixelSize*.75),step=Math.max(1,Math.round(textCell*ratio));
     for(let y=0;y<atlas.height;y+=step)for(let x=0;x<atlas.width;x+=step){
       const px=Math.min(atlas.width-1,x+Math.floor(step/2)),py=Math.min(atlas.height-1,y+Math.floor(step/2));
       if(textPixels[(py*atlas.width+px)*4+3]>100)targets.push([px/ratio,py/ratio]);
@@ -144,7 +144,7 @@
       portraitPixels.push({reflection,x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,rgb:color,seed:rand(x+y*pw),dx:0,dy:0});
     }
     // Each visible block travels directly from the portrait to its own destination.
-    const destinations=targets.map(t=>({x:t[0],y:t[1],delay:.08+t[2]*.48,duration:.5,size:pixelSize,kind:'text'}));
+    const destinations=targets.map(t=>({x:t[0],y:t[1],delay:.08+t[2]*.48,duration:.5,size:step/ratio,kind:'text'}));
     if(planetFrames){
       const cell=orbit.offsetWidth/110,left=orbit.offsetLeft+cell*5,top=orbit.offsetTop+cell*5;
       for(let y=0;y<100;y++)for(let x=0;x<100;x++){
@@ -275,7 +275,10 @@
       const influence=pointer.active&&!reduced.matches?ease(1-Math.hypot(x-pointer.x,y-pointer.y)/radius):0;
       p.dx+=(influence*((pointer.x-x)*.45+Math.sin(time*1.3+phase)*radius*.25)-p.dx)*.1;
       p.dy+=(influence*((pointer.y-y)*.45+Math.cos(time*1.5+phase)*radius*.25)-p.dy)*.1;
-      x+=driftX+p.dx;y+=driftY+p.dy;
+      // Settled letters keep their silhouette while still responding to the pointer.
+      const textSettle=b.kind==='text'?u:0;
+      const disturbance=1-textSettle*.8;
+      x+=driftX+p.dx*disturbance;y+=driftY+p.dy*disturbance;
       const surface=reflectedColor(a,time);
       let rgb=surface.map((v,c)=>v+(a.rgb[c]-v)*u),alpha=1;
       if(b.kind==='planet'&&planetFrames){
@@ -287,10 +290,17 @@
         alpha=1-u+u*planetFrames[k+3]/255;
         if(!reduced.matches){x+=Math.sin(time*.3+phase)*u*.6;y+=Math.cos(time*.26+phase)*u*.6;}
       }
+      if(b.kind==='text'){
+        // A mostly ivory palette keeps thin script readable; blue and gold remain accents.
+        const letterColor=p.seed<.8?[250,241,222]:p.seed<.9?[170,198,230]:[239,205,147];
+        rgb=rgb.map((v,c)=>v+(letterColor[c]-v)*u);
+      }
       const size=pixelSize+(b.size-pixelSize)*u;
-      const shimmer=particleBrightness(time,p.seed);
+      const portraitShimmer=particleBrightness(time,p.seed);
+      const letterShimmer=reduced.matches?1:.88+.12*(.5+.5*Math.sin(time*.9+phase));
+      const shimmer=portraitShimmer+(letterShimmer-portraitShimmer)*textSettle;
       ctx.fillStyle=`rgb(${rgb.map(v=>Math.round(v*shimmer)).join(',')})`;ctx.globalAlpha=alpha;
-      ctx.fillRect(Math.round(x),Math.round(y),Math.max(2,Math.floor(size)),Math.max(2,Math.floor(size)));
+      ctx.fillRect(Math.round(x),Math.round(y),Math.max(2,size),Math.max(2,size));
     }
     if(progress>=.92&&target===1&&verseCaret){
       if(caretStarted===null)caretStarted=now;
