@@ -23,14 +23,18 @@
     animations = [...fragments.children].map((shard, i) => {
       const x = Number(shard.dataset.x), y = Number(shard.dataset.y);
       const angle = i * 2.39996;
-      const dx = Math.cos(angle) * (45 + (i % 7) * 15);
-      const dy = Math.sin(angle) * (35 + (i % 5) * 12);
-      shard.style.transformOrigin = `${x}px ${y}px`;
+      const scale = heading.clientWidth / 620;
+      const dx = Math.cos(angle) * (65 + (i % 11) * 17) * scale;
+      const dy = Math.sin(angle) * (45 + (i % 7) * 15) * scale;
+      const depth = ((i % 9) - 4) * 70 * scale;
+      const rx = ((i % 7) - 3) * 32, ry = ((i % 9) - 4) * 29;
+      const rz = ((i % 5) - 2) * 23;
+      shard.style.transformOrigin = '50% 50%';
       return shard.animate([
-        {transform:`translate(${dx}px, ${dy}px) rotate(${(i % 2 ? 1 : -1) * (10 + i % 24)}deg)`, opacity:0},
-        {opacity:.7, offset:.42},
-        {transform:'translate(0px, 0px) rotate(0deg)', opacity:1}
-      ], {duration:1600, delay:(x / 620) * 360 + (i % 4) * 45, easing:'cubic-bezier(.22,.75,.2,1)', fill:'both'});
+        {transform:`translate3d(${dx}px, ${dy}px, ${depth}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`, opacity:0},
+        {transform:`translate3d(${dx*.7}px, ${dy*.7}px, ${depth*.65}px) rotateX(${rx*.65}deg) rotateY(${ry*.65}deg) rotateZ(${rz*.6}deg)`, opacity:.85, offset:.28},
+        {transform:'translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)', opacity:1}
+      ], {duration:3500, delay:(x / 620) * 500 + (i % 7) * 65, easing:'cubic-bezier(.18,.55,.22,1)', fill:'both'});
     });
     await Promise.allSettled(animations.map(a => a.finished));
     settle();
@@ -45,25 +49,28 @@
       const line = element('text', {x:12, y, class:cls, fill:cls ? '#f5b58d' : '#f1f0e9', style:'font-family: Motto Script, Georgia, serif; font-size:76px; font-weight:400; letter-spacing:0'}); line.textContent = text; ink.append(line);
     }
     defs.append(ink); svg.append(defs);
-    fragments = element('g'); complete = element('use', {href:'#motto-ink'});
-    const columns = matchMedia('(max-width: 600px)').matches ? 8 : 12, rows = 4;
+    fragments = document.createElement('span'); fragments.className = 'motto-fragments'; fragments.setAttribute('aria-hidden','true'); complete = element('use', {href:'#motto-ink'});
+    const mobile = matchMedia('(max-width: 600px)').matches;
+    const columns = mobile ? 16 : 24, rows = mobile ? 6 : 10;
     let index = 0;
     for (let row=0; row<rows; row++) for (let col=0; col<columns; col++) {
-      const x=col*620/columns, y=row*60, right=(col+1)*620/columns, bottom=y+60;
+      const x=col*620/columns, y=row*240/rows, right=(col+1)*620/columns, bottom=(row+1)*240/rows;
       const triangles = (row+col)%2 ? [[[x,y],[right,y],[x,bottom]],[[right,y],[right,bottom],[x,bottom]]] : [[[x,y],[right,y],[right,bottom]],[[x,y],[right,bottom],[x,bottom]]];
       for (const points of triangles) {
         const id = `motto-shard-${index++}`;
         const clip = element('clipPath', {id, clipPathUnits:'userSpaceOnUse'});
         clip.append(element('polygon', {points:points.map(p=>p.join(',')).join(' ')})); defs.append(clip);
-        const moving = element('g'); moving.dataset.x=(x+right)/2; moving.dataset.y=(y+bottom)/2;
-        const clipped = element('g', {'clip-path':`url(#${id})`}); clipped.append(element('use', {href:'#motto-ink'})); moving.append(clipped); fragments.append(moving);
+        const moving = document.createElement('span'); moving.className = 'motto-shard'; moving.dataset.x=(x+right)/2; moving.dataset.y=(y+bottom)/2;
+        moving.style.left = `${x/620*100}%`; moving.style.top = `${y/240*100}%`; moving.style.width = `${100/columns}%`; moving.style.height = `${100/rows}%`;
+        const surface = element('svg', {viewBox:`${x} ${y} ${right-x} ${bottom-y}`, class:'motto-shard-surface', focusable:'false'});
+        const clipped = element('g', {'clip-path':`url(#${id})`}); clipped.append(element('use', {href:'#motto-ink'})); surface.append(clipped); moving.append(surface); fragments.append(moving);
       }
     }
-    svg.append(fragments,complete); heading.append(svg); heading.classList.add('motto-ready');
+    svg.append(complete); heading.append(svg,fragments); heading.classList.add('motto-ready');
     ready = true; replay.hidden = reduced.matches;
     replay.addEventListener('click', play);
     reduced.addEventListener('change', () => {replay.hidden = reduced.matches; if(reduced.matches) settle();});
     await play();
   }
-  initialize().catch(() => { heading.classList.remove('motto-ready'); heading.querySelector('svg')?.remove(); replay.hidden = true; });
+  initialize().catch(() => { heading.classList.remove('motto-ready'); heading.querySelector('svg')?.remove(); fragments?.remove(); replay.hidden = true; });
 })();
