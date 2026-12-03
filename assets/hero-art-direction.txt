@@ -2,3 +2,5 @@ Built-in image generation edit. Prompt: Preserve helmet and upper torso on right
 Runtime effect: Canvas samples actual image colors and positions, disperses those particles, then maps the same particles into a Great Vibes text mask. Click reverses the transition. Detail image fades away during scattering.
 
 Colored-dot revision: Both silhouettes remain individual round particles. No photograph is shown after initialization and no solid text is rendered at the end. Each particle retains its sampled, gently brightened image color throughout the morph. Reduced-motion mode switches directly between the two static particle silhouettes.
+
+Stardust revision: jittered mask-checked sampling, shuffled source sampling, varied sizes and opacity. 78% irregular elongated sand grains, 19.5% small angular shards, 2.5% subtle light points. Original particle colors persist in both silhouettes.
