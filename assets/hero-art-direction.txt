@@ -15,3 +15,5 @@ Direct-drift revision: removed intermediate scatter positions and edge clamping.
 
 Helmet-world revision: floating procedural fragment planet on the home scene; moving meteors clipped to the projected visor ellipse. Click zooms through the visor to a separate blue-planet background; handwriting arrives sequentially after entering. Back returns to the portrait.
 Blue world generated with built-in image tool. Prompt: cinematic 16:9 deep-blue planet cropped in the lower left, luminous cobalt atmosphere and cloud/ocean texture; nearly black upper-right space for handwriting; no helmet, hands, text, logos, or extra planets. Saved as assets/helmet-blue-world.png.
+
+2026-12-03: Replaced helmet interior background with user-exported Pixel Planet Generator GIF (Deep-Fold). Original 100x100 transparent 60-frame loop retained byte-for-byte as pixel-planet-user.gif. Pixelated scaling, lower-left placement, sparse ivory/slate fragments; existing sequential verse preserved. Source: https://deep-fold.itch.io/pixel-planet-generator

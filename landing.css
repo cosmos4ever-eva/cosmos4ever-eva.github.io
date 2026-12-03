@@ -46,8 +46,14 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 @media(max-width:800px){.hero-verse{font-size:9.5vw;line-height:1.7;padding-right:5vw}}
 .helmet-world{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:#02050a;clip-path:circle(0 at 70% 45%)}
-.helmet-world img{width:100%;height:100%;object-fit:cover;object-position:center}
-.helmet-world::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#0002 70%,#0004)}
+.planet-orbit{position:absolute;width:clamp(220px,43vw,650px);aspect-ratio:1;left:-5vw;bottom:-10%;animation:planet-drift 24s ease-in-out infinite;animation-play-state:paused}
+.helmet-world img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.planet-fragment{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);background:var(--tone);opacity:.65;transform:rotate(var(--angle)) translateX(var(--orbit-radius)) rotate(25deg);--orbit-radius:clamp(125px,24vw,365px);animation:fragment-drift 15s ease-in-out infinite;animation-delay:var(--delay);animation-play-state:paused}
+.world-open .planet-orbit,.world-open .planet-fragment{animation-play-state:running}
+@keyframes planet-drift{50%{transform:translate(8px,-16px)}}
+@keyframes fragment-drift{50%{transform:rotate(calc(var(--angle) + 4deg)) translateX(calc(var(--orbit-radius) + 12px)) rotate(80deg);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.planet-orbit,.planet-fragment{animation:none}}
+.helmet-world::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 19% 24%,#acb5c5 0 1px,transparent 1.5px),radial-gradient(circle at 78% 18%,#decf9f 0 1px,transparent 1.5px),radial-gradient(circle at 54% 79%,#8794ad 0 1px,transparent 1.5px);opacity:.5}
 .world-back{position:absolute;left:4.5vw;bottom:45px;z-index:4;color:#e5e8ed;background:none;border:0;border-bottom:1px solid #74808c;padding:10px 0;cursor:pointer;font-size:13px;letter-spacing:.1em}
 .world-back[hidden]{display:none}.world-open .touch-surface{cursor:default}
-@media(max-width:650px){.world-back{left:24px;bottom:38px}.helmet-world img{object-position:40% center}}
+@media(max-width:650px){.world-back{left:24px;bottom:38px}.planet-orbit{width:65vw;left:-12vw;bottom:-4%}.planet-fragment{--orbit-radius:36vw}}
