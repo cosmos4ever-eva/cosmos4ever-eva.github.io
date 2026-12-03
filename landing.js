@@ -40,6 +40,7 @@
   const exploreCells=[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[6,0],[10,0],[6,1],[10,1],[7,2],[9,2],[8,3],[7,4],[9,4],[6,5],[10,5],[6,6],[10,6],[12,0],[13,0],[14,0],[15,0],[12,1],[16,1],[12,2],[16,2],[12,3],[13,3],[14,3],[15,3],[12,4],[12,5],[12,6],[18,0],[18,1],[18,2],[18,3],[18,4],[18,5],[18,6],[19,6],[20,6],[21,6],[22,6],[25,0],[26,0],[27,0],[24,1],[28,1],[24,2],[28,2],[24,3],[28,3],[24,4],[28,4],[24,5],[28,5],[25,6],[26,6],[27,6],[30,0],[31,0],[32,0],[33,0],[30,1],[34,1],[30,2],[34,2],[30,3],[31,3],[32,3],[33,3],[30,4],[32,4],[30,5],[33,5],[30,6],[34,6],[36,0],[37,0],[38,0],[39,0],[40,0],[36,1],[36,2],[36,3],[37,3],[38,3],[39,3],[36,4],[36,5],[36,6],[37,6],[38,6],[39,6],[40,6]];
   let explorePixels=[],exploreBounds=null,clickWave=null;
   let portraitPixels=[],pixelSize=5,nightSky,verseCaret=null,caretStarted=null;
+  let reflectionMap=null;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
@@ -120,6 +121,12 @@
     pixelInk.drawImage(sample,0,0,pw,ph);
     const rgba=pixelInk.getImageData(0,0,pw,ph).data;
     const palette=[[17,19,25],[35,39,51],[55,61,78],[79,87,107],[111,121,143],[149,157,172],[186,188,187],[218,217,205],[247,239,215],[255,245,221],[104,75,42],[159,111,49],[207,161,76],[247,218,137],[44,67,112],[74,107,160]];
+    // Keep the visor and its warm highlights fixed. Only the blue reflected
+    // globe gets a spherical longitude lookup (about one turn per minute).
+    const globe={x:1220/1672*image.naturalWidth,y:340/941*image.naturalHeight,
+      rx:170/1672*image.naturalWidth,ry:76/941*image.naturalHeight,angle:.57};
+    const cs=Math.cos(globe.angle),sn=Math.sin(globe.angle);
+    reflectionMap={rgba,pw,ph,globe,cs,sn,scale:scale*projection,ox:ox*projection,oy:oy*projection};
     portraitPixels=[];
     for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){
       const k=(y*pw+x)*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2];
@@ -128,7 +135,13 @@
         const distance=v=>(v[0]-r)**2+(v[1]-g)**2+(v[2]-b)**2;
         return distance(c)<distance(best)?c:best;
       });
-      portraitPixels.push({x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,rgb:color,seed:rand(x+y*pw),dx:0,dy:0});
+      const ix=((x+.5)*pixelSize-ox*projection)/(scale*projection)-globe.x;
+      const iy=((y+.5)*pixelSize-oy*projection)/(scale*projection)-globe.y;
+      const gx=(ix*cs+iy*sn)/globe.rx,gy=(-ix*sn+iy*cs)/globe.ry;
+      const edge=1-gx*gx-gy*gy;
+      const reflection=edge>0&&b>r*1.08&&b>g*1.02?
+        {longitude:Math.asin(Math.max(-1,Math.min(1,gx/Math.sqrt(1-gy*gy)))),latitude:gy,mix:ease(edge*7)}:null;
+      portraitPixels.push({reflection,x:x*pixelSize,y:y*pixelSize,color:`rgb(${color.join(',')})`,rgb:color,seed:rand(x+y*pw),dx:0,dy:0});
     }
     // Each visible block travels directly from the portrait to its own destination.
     const destinations=targets.map(t=>({x:t[0],y:t[1],delay:.08+t[2]*.48,duration:.5,size:pixelSize,kind:'text'}));
@@ -226,6 +239,20 @@
     }
     ctx.globalAlpha=1;
   }
+  function reflectedColor(p,time){
+    if(!p.reflection||!reflectionMap||reduced.matches)return p.rgb;
+    const m=reflectionMap,r=p.reflection,g=m.globe;
+    const longitude=r.longitude-time*Math.PI*2/64;
+    const gx=Math.sin(longitude)*Math.sqrt(1-r.latitude*r.latitude)*g.rx;
+    const gy=r.latitude*g.ry;
+    const sx=Math.max(0,Math.min(m.pw-1,Math.floor(((g.x+gx*m.cs-gy*m.sn)*m.scale+m.ox)/pixelSize)));
+    const sy=Math.max(0,Math.min(m.ph-1,Math.floor(((g.y+gx*m.sn+gy*m.cs)*m.scale+m.oy)/pixelSize)));
+    const k=(sy*m.pw+sx)*4;
+    // Filter out gold hardware caught by the edge of the reflection crop.
+    const blue=m.rgba[k+2],red=m.rgba[k],green=m.rgba[k+1];
+    const ocean=blue>red*1.04?[red,green,blue]:[45,78,126];
+    return p.rgb.map((v,c)=>v+(ocean[c]-v)*r.mix);
+  }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
@@ -249,13 +276,14 @@
       p.dx+=(influence*((pointer.x-x)*.45+Math.sin(time*1.3+phase)*radius*.25)-p.dx)*.1;
       p.dy+=(influence*((pointer.y-y)*.45+Math.cos(time*1.5+phase)*radius*.25)-p.dy)*.1;
       x+=driftX+p.dx;y+=driftY+p.dy;
-      let rgb=a.rgb,alpha=1;
+      const surface=reflectedColor(a,time);
+      let rgb=surface.map((v,c)=>v+(a.rgb[c]-v)*u),alpha=1;
       if(b.kind==='planet'&&planetFrames){
         const k=(b.py*6000+frameIndex*100+b.px)*4;
         const original=[planetFrames[k],planetFrames[k+1],planetFrames[k+2]];
         const light=(original[0]+original[1]+original[2])/3;
         const blue=[light*.55,light*.8,Math.min(255,light*1.15)];
-        rgb=a.rgb.map((v,c)=>Math.round(v+(original[c]+(blue[c]-original[c])*planetTint-v)*u));
+        rgb=surface.map((v,c)=>Math.round(v+(original[c]+(blue[c]-original[c])*planetTint-v)*u));
         alpha=1-u+u*planetFrames[k+3]/255;
         if(!reduced.matches){x+=Math.sin(time*.3+phase)*u*.6;y+=Math.cos(time*.26+phase)*u*.6;}
       }
