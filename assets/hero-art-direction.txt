@@ -4,3 +4,5 @@ Runtime effect: Canvas samples actual image colors and positions, disperses thos
 Colored-dot revision: Both silhouettes remain individual round particles. No photograph is shown after initialization and no solid text is rendered at the end. Each particle retains its sampled, gently brightened image color throughout the morph. Reduced-motion mode switches directly between the two static particle silhouettes.
 
 Stardust revision: jittered mask-checked sampling, shuffled source sampling, varied sizes and opacity. 78% irregular elongated sand grains, 19.5% small angular shards, 2.5% subtle light points. Original particle colors persist in both silhouettes.
+
+Dense stardust revision: particle budget up to 24,000 desktop / 14,000 narrow screens, stronger source-color saturation, higher opacity. Particle size and irregular shape stay constant through scattering and text assembly; no final shrink.

@@ -31,7 +31,7 @@
       ink.fillText(line.textContent,r.left-bounds.left+r.width/2,r.top-bounds.top+(r.height-a-d)/2+a);
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
-    const gap=Math.max(1.15,Math.min(3.8,width/650)),step=Math.max(1,Math.round(gap*ratio));
+    const gap=Math.max(1.15,Math.min(3.8,width/650)),step=1;
     for(let y=0;y<atlas.height;y+=step)for(let x=0;x<atlas.width;x+=step){
       const seed=x+y*atlas.width;
       const px=Math.min(atlas.width-1,x+Math.floor(rand(seed+3)*step)),py=Math.min(atlas.height-1,y+Math.floor(rand(seed+5)*step));
@@ -41,7 +41,7 @@
     // Jittered, mask-checked destinations break the grid while preserving thin strokes.
     for(let i=targets.length-1;i>0;i--){const j=Math.floor(rand(i+19)*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
     if(!targets.length)throw new Error('Empty verse mask');
-    const sw=Math.min(640,Math.round(width)),sh=Math.round(height*sw/width),sample=makeCanvas(sw,sh),s=sample.getContext('2d',{willReadFrequently:true});
+    const sw=Math.min(900,Math.round(width)),sh=Math.round(height*sw/width),sample=makeCanvas(sw,sh),s=sample.getContext('2d',{willReadFrequently:true});
     const scale=Math.max(sw/image.naturalWidth,sh/image.naturalHeight);
     const pos=getComputedStyle(image).objectPosition.split(' ');
     const ox=(sw-image.naturalWidth*scale)*parseFloat(pos[0])/100,oy=(sh-image.naturalHeight*scale)*parseFloat(pos[1])/100;
@@ -54,15 +54,15 @@
       candidates.push({x:(px+rand(x+y*sw+23))/sw*width,y:(py+rand(x+y*sw+31))/sh*height,r,g,b});
     }
     for(let i=candidates.length-1;i>0;i--){const j=Math.floor(rand(i+67)*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-    const count=Math.min(width<650?7000:12000,candidates.length,targets.length);
+    const count=Math.min(width<650?14000:24000,candidates.length,targets.length);
     points=Array.from({length:count},(_,i)=>{
       const p=candidates[Math.floor(i*candidates.length/count)],t=targets[Math.floor(i*targets.length/count)];
       const angle=rand(i+7)*Math.PI*2,spread=(.14+rand(i+13)*.32)*Math.min(width,height);
       const mean=(p.r+p.g+p.b)/3;
-      const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.25)/255,.82)*255));
+      const channel=v=>Math.round(Math.min(255,Math.pow(Math.max(0,mean+(v-mean)*1.8)/255,.96)*255));
       const color=`rgb(${channel(p.r)},${channel(p.g)},${channel(p.b)})`;
-      const grain=.32+Math.pow(rand(i+9),1.6)*1.15,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
-      return {...p,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.65+rand(i+55)*.35,textSize:gap*grain,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:Math.max(2.4,Math.sqrt(candidates.length*4*(width/sw)**2/count)*.83)*grain};
+      const grain=.65+Math.pow(rand(i+9),1.4)*1.35,kind=rand(i+51),rotation=rand(i+71)*Math.PI*2;
+      return {...p,color,kind,rotation,ux:Math.cos(rotation),uy:Math.sin(rotation),alpha:.9+rand(i+55)*.1,tx:t[0],ty:t[1],sx:clamp((p.x+Math.cos(angle)*spread)/width)*width,sy:clamp((p.y+Math.sin(angle)*spread)/height)*height,seed:rand(i+41),size:Math.max(2.8,Math.min(4.8,width/390))*grain};
     });
     ready=true;hero.classList.add('morph-ready');
   }
@@ -80,7 +80,8 @@
       const x=(p.x+(p.sx-p.x)*scatter)*(1-gather)+p.tx*gather+drift;
       const y=(p.y+(p.sy-p.y)*scatter)*(1-gather)+p.ty*gather+drift*.6;
       ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;
-      const size=p.size+(p.textSize-p.size)*gather;
+      // Keep the same grain size, silhouette, rotation and color throughout the morph.
+      const size=p.size;
       if(p.kind<.78){
         // Fine sand: tiny uneven flecks, not a field of identical circles.
         ctx.beginPath();ctx.ellipse(x,y,size*.45,size*(.16+p.seed*.2),p.rotation,0,Math.PI*2);ctx.fill();
