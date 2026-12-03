@@ -18,7 +18,7 @@
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
-  let portraitPixels=[],pixelSize=5;
+  let portraitPixels=[],pixelSize=5,nightSky;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
@@ -32,6 +32,19 @@
     pixelSize=Math.max(4,Math.round(width/210));
     ratio=Math.min(devicePixelRatio||1,1.5,1800/width);
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    nightSky=makeCanvas(Math.ceil(width),Math.ceil(height));
+    const sky=nightSky.getContext('2d'),tile=24;
+    sky.fillStyle='#08090b';sky.fillRect(0,0,width,height);
+    for(let y=0;y<height;y+=tile)for(let x=0;x<width;x+=tile){
+      const tone=7+Math.floor(rand(x+y*width+121)*7);
+      sky.fillStyle=`rgb(${tone},${tone},${tone+2})`;sky.fillRect(x,y,tile,tile);
+    }
+    const stars=Math.round(width*height/10500);
+    for(let i=0;i<stars;i++){
+      const x=Math.floor(rand(i+141)*width/3)*3,y=Math.floor(rand(i+162)*height/3)*3;
+      const size=i%13===0?4:2,tone=70+Math.floor(rand(i+173)*120);
+      sky.fillStyle=`rgb(${tone},${tone},${tone})`;sky.fillRect(x,y,size,size);
+    }
     atlas=makeCanvas(canvas.width,canvas.height);
     const ink=atlas.getContext('2d',{willReadFrequently:true});ink.scale(ratio,ratio);
     ink.fillStyle='#fff5e8';ink.textAlign='center';ink.textBaseline='alphabetic';
@@ -114,6 +127,31 @@
     image.style.opacity=target?'0':'1';heading.classList.toggle('verse-fallback',!!target);
     world.style.opacity=String(target);world.style.clipPath=target?'none':'circle(0px)';
   }
+  function drawNightSky(time){
+    ctx.globalAlpha=1;ctx.drawImage(nightSky,0,0,width,height);
+    if(reduced.matches)return;
+    // Gray-white stepped tails cross the background behind all scene pixels.
+    for(const [offset,lane] of [[2,.6],[12.5,.95]]){
+      const cycle=Math.floor(time/21),phase=time%21-offset;
+      if(phase<0||phase>3.2)continue;
+      const u=phase/3.2,travel=Math.min(width*.64,height*.9);
+      const startX=width*(lane-.1*rand(cycle+9)),startY=height*.06;
+      const headX=startX-travel*u,headY=startY+travel*u*.8;
+      const block=Math.max(3,Math.round(width/450)),tail=Math.min(42,Math.round(width/35));
+      const fade=Math.min(1,u*8,(1-u)*8);
+      for(let j=tail;j>=0;j--){
+        for(let strand=-1;strand<=1;strand++){
+          if(j>4&&rand(j*7+strand+cycle*31)>.7)continue;
+          const px=Math.round((headX+j*block+strand*block)/block)*block;
+          const py=Math.round((headY-j*block*.8+strand*block)/block)*block;
+          const tone=Math.round(210-j/tail*130);
+          ctx.fillStyle=`rgb(${tone},${tone},${tone})`;ctx.globalAlpha=fade*(1-j/tail*.85);
+          ctx.fillRect(px,py,block,block);
+        }
+      }
+    }
+    ctx.globalAlpha=1;
+  }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
@@ -122,7 +160,7 @@
     orbit.style.visibility=planetFrames?'hidden':'visible';
     const time=reduced.matches?0:now*.001,radius=Math.min(165,Math.max(100,width*.11));
     const frameIndex=reduced.matches?0:Math.floor(now/510)%60;
-    const portraitAlpha=1-ease(progress/.7);
+    drawNightSky(time);
     for(const p of flights){
       const a=p.source,b=p.dest,u=ease((progress-b.delay)/b.duration),phase=p.seed*Math.PI*2;
       const arc=Math.sin(u*Math.PI),distance=Math.hypot(b.x-a.x,b.y-a.y);
@@ -145,22 +183,6 @@
       const size=pixelSize+(b.size-pixelSize)*u;
       ctx.fillStyle=`rgb(${rgb.join(',')})`;ctx.globalAlpha=alpha;
       ctx.fillRect(Math.round(x),Math.round(y),Math.max(2,Math.floor(size)),Math.max(2,Math.floor(size)));
-    }
-    // Meteors are reflections clipped to the visor, never full-page streaks.
-    if(portraitAlpha>0&&!reduced.matches){
-      ctx.save();ctx.beginPath();ctx.ellipse(visor.x,visor.y,visor.rx,visor.ry,-.18,0,Math.PI*2);ctx.clip();
-      for(const shift of [0,5.4]){
-        const flight=(time+shift)%12;
-        if(flight>1.8)continue;
-        const u=flight/1.8;
-        const hx=visor.x+visor.rx*(.85-1.8*u),hy=visor.y+visor.ry*(-.65+1.4*u);
-        for(let j=0;j<12;j++){
-          ctx.globalAlpha=portraitAlpha*Math.sin(u*Math.PI)*(1-j/12)*.9;
-          ctx.fillStyle=j<2?'#fff':'#bcc7d3';
-          const size=j<2?2.6:1.8;ctx.fillRect(hx+j*4,hy-j*2.8,size,size);
-        }
-      }
-      ctx.restore();
     }
     ctx.globalAlpha=1;
   }
