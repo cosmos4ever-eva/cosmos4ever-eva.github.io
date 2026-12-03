@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#202737"><title>Moonbase — cosmos4ever</title>
+  <meta name="description" content="一个温暖的小小月球基地。和小宇航员一起探索作品与想法。">
+  <link rel="icon" href="../icon.svg"><link rel="stylesheet" href="moon.css?v=1">
+</head>
+<body>
+  <main id="world" aria-label="可探索的三维月球基地" tabindex="0"></main>
+  <header class="masthead"><a href="../index.html" class="wordmark">cosmos4ever<span>®</span></a><div class="top-actions"><button id="sound" aria-pressed="false" aria-label="开启音效">声音 OFF</button><button id="map-toggle" aria-expanded="false" aria-controls="base-map">基地地图 <span>↗</span></button></div></header>
+  <div class="world-title"><p><span class="status-dot"></span> PERSONAL OUTPOST / 001</p><h1>A little space<br>to explore.</h1><span>月球很远，好奇心很近。</span></div>
+  <div id="loading" role="status"><div class="loading-orbit">✦</div><p>正在准备你的月球基地…</p><small>第一次着陆，可能需要几秒钟</small></div>
+  <div id="labels" aria-hidden="true"></div>
+  <button id="interact" hidden><kbd>E</kbd><span>探索设施</span><b>↗</b></button>
+  <footer class="hud"><div class="instructions"><span><kbd>W A S D</kbd> / 方向键 · 移动</span><span><kbd>SPACE</kbd> · 月球跳跃</span><span>点击地面 · 前往</span></div><button id="reset" title="回到着陆点">↺ 回到着陆点</button><span class="edition">MOONBASE · FIRST LANDING</span></footer>
+  <div class="touch-controls" aria-label="触屏移动"><button data-move="up" aria-label="向前">↑</button><button data-move="left" aria-label="向左">←</button><button data-move="down" aria-label="向后">↓</button><button data-move="right" aria-label="向右">→</button><button id="jump" aria-label="跳跃">↟</button></div>
+  <aside id="base-map" hidden><div class="map-head"><span>YOUR LITTLE UNIVERSE</span><button id="map-close" aria-label="关闭地图">×</button></div><h2>接下来去哪里？</h2><p>选择一个地点，小宇航员会沿基地步道走过去。</p><button data-place="greenhouse"><i>01</i><span>温室小屋<small>NLP 课程学习助手</small></span>↗</button><button data-place="rover"><i>02</i><span>施工车<small>FitMind · 居家训练复盘</small></span>↗</button><button data-place="camp"><i>03</i><span>营地帐篷<small>关于这个小宇宙</small></span>↗</button><button data-place="rocket"><i>04</i><span>火箭发射台<small>来一场小小的发射</small></span>↗</button></aside>
+  <dialog id="facility-dialog"><button id="dialog-close" aria-label="关闭设施介绍">×</button><p id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-actions"></div><small>ESC 返回基地 · 继续你的探索</small></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module">
+    import('./moon.js?v=1').catch(error=>{
+      console.error(error);
+      const box=document.getElementById('loading');box.hidden=false;
+      box.innerHTML='<p>这次着陆没有成功。</p><small>请使用支持 WebGL 的浏览器，刷新后再试。</small><a href="../index.html#work">直接查看项目 →</a>';
+    });
+  </script>
+  <noscript><p class="no-script">三维基地需要 JavaScript。<a href="../index.html#work">直接查看作品</a></p></noscript>
+</body></html>
