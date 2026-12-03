@@ -25,3 +25,5 @@ Blue world generated with built-in image tool. Prompt: cinematic 16:9 deep-blue 
 2026-12-03: Unified portrait, verse, and planet in one canvas particle flight. Same square block size for portrait and verse; coherent idle movement preserves lettering. Pixels follow curved paths directly from astronaut to staggered character and planet destinations, with interpolated planet colors and reversible trajectories. Removed zoom/fade and separate planet assembly hand-off.
 
 2026-12-03: Dark pixel-tile night sky with sparse square stars. Replaced visor-clipped meteors with occasional grayscale stepped-tail meteors drawn behind the portrait/planet/verse. Verse reduced to 5.4vw desktop and positioned right of planet; mobile verse placed above the lower-left planet. Continuous pixel flights retained.
+
+2026-12-03: Excluded helmet region from background meteor rendering; added native all-white pixel cursor and white blinking end-of-verse caret after completion. Particle brightness cycles now span 32%-100%, with 22% of blocks spanning 12%-100%; independently phased over roughly 3-6 seconds. Reduced-motion keeps brightness steady.

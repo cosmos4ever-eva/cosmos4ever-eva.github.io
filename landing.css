@@ -63,3 +63,6 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 /* Leave a dedicated reading area to the right of the planet. */
 .hero-verse{font-size:clamp(24px,5.4vw,116px);line-height:1.75;padding:0 4.5vw 0 42vw}
 @media(max-width:650px){.hero-verse{font-size:7vw;justify-content:flex-start;padding:25svh 5vw 0 5vw;line-height:1.8}}
+
+/* Native-size pixel cursor: no trailing overlay and no pointer lag. */
+@media(pointer:fine){body,body a,body button[class],.world-open .touch-surface{cursor:url("assets/pixel-cursor.svg?v=white-19") 3 2,auto}input,textarea,[contenteditable="true"]{cursor:text}}

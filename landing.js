@@ -18,7 +18,7 @@
   canvas.className = 'morph-canvas'; canvas.setAttribute('aria-hidden', 'true');
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
-  let portraitPixels=[],pixelSize=5,nightSky;
+  let portraitPixels=[],pixelSize=5,nightSky,verseCaret=null,caretStarted=null;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
   let down=null,suppressClick=false;
@@ -65,6 +65,8 @@
         if(ch.trim())letters.push({center:left+(from+to)/2,order:letterCount++});
       }
       letterLines.push({center:r.top-bounds.top+r.height/2,letters});
+      const fontSize=parseFloat(style.fontSize);
+      verseCaret={x:Math.min(width-pixelSize*2,left+m.width+pixelSize*1.6),y:textY-fontSize*.72,height:fontSize*.8};
     }
     const textPixels=ink.getImageData(0,0,atlas.width,atlas.height).data,targets=[];
     const textCell=pixelSize,step=Math.max(1,Math.round(textCell*ratio));
@@ -130,6 +132,15 @@
   function drawNightSky(time){
     ctx.globalAlpha=1;ctx.drawImage(nightSky,0,0,width,height);
     if(reduced.matches)return;
+    // Exclude the entire helmet silhouette, including its dark transparent gaps.
+    // A generous margin also covers drifting/hovering blocks around the visor.
+    ctx.save();
+    if(progress<.93){
+      const dx=Math.sin(time*.2)*12,dy=Math.cos(time*.17)*10;
+      ctx.beginPath();ctx.rect(0,0,width,height);
+      ctx.ellipse(visor.x+dx,visor.y+dy,visor.rx*1.48+24,visor.ry*1.32+24,-.18,0,Math.PI*2);
+      ctx.clip('evenodd');
+    }
     // Gray-white stepped tails cross the background behind all scene pixels.
     for(const [offset,lane] of [[2,.6],[12.5,.95]]){
       const cycle=Math.floor(time/21),phase=time%21-offset;
@@ -150,7 +161,14 @@
         }
       }
     }
-    ctx.globalAlpha=1;
+    ctx.restore();ctx.globalAlpha=1;
+  }
+  function particleBrightness(time,seed){
+    if(reduced.matches)return 1;
+    // Each block breathes independently; a smaller group almost extinguishes.
+    const wave=.5+.5*Math.sin(time*(1.1+seed*.85)+seed*Math.PI*2);
+    const floor=seed>.78?.12:.32;
+    return floor+(1-floor)*Math.pow(wave,.65);
   }
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
@@ -181,9 +199,18 @@
         if(!reduced.matches){x+=Math.sin(time*.3+phase)*u*.6;y+=Math.cos(time*.26+phase)*u*.6;}
       }
       const size=pixelSize+(b.size-pixelSize)*u;
-      ctx.fillStyle=`rgb(${rgb.join(',')})`;ctx.globalAlpha=alpha;
+      const shimmer=particleBrightness(time,p.seed);
+      ctx.fillStyle=`rgb(${rgb.map(v=>Math.round(v*shimmer)).join(',')})`;ctx.globalAlpha=alpha;
       ctx.fillRect(Math.round(x),Math.round(y),Math.max(2,Math.floor(size)),Math.max(2,Math.floor(size)));
     }
+    if(progress>=.92&&target===1&&verseCaret){
+      if(caretStarted===null)caretStarted=now;
+      if(reduced.matches||Math.floor((now-caretStarted)/620)%2===0){
+        const dx=reduced.matches?0:Math.sin(time*.2)*12,dy=reduced.matches?0:Math.cos(time*.17)*10;
+        ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
+        ctx.fillRect(Math.round(verseCaret.x+dx),Math.round(verseCaret.y+dy),Math.max(3,Math.floor(pixelSize*.6)),Math.round(verseCaret.height));
+      }
+    }else caretStarted=null;
     ctx.globalAlpha=1;
   }
   function tick(now) {
