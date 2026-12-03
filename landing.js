@@ -254,7 +254,7 @@
   function syncText(){
     button.setAttribute('aria-expanded',String(!!target));
     button.querySelector('.sr-only').textContent=target?'头盔中的星球世界':'进入头盔中的星球世界';
-    button.setAttribute('aria-label',target?'项目星球':'explor：探索项目星球');
+    button.setAttribute('aria-label',target?'项目星球':'EXPLORE：探索项目星球');
     button.tabIndex=target?-1:0;
     if(!target){projectPanel.hidden=true;projectLink.hidden=true;}
     back.hidden=!target;hero.classList.toggle('world-open',!!target);
