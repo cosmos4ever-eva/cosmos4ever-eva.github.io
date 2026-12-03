@@ -77,21 +77,25 @@
     const ring=Math.abs(u*u/(25*25)+v*v/(7*7)-1)<.24;
     if(body||ring) pixels.push({x,y,ring:!body||v>1,seed:((x*17+y*31)%97)/97,dx:0,dy:0});
   }
-  let raf=0,last=0;
+  let raf=0,last=0,spin=0;
   function draw(now=0) {
     raf=0;
     if(document.hidden)return;
     if(now-last>32||reduced.matches||!last){
+      const dt=last?Math.min((now-last)/1000,.08):0;
+      const playing=button.dataset.state==='on';
+      if(playing&&!reduced.matches)spin=(spin+dt*Math.PI*2/24)%(Math.PI*2);
       last=now;ink.setTransform(2,0,0,2,0,0);ink.clearRect(0,0,64,64);
       const t=reduced.matches?0:now/1000;
       for(const p of pixels){
-        const influence=pointer.active&&!reduced.matches?Math.max(0,1-Math.hypot(p.x-pointer.x,p.y-pointer.y)/24):0;
+        const x=32+(p.x-32)*Math.cos(spin)-(p.y-32)*Math.sin(spin),y=32+(p.x-32)*Math.sin(spin)+(p.y-32)*Math.cos(spin);
+        const influence=pointer.active&&!reduced.matches?Math.max(0,1-Math.hypot(x-pointer.x,y-pointer.y)/24):0;
         p.dx+=(Math.sin(t*3+p.seed*9)*influence*5-p.dx)*.2;
         p.dy+=(Math.cos(t*2.7+p.seed*8)*influence*5-p.dy)*.2;
-        const pulse=reduced.matches?1:.65+.35*(.5+.5*Math.sin(t*1.7+p.seed*8));
-        ink.globalAlpha=pulse*(wanted?1:.65);
-        ink.fillStyle=button.dataset.state==='error'?'#c99b86':p.ring?(wanted?'#f7ead2':'#c3c5ca'):(wanted?'#dadde8':'#9097a3');
-        ink.fillRect(Math.round(p.x+p.dx),Math.round(p.y+p.dy),1.6,1.6);
+        const pulse=reduced.matches?1:.28+.72*(.5+.5*Math.sin(t*(1.3+p.seed)+p.seed*8));
+        ink.globalAlpha=pulse*(playing?1:.65);
+        ink.fillStyle=button.dataset.state==='error'?'#c99b86':p.ring?(playing?'#fff3dc':'#c3c5ca'):(playing?'#eff2ff':'#9097a3');
+        ink.fillRect(Math.round(x+p.dx),Math.round(y+p.dy),1.6,1.6);
       }
     }
     if(!reduced.matches)raf=requestAnimationFrame(draw);
