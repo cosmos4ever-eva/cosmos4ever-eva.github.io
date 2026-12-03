@@ -18,3 +18,7 @@
 
 /* Keep ivory lettering legible over the brighter visor without dimming the photograph. */
 .hero-verse{text-shadow:0 2px 12px #0009}.verse-canvas{filter:drop-shadow(0 2px 5px #0009)}.hero-coordinate{text-shadow:0 1px 6px #000;color:#ddd}
+
+/* Portrait stays in frame on narrow screens; no foreground hand. */
+.astronaut-image{object-position:65% center}
+@media(max-width:800px){.astronaut-image{object-position:78% center}}

@@ -1,4 +1,4 @@
-Generated with the built-in image generation tool.
-Prompt: Preserve the large upward-facing helmet and open five-finger glove reaching toward camera; black background, no torso. Brighten ivory suit fabrics and curved reflective visor, with a blue-white Earth horizon naturally distorted in the glass. Mostly monochrome, subtle reflection color, no text or logos.
-Visual reference: https://esahubble.org/images/sts103_302_002/
-Animation adapted to Canvas 2D from the visual idea of Codrops Photon (variation 18): https://tympanus.net/Demos/TextCharacterAnimations/
+Generated with built-in image generation, using the user-provided NASA astronaut photograph as a composition reference.
+Prompt: No hands or reaching arms. Three-quarter upward-looking helmet and upper chest on the right, black negative space on the left. Fine luminous silver-white point-cloud stippling builds coherent suit fabric and mirrored visor. Subtle Earth colors in curved reflection. Edges dissolve into sparse star dust. No text, logos or foreground machinery.
+The astronaut particle texture is a static artwork; the poem uses a Canvas 2D photon-inspired exposure animation.
+Animation visual reference: https://tympanus.net/Demos/TextCharacterAnimations/ (variation 18 Photon).
