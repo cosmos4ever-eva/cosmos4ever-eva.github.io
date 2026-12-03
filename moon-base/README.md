@@ -1,4 +1,4 @@
-# Moonbase / first landing
+# Moonbase / lunar expedition
 
 Independent 3D portfolio prototype at `/moon-base/`. The existing homepage is unchanged.
 
@@ -9,12 +9,20 @@ No build, account, API key, or backend is required. WebGL is required.
 
 ## Controls and destinations
 
-- WASD / arrows: walk; Space: low-gravity jump; E: interact nearby.
+- WASD / arrows: walk; Shift: run; Space: low-gravity jump; E: interact nearby.
 - Click ground or a facility to walk toward it. The map also selects destinations.
 - Touch controls support walking and jumping. Sound starts off.
 - Greenhouse: NLP learning assistant; construction rover: FitMind.
 - Tent: about; rocket: launch/return animation.
 - Crates are physical objects; reset returns the astronaut and crates to spawn.
+
+## World layout
+
+The walkable survey area has radius 115 (previously about 20), with continuous terrain
+extending beyond it. Four districts are separated by roads and trail lights.
+The close follow camera tracks the full player position, with local moving shadows.
+The map shows the player position; map destinations retain automatic navigation.
+Distant mountains are outside the playable boundary. Scattered small rocks are decorative.
 
 ## Implementation and dependencies
 
@@ -34,5 +42,6 @@ The rocket is an interaction easter egg, not a third completed portfolio project
 
 JavaScript syntax and whitespace checks pass. Node checks cover capsule landing,
 16 routes between spawn/facility entrances, obstacle exclusion, and invalid-goal rejection.
-Local HTTP serving is checked. Browser visual and interaction acceptance is still pending:
-native preview control was unavailable during this implementation session.
+Local HTTP serving is checked. The expanded scene boots in Chrome with the new UI and without the loading/error overlay.
+Full visual and interaction acceptance is still pending: screenshot capture became unavailable.
+Expanded-world checks cover all 16 inter-facility/spawn routes and perimeter rejection.
