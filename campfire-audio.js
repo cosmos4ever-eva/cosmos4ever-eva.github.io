@@ -71,12 +71,10 @@
   if (!ink) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pixels = [], pointer = { x: 32, y: 32, active: false };
-  for (let y=8;y<56;y+=2) for (let x=6;x<58;x+=2) {
-    const dx=x-32,dy=y-32,body=dx*dx+dy*dy<13*13;
-    const u=dx*.9-dy*.44,v=dx*.44+dy*.9;
-    const ring=Math.abs(u*u/(25*25)+v*v/(7*7)-1)<.24;
-    if(body||ring) pixels.push({x,y,ring:!body||v>1,seed:((x*17+y*31)%97)/97,dx:0,dy:0});
+  for (let y=20;y<45;y+=2) for (let x=20;x<45;x+=2) {
+    if((x-32)**2+(y-32)**2<13**2) pixels.push({x,y,ring:false,seed:((x*17+y*31)%97)/97,dx:0,dy:0});
   }
+  for(let i=0;i<92;i++) pixels.push({ring:true,angle:i/92*Math.PI*2,lane:i%2?1:.91,seed:((i*31)%97)/97,dx:0,dy:0});
   let raf=0,last=0,spin=0;
   function draw(now=0) {
     raf=0;
@@ -84,11 +82,17 @@
     if(now-last>32||reduced.matches||!last){
       const dt=last?Math.min((now-last)/1000,.08):0;
       const playing=button.dataset.state==='on';
-      if(playing&&!reduced.matches)spin=(spin+dt*Math.PI*2/24)%(Math.PI*2);
+      if(playing&&!reduced.matches)spin=(spin+dt*Math.PI*2/14)%(Math.PI*2);
       last=now;ink.setTransform(2,0,0,2,0,0);ink.clearRect(0,0,64,64);
       const t=reduced.matches?0:now/1000;
-      for(const p of pixels){
-        const x=32+(p.x-32)*Math.cos(spin)-(p.y-32)*Math.sin(spin),y=32+(p.x-32)*Math.sin(spin)+(p.y-32)*Math.cos(spin);
+      // The ellipse stays fixed; only orbital phase advances. Draw the far
+      // half first, the stationary globe next, then the near half of the ring.
+      const ordered=pixels.map(p=>{
+        if(!p.ring)return {p,x:p.x,y:p.y,layer:1};
+        const angle=p.angle+spin,u=Math.cos(angle)*25*p.lane,v=Math.sin(angle)*7*p.lane;
+        return {p,x:32+u*.9+v*.44,y:32-u*.44+v*.9,layer:v<0?0:2};
+      }).sort((a,b)=>a.layer-b.layer);
+      for(const {p,x,y} of ordered){
         const influence=pointer.active&&!reduced.matches?Math.max(0,1-Math.hypot(x-pointer.x,y-pointer.y)/24):0;
         p.dx+=(Math.sin(t*3+p.seed*9)*influence*5-p.dx)*.2;
         p.dy+=(Math.cos(t*2.7+p.seed*8)*influence*5-p.dy)*.2;
