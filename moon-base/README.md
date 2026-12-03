@@ -9,7 +9,7 @@ No build, account, API key, or backend is required. WebGL is required.
 
 ## Controls and destinations
 
-- WASD / arrows: walk; Shift: run; Space: low-gravity jump; E: interact nearby.
+- WASD / arrows: walk; Shift: run; Space: low-gravity jump; Enter (or E): interact nearby.
 - Click ground or a facility to walk toward it. The map also selects destinations.
 - Touch controls support walking and jumping. Sound starts off.
 - Greenhouse: NLP learning assistant; construction rover: FitMind.
@@ -45,3 +45,6 @@ JavaScript syntax and whitespace checks pass. Node checks cover capsule landing,
 Local HTTP serving is checked. The expanded scene boots in Chrome with the new UI and without the loading/error overlay.
 Full visual and interaction acceptance is still pending: screenshot capture became unavailable.
 Expanded-world checks cover all 16 inter-facility/spawn routes and perimeter rejection.
+
+Project title billboards follow facilities in screen space. Within five units of an
+entrance, click the diamond return-key billboard or press Enter to open details.

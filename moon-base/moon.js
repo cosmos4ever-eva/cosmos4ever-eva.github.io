@@ -171,7 +171,7 @@ $('reset').addEventListener('click',reset);
 $('sound').addEventListener('click',()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent=sound?'声音 ON':'声音 OFF';if(sound)beep(480,.12);});
 function jump(){if(dialog.open)return;const p=player.translation(),v=player.linvel();if(p.y<1.04&&Math.abs(v.y)<.2){player.setLinvel({x:v.x,y:3.1,z:v.z},true);beep(360,.15);}}
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
-window.addEventListener('keydown',e=>{if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(e.code==='KeyE'&&!e.repeat)openFacility();if(e.code==='Escape')toggleMap(false);});
+window.addEventListener('keydown',e=>{if(dialog.open)return;if(e.target.closest('button,a,input,textarea')&&['Space','Enter'].includes(e.code))return;if(movement.has(e.code)){e.preventDefault();keys.add(e.code);path=[];targetMarker.visible=false;}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();}if(['KeyE','Enter','NumpadEnter'].includes(e.code)&&!e.repeat){e.preventDefault();openFacility();}if(e.code==='Escape')toggleMap(false);});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 document.addEventListener('visibilitychange',()=>{keys.clear();lastTime=performance.now();accumulator=0;});
 const touchCodes={up:'KeyW',left:'KeyA',down:'KeyS',right:'KeyD'};
@@ -201,13 +201,20 @@ function step(dt){
 const projected=new THREE.Vector3();
 function updateUI(){
   const p=player.translation();nearest=null;let distance=Infinity;
-  for(const place of facilities){const d=Math.hypot(p.x-place.front.x,p.z-place.front.z);if(d<3.4&&d<distance){nearest=place;distance=d;}
+  for(const place of facilities){const d=Math.hypot(p.x-place.front.x,p.z-place.front.z);if(d<5&&d<distance){nearest=place;distance=d;}
     projected.set(place.x,place.height,place.z).project(camera);const x=(projected.x+1)*innerWidth/2,y=(1-projected.y)*innerHeight/2;
-    place.label.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;place.label.style.opacity=d>27||projected.z>1||x<0||x>innerWidth||y<65||y>innerHeight-70?'0':'1';place.label.classList.toggle('near',d<3.4);
+    place.label.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;place.label.style.opacity=d>27||projected.z>1||x<0||x>innerWidth||y<65||y>innerHeight-70?'0':'1';place.label.style.visibility=d<5?'hidden':'visible';
   }
   $('position-readout').textContent=`${Math.round(p.x)} / ${Math.round(p.z)} · ${nearest?nearest.name.slice(5):'月面探索中'}`;
   $('map-player').setAttribute('cx',String(p.x));$('map-player').setAttribute('cy',String(p.z));
-  $('interact').hidden=!nearest||dialog.open;if(nearest)$('interact').querySelector('span').textContent=nearest.name.slice(5);
+  const trigger=$('interact');trigger.hidden=!nearest||dialog.open;
+  if(nearest){
+    trigger.querySelector('.sign-title').textContent=({greenhouse:'GROW LAB',rover:'FITMIND',camp:'ABOUT ME',rocket:'LIFT OFF'})[nearest.id];
+    trigger.setAttribute('aria-label',`${nearest.name.slice(5)}，按 Enter 或点击打开`);
+    projected.set(nearest.x,nearest.height+.65,nearest.z).project(camera);
+    trigger.style.left=`${Math.max(150,Math.min(innerWidth-150,(projected.x+1)*innerWidth/2))}px`;
+    trigger.style.top=`${Math.max(100,Math.min(innerHeight-155,(1-projected.y)*innerHeight/2))}px`;
+  }
 }
 function resize(){const aspect=innerWidth/innerHeight,half=innerWidth<750?12:11;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',resize);resize();
