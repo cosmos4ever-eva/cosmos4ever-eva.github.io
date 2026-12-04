@@ -849,3 +849,17 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 .computer-expedition.landed.ship-return-hover .journal-ship-stairs,
 .computer-expedition.landed.ship-return-focus .journal-ship-stairs{filter:saturate(.8) brightness(1.15)}
+
+/* LAND opens the monitor directly; no exterior campsite or flight interlude. */
+.computer-expedition.direct-terminal:not(.terminal-desktop){background:#080b10}
+.direct-terminal>.landing-terrain,.direct-terminal>.journal-campfire,.direct-terminal>.journal-ship-stairs,.direct-terminal>.camp-table,.direct-terminal>.descent-hud,.direct-terminal>.return-flight-hud{display:none!important}
+.direct-terminal .terminal-keyboard,.direct-terminal .journal-holding-hands{display:none!important}
+.computer-expedition.direct-terminal:not(.terminal-desktop) .mission-book{left:50%;top:calc(50% + 40px);width:min(1400px,92vw);height:min(740px,calc(100dvh - 156px));padding:24px 96px 28px 24px;animation:none;transition:none}
+.direct-terminal:not(.terminal-desktop) .mission-book::after{display:none}
+.computer-expedition.direct-terminal:not(.terminal-desktop) .mission-book>.terminal-lock{inset:24px 96px 28px 24px;overflow:hidden}
+.direct-terminal:not(.terminal-desktop)>.journal-music{top:24px}
+@media(max-width:650px){
+ .computer-expedition.direct-terminal:not(.terminal-desktop) .mission-book{width:94vw;height:calc(100dvh - 160px);top:calc(50% + 42px);padding:12px 38px 16px 12px}
+ .computer-expedition.direct-terminal:not(.terminal-desktop) .mission-book>.terminal-lock{inset:12px 38px 16px 12px}
+ .direct-terminal:not(.terminal-desktop)>.journal-music .brand{font-size:18px}
+}

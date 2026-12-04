@@ -15,7 +15,7 @@
   };
   const videoPlans={"nlp-learning-agent.html": [["课程问答", "一次带课程引用的回答", "输入一个 NLP 概念问题 → 查看回答 → 打开引用课件。", "这里从课程问题出发，回答会结合 NLP 课程资料，并提供引用。学习者可以回到原文核对解释，而不只得到一段无法追溯的答案。"], ["学习计划", "从困惑到可执行的学习步骤", "输入学习困惑或目标 → 展示分步骤计划 → 进入其中一个学习任务。", "当学习者不知道下一步怎么学时，系统把问题拆成具体步骤，并把计划衔接到问答或练习，减少寻找入口的负担。"], ["练习反馈", "一次作答后的针对性辅导", "生成练习 → 展示答案尚未出现 → 提交一次错误作答 → 查看反馈。", "练习先保留独立思考的空间。提交后，系统结合本次作答给出反馈，指出需要回看的知识点，并提供后续学习建议。"], ["学习闭环", "用反馈开始下一轮学习", "沿用上一段错题 → 回看相关知识 → 按建议继续提问或练习。", "反馈不是流程的终点。把薄弱知识点带回课程学习，再通过练习检查理解，让提问、练习、反馈和复习连成闭环。"]], "fitmind.html": [["视频复盘", "从跟练视频到动作报告", "上传一段侧卧训练视频 → 等待分析（剪短等待）→ 查看次数与动作指标。", "居家跟练缺少现场反馈。FitMind 将视频中的动作转为可检查的报告，帮助使用者回看次数、幅度与躯干表现。"], ["报告核对", "修正一次识别结果并确认记录", "对照视频检查次数 → 修改实际次数 → 确认训练记录。", "模型分析需要允许核对。这里保留原始预测，同时记录用户确认的实际情况，避免错误识别直接进入训练历史。"], ["个性化指导", "把训练偏好带入当前反馈", "在当前训练对话中填写一个偏好 → 查看系统的回应与建议。", "使用者可以说明这次希望关注什么。偏好与反馈留在当前训练情境中，让建议更贴近具体需求。"], ["下次训练", "带着已确认的记录再次开始", "展示已确认的历史记录 → 回到下次训练入口 → 展示相关偏好与重点。", "一次训练的复盘可以成为下一次的起点。历史记录与训练偏好保存在当前浏览器中，用来衔接后续训练。"]]};
   const dialog = document.createElement('dialog');
-  dialog.className = 'expedition computer-expedition';
+  dialog.className = 'expedition computer-expedition direct-terminal';
   dialog.setAttribute('aria-labelledby', 'expedition-title');
   dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire journal-campfire-sprite" width="36" height="48" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="384" height="256" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
   document.body.append(dialog);
@@ -347,6 +347,10 @@
   const returnShip=dialog.querySelector('.journal-ship-stairs');
   function placeShipReturn(){
     if(!dialog.open||dialog.classList.contains('terminal-desktop'))return;
+    if(dialog.classList.contains('direct-terminal')){
+      const width=innerWidth<650?190:250;
+      closeButton.style.width=width+'px';closeButton.style.left=Math.max(12,innerWidth-width-(innerWidth<650?16:40))+'px';closeButton.style.top='24px';return;
+    }
     const ship=returnShip.getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
     const width=Math.min(innerWidth-24,Math.min(280,Math.max(220,innerWidth*.17)));
     closeButton.style.width=`${width}px`;
@@ -356,6 +360,7 @@
   function inShipReturnArea(e){
     if(dialog.classList.contains('returning-to-ship')||dialog.classList.contains('terminal-desktop')||dialog.classList.contains('terminal-entering')||!dialog.classList.contains('landed'))return false;
     if(closeButton.contains(e.target))return true;
+    if(dialog.classList.contains('direct-terminal'))return false;
     if(e.target.closest('.mission-book,.journal-music,.terminal-relock'))return false;
     const book=laptop.getBoundingClientRect(),ship=returnShip.getBoundingClientRect();
     return e.clientX>=book.right-8&&e.clientY>=Math.max(90,ship.top);
@@ -500,6 +505,9 @@
   }
   function paintTerrain(time) {
     if(dialog.classList.contains('terminal-desktop')){paintBookText(time);paintCloseRim(time);return;}
+    if(dialog.classList.contains('direct-terminal')){
+      paintBookText(time);paintLaptop(time);paintUnlock(time);paintSpaceWallpaper(time);paintPasswordRim(time);paintCloseRim(time);return;
+    }
     const ctx = dialog.querySelector('.landing-terrain').getContext('2d');
     ctx.globalAlpha=1;ctx.fillStyle='#070a10';ctx.fillRect(0,0,240,150);
     for (const p of terrainPixels) {
@@ -580,8 +588,8 @@
     const musicPanel=musicPlayer?.querySelector('.music-panel');if(musicPanel)musicPanel.hidden=true;
     render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); placeCampTable(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
-    if(saved){dialog.classList.add('landed');requestAnimationFrame(placeCampTable);if(!unlocked)beginLogin();}
-    else timer = setTimeout(() => { dialog.classList.add('landed');requestAnimationFrame(placeCampTable);if(!unlocked)beginLogin(); }, reduced.matches ? 0 : 1900);
+    dialog.classList.add('landed');
+    if(!unlocked)beginLogin();
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('.landing-details, .project-actions a.card-link');
@@ -593,6 +601,7 @@
   const returnHud=document.createElement('div');returnHud.className='return-flight-hud';returnHud.hidden=true;returnHud.setAttribute('role','status');returnHud.innerHTML='<strong>ASCENDING</strong><span>RETURNING TO SHIP</span>';dialog.append(returnHud);
   async function close(){
     if(returnBusy||!dialog.open)return;
+    if(dialog.classList.contains('direct-terminal')){finishReturn();return;}
     returnBusy=true;clearTimeout(timer);clearTimeout(loginTimer);zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;
     laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering','ship-return-hover','ship-return-focus');
     // Restore the exterior before ascending if Escape was used from the desktop.
