@@ -284,7 +284,7 @@
     keyHits.append(button);
   });
   function paintLaptop(time){
-    if(!laptop.clientWidth)return;
+    if(dialog.classList.contains('direct-terminal')||!laptop.clientWidth)return;
     laptopRim.width=Math.max(40,Math.round(laptop.offsetWidth/10));laptopRim.height=Math.max(30,Math.round(laptop.offsetHeight/10));
     const rim=laptopRim.getContext('2d'),w=laptopRim.width,h=laptopRim.height;
     function tint(x,y,base){const seed=x*131+y*17;const level=.68+pixelNoise(seed)*.16+(reduced.matches?0:.26*Math.sin(time*.001*(.55+pixelNoise(seed+4)*.9)+seed));return base.map(v=>Math.round(v*level));}
@@ -581,29 +581,34 @@
   let sceneTransitionBusy=false;
   async function transitionTerminal(returning=false){
     if(sceneTransitionBusy)return;
-    sceneTransitionBusy=true;
-    dialog.classList.add('terminal-scene-transition');
-    laptop.inert=true;
+    sceneTransitionBusy=true;dialog.classList.add('terminal-scene-transition');laptop.inert=true;
     const animations=[];
+    const noise=document.createElement('canvas');noise.className='terminal-signal-noise';noise.setAttribute('aria-hidden','true');
+    noise.width=240;noise.height=160;dialog.append(noise);
+    let noiseFrame=0,lastNoise=-100;
+    function paintSignal(time){
+      if(time-lastNoise>65){
+        lastNoise=time;const ctx=noise.getContext('2d');
+        for(let y=0;y<160;y+=2)for(let x=0;x<240;x+=2){const v=Math.floor(Math.random()*145);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(x,y,2,2);}
+        for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#101418':'#9a9e9e';ctx.fillRect(0,Math.floor(Math.random()*160),240,1+Math.floor(Math.random()*3));}
+      }
+      noiseFrame=requestAnimationFrame(paintSignal);
+    }
     try{
       if(!reduced.matches){
-        const duration=returning?850:1000,easing='cubic-bezier(.22,.65,.25,1)';
-        const scene=document.querySelector('.hero');
-        if(scene)animations.push(scene.animate(returning?
-          [{scale:1.32,filter:'brightness(.2)'},{scale:1,filter:'brightness(1)'}]:
-          [{scale:1,filter:'brightness(1)'},{scale:1.32,filter:'brightness(.2)'}],{duration,easing,fill:'both'}));
+        noiseFrame=requestAnimationFrame(paintSignal);
+        const duration=820,options={duration,easing:'steps(1,end)',fill:'both'};
+        animations.push(noise.animate([{opacity:0},{opacity:.92,offset:.1},{opacity:.48,offset:.28},{opacity:.8,offset:.42},{opacity:.22,offset:.58},{opacity:.5,offset:.67},{opacity:0,offset:.84},{opacity:0}],options));
+        animations.push(laptop.animate([{translate:'0px 0px',filter:'brightness(.2)'},{translate:'-14px 0px',filter:'brightness(.65)',offset:.15},{translate:'8px 0px',filter:'brightness(.35)',offset:.3},{translate:'-5px 0px',filter:'brightness(.85)',offset:.46},{translate:'3px 0px',filter:'brightness(.55)',offset:.61},{translate:'0px 0px',filter:'brightness(1)',offset:.78},{translate:'0px 0px',filter:returning?'brightness(0)':'brightness(1)'}],options));
         animations.push(dialog.animate(returning?
-          [{backgroundColor:'#080b10'},{backgroundColor:'rgba(8,11,16,0)'}]:
-          [{backgroundColor:'rgba(8,11,16,0)'},{backgroundColor:'#080b10',offset:.7},{backgroundColor:'#080b10'}],{duration,easing,fill:'both'}));
-        animations.push(laptop.animate(returning?
-          [{scale:1,opacity:1,filter:'brightness(1)'},{scale:.88,opacity:1,filter:'brightness(.15)',offset:.35},{scale:.64,opacity:0,filter:'brightness(0)'}]:
-          [{scale:.68,opacity:0,filter:'brightness(0)'},{scale:.78,opacity:0,filter:'brightness(0)',offset:.28},{scale:.96,opacity:1,filter:'brightness(.4)',offset:.72},{scale:1,opacity:1,filter:'brightness(1)'}],{duration,easing,fill:'both'}));
+          [{opacity:1},{opacity:1,offset:.75},{opacity:0}]:
+          [{opacity:0},{opacity:1,offset:.08},{opacity:1}],{duration,easing:'linear',fill:'both'}));
         try{await Promise.all(animations.map(animation=>animation.finished));}catch{}
       }
     }finally{
+      cancelAnimationFrame(noiseFrame);noise.remove();
       if(returning)finishReturn();
-      dialog.classList.remove('terminal-scene-transition');
-      animations.forEach(animation=>animation.cancel());
+      dialog.classList.remove('terminal-scene-transition');animations.forEach(animation=>animation.cancel());
       laptop.inert=false;sceneTransitionBusy=false;
     }
   }

@@ -3,13 +3,13 @@ const source=fs.readFileSync('project-booklet.js','utf8');
 const helper=source.slice(source.indexOf('  let sceneTransitionBusy=false;'),source.indexOf('  function open(link, saved)'));
 (async()=>{
  for(const reduced of [false,true])for(const returning of [false,true]){
-  let created=0,cancelled=0,closed=0;const classes=new Set();
+  let created=0,cancelled=0,closed=0,removed=0;const classes=new Set();
   const animate=()=>{created++;return {finished:Promise.resolve(),cancel(){cancelled++}}};
-  const laptop={animate,inert:false},dialog={animate,classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)}};
-  const context=vm.createContext({dialog,laptop,reduced:{matches:reduced},document:{querySelector:()=>({animate})},finishReturn:()=>closed++});
+  const laptop={animate,inert:false},dialog={animate,append(){},classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)}};
+  const context=vm.createContext({dialog,laptop,reduced:{matches:reduced},document:{createElement:()=>({animate,setAttribute(){},remove(){removed++}})},requestAnimationFrame:()=>1,cancelAnimationFrame(){},finishReturn:()=>closed++});
   vm.runInContext(helper,context);
   await vm.runInContext(`transitionTerminal(${returning})`,context);
-  assert.equal(closed,returning?1:0);assert.equal(laptop.inert,false);assert.equal(classes.size,0);assert.equal(created,reduced?0:3);assert.equal(cancelled,created);assert.equal(vm.runInContext('sceneTransitionBusy',context),false);
+  assert.equal(removed,1);assert.equal(closed,returning?1:0);assert.equal(laptop.inert,false);assert.equal(classes.size,0);assert.equal(created,reduced?0:3);assert.equal(cancelled,created);assert.equal(vm.runInContext('sceneTransitionBusy',context),false);
  }
  console.log('PASS: entry/return cleanup and reduced-motion paths');
 })().catch(error=>{console.error(error);process.exitCode=1});
