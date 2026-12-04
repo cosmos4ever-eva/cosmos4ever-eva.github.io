@@ -6,7 +6,7 @@
   const grain=document.createElement('canvas');grain.className='music-grain';grain.width=320;grain.height=18;grain.setAttribute('aria-hidden','true');
   const grainInk=grain.getContext('2d');
   // Stable irregular stippling, denser toward the lower edge.
-  for(let y=0;y<18;y+=2)for(let x=0;x<320;x+=2){const seed=Math.sin(x*12.9898+y*78.233)*43758.5453,noise=seed-Math.floor(seed);if(noise<.06+y/18*.36){grainInk.fillStyle=noise<.12?'#fff':'#aaa';grainInk.fillRect(x,y,1+(x+y)%2,1+(x%3===0?1:0));}}
+  for(let y=0;y<18;y+=4)for(let x=0;x<320;x+=5){const seed=Math.sin(x*12.9898+y*78.233)*43758.5453,noise=seed-Math.floor(seed);if(noise<.05+y/18*.3){grainInk.fillStyle=noise<.12?'#fff':'#aaa';const size=x%3===0?3:2;grainInk.fillRect(x,y,size,size);}}
   panel.append(grain);
   host.append(panel);
   const bars=panel.querySelector('.music-spectrum');
