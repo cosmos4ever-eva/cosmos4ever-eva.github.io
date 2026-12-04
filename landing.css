@@ -737,31 +737,37 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 @media(pointer:fine){.computer-expedition .terminal-keyboard,.computer-expedition .terminal-key-hits,.computer-expedition .terminal-key-hits .terminal-key-hit{cursor:url("assets/pixel-cursor.svg?v=white-19") 3 2,auto}}
 
-/* Pale yellow desktop palette, scoped to the unlocked terminal. */
+/* Soft retro desktop palette, scoped to the unlocked terminal. */
 .computer-expedition.terminal-desktop,
 .computer-expedition.terminal-desktop .mission-book,
-.computer-expedition.terminal-desktop .book-sheet{background:#f3ebcc}
-.computer-expedition.terminal-desktop .book-cover{background:#e6d9af;border-color:#b4a478!important}
-.computer-expedition.terminal-desktop .book-sheet .terminal-tabs{background:#e6d9af;border-bottom-color:#b4a478}
-.computer-expedition.terminal-desktop .terminal-tabs button{background:#e8dab0;color:#51462f;border-color:#ac9866;border-right-color:#a38d5e;border-bottom-color:#927c50;box-shadow:inset 1px 1px #fff6d8,inset -1px -1px #b7a273,0 3px #8b774e,2px 3px #8b774e}
-.computer-expedition.terminal-desktop .terminal-tabs button:hover{background:#f6e9c1;border-top-color:#74613b;border-left-color:#74613b;color:#382d19}
+.computer-expedition.terminal-desktop .book-sheet{background:#f4f1e8}
+.computer-expedition.terminal-desktop .book-cover{background:#e7e5dc;border-color:#77756e!important}
+.computer-expedition.terminal-desktop .book-sheet .terminal-tabs{background:#e7e5dc;border-bottom-color:#77756e}
+.computer-expedition.terminal-desktop .terminal-tabs button{background:#eeece3;color:#393a36;border-color:#74756d;border-right-color:#85867d;border-bottom-color:#75766e;box-shadow:inset 1px 1px #fffef8,inset -1px -1px #c0c0b5,0 3px #85877f,2px 3px #85877f}
+.computer-expedition.terminal-desktop .terminal-tabs button:hover{background:#fffdf4;border-top-color:#5f645a;border-left-color:#5f645a;color:#30372f}
 .computer-expedition.terminal-desktop .terminal-tabs button:active,
-.computer-expedition.terminal-desktop .terminal-tabs button[aria-pressed=true]{background:#d2c18e;border-color:#aa9566;border-top-color:#927b4b;border-left-color:#927b4b;box-shadow:inset 1px 1px #927b4b,inset -1px -1px #eee0b7,0 1px #8b774e;color:#46341b}
-.computer-expedition.terminal-desktop .book-content{scrollbar-color:#a18d5f #f3ebcc}
-.computer-expedition.terminal-desktop .book-content p{color:#554d3a}
-.computer-expedition.terminal-desktop .book-cover>span{color:#74613b}
-.computer-expedition.terminal-desktop .terminal-video-card{background:#e9dfbd;border-color:#aa9566}
-.computer-expedition.terminal-desktop .terminal-video-placeholder{background:repeating-linear-gradient(0deg,#e7dcba 0 12px,#e3d7b3 12px 24px);border-color:#b9a779;color:#74613b;box-shadow:3px 3px #c3b184}
-.computer-expedition.terminal-desktop .terminal-video-symbol{color:#51462f}
-.computer-expedition.terminal-desktop .terminal-video-placeholder small{color:#76684b}
+.computer-expedition.terminal-desktop .terminal-tabs button[aria-pressed=true]{background:#d3dcca;border-color:#808778;border-top-color:#7e8876;border-left-color:#7e8876;box-shadow:inset 1px 1px #7e8876,inset -1px -1px #edf2e5,0 1px #85877f;color:#303b2d}
+.computer-expedition.terminal-desktop .book-content{scrollbar-color:#969d8c #f4f1e8}
+.computer-expedition.terminal-desktop .book-content p{color:#50544c}
+.computer-expedition.terminal-desktop .book-cover>span{color:#5f645a}
+.computer-expedition.terminal-desktop .terminal-video-card{background:#e6e8dd;border-color:#808778}
+.computer-expedition.terminal-desktop .terminal-video-placeholder{background:repeating-linear-gradient(0deg,#dce3d5 0 12px,#e1e7da 12px 24px);border-color:#8d9783;color:#5f645a;box-shadow:3px 3px #b7beb0}
+.computer-expedition.terminal-desktop .terminal-video-symbol{color:#393a36}
+.computer-expedition.terminal-desktop .terminal-video-placeholder small{color:#697260}
 
-.computer-expedition.terminal-desktop .journal-music .brand{color:#403824;text-shadow:none}
+.computer-expedition.terminal-desktop .journal-music .brand{color:#3d4039;text-shadow:none}
 .computer-expedition.terminal-desktop .journal-music canvas{filter:brightness(.5)}
-.computer-expedition.terminal-desktop .book-content h3{color:#382f20}
+.computer-expedition.terminal-desktop .book-content h3{color:#353c32}
 .computer-expedition.terminal-desktop .book-content h4,
 .computer-expedition.terminal-desktop .book-content .book-chapter,
-.computer-expedition.terminal-desktop .book-demo-hint{color:#725327}
+.computer-expedition.terminal-desktop .book-demo-hint{color:#536746}
 .computer-expedition.terminal-desktop #expedition-title .book-text-pixels{filter:brightness(.28) sepia(.35)}
 .computer-expedition.terminal-desktop .book-emblem{filter:brightness(.8) saturate(.85)}
-.computer-expedition.terminal-desktop .relock-pixel-cross i{background:#695a3c}
-.computer-expedition.terminal-desktop .terminal-relock:hover .relock-pixel-cross i{background:#302718}
+.computer-expedition.terminal-desktop .relock-pixel-cross i{background:#626b59}
+.computer-expedition.terminal-desktop .terminal-relock:hover .relock-pixel-cross i{background:#293a25}
+
+.computer-expedition.terminal-desktop{background:#eadbd9}
+.computer-expedition.terminal-desktop .book-sheet .terminal-tabs{border-bottom:1px solid #77756e}
+.computer-expedition.terminal-desktop .terminal-video-card{border:1px solid #808778}
+.computer-expedition.terminal-desktop .terminal-video-placeholder{border-width:1px;box-shadow:2px 2px #b7beb0}
+.computer-expedition.terminal-desktop .terminal-tabs button:focus-visible{outline-color:#536746}
