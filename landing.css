@@ -837,3 +837,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition:not(.landed)>.journal-music,
 .computer-expedition.returning-to-ship>.journal-music{opacity:0;visibility:hidden;pointer-events:none}
 .computer-expedition.landed:not(.returning-to-ship)>.journal-music{visibility:visible}
+
+/* Original Nayvos animation: crisp pixels, subdued glow, seated on the ground. */
+.journal-campfire-gif{object-fit:contain;image-rendering:pixelated;mix-blend-mode:screen;filter:brightness(.74) saturate(.72);width:360px;height:360px}
+@media(max-width:650px){.journal-campfire-gif{width:200px;height:200px}}

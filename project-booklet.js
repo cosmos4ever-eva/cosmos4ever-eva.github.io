@@ -17,7 +17,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'expedition computer-expedition';
   dialog.setAttribute('aria-labelledby', 'expedition-title');
-  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire" width="96" height="96" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
+  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><img class="journal-campfire journal-campfire-gif" src="assets/nayvos-bonfire.gif" alt="" aria-hidden="true"><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
   document.body.append(dialog);
   const relockButton=dialog.querySelector('.terminal-relock');
   relockButton.textContent='';
@@ -508,7 +508,6 @@
       }
     }
     ctx.globalAlpha=1;
-    paintCampfire(time);
 
     if(shipSprite.complete&&shipSprite.naturalWidth){const canvas=dialog.querySelector('.journal-ship-stairs'),ink=canvas.getContext('2d');ink.clearRect(0,0,44,40);ink.imageSmoothingEnabled=false;ink.drawImage(shipSprite,0,0,44,40);shimmerObject(canvas,time);}
     paintBookText(time);
@@ -517,59 +516,6 @@
     paintSpaceWallpaper(time);
     paintPasswordRim(time);
     paintCloseRim(time);
-  }
-  // A low-resolution isometric object: stable timber, independently moving flame cells.
-  function paintCampfire(time) {
-    const ctx = dialog.querySelector('.journal-campfire').getContext('2d');
-    const t = reduced.matches ? 0 : time / 1000;
-    ctx.clearRect(0,0,96,96);
-    function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
-    poly([[12,76],[38,65],[71,69],[88,80],[60,91],[27,87]],'#070b10');
-    poly([[15,73],[42,62],[79,74],[80,81],[52,90],[20,82]],'#5c442c');
-    ctx.save();ctx.translate(48,73);ctx.scale(1.16,1.12);ctx.translate(-48,-73);
-    // The original wood faces are built from adjoining opaque tiles, not overlays.
-    const timberFaces=[
-      {points:[[16,68],[25,63],[78,78],[68,84]],color:[108,86,62]},
-      {points:[[16,68],[68,84],[68,91],[16,75]],color:[101,70,47]},
-      {points:[[68,84],[78,78],[78,85],[68,91]],color:[133,112,78]},
-      {points:[[20,80],[30,86],[78,66],[68,61]],color:[98,77,55]},
-      {points:[[30,86],[78,66],[78,73],[30,93]],color:[117,81,52]},
-      {points:[[20,80],[30,86],[30,93],[20,87]],color:[125,101,70]}
-    ];
-    timberFaces.forEach(({points,color},faceIndex)=>{
-      ctx.save();ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
-      let n=0;ctx.globalAlpha=1;
-      for(let y=60;y<96;y+=6)for(let x=12;x<84;x+=6){
-        const seed=n+++faceIndex*31;
-        const grain=.92+((seed*17)%13)/65;
-        const pulse=reduced.matches?1:.42+.66*(.5+.5*Math.sin(t*(.5+pixelNoise(seed*3+2)*1.1)+pixelNoise(seed*3+1)*Math.PI*2));
-        ctx.fillStyle='rgb('+color.map(c=>Math.round(c*grain*pulse)).join(',')+')';ctx.fillRect(x,y,6,6);
-      }
-      ctx.restore();
-    });
-    ctx.globalAlpha=1;ctx.restore();
-    // Small embers remain seated between the logs.
-    for(let i=0;i<14;i++){ctx.globalAlpha=.45+.55*(.5+.5*Math.sin(t*(1.7+i*.09)+i*2.1));ctx.fillStyle=i%2?'#976f3a':'#70432b';ctx.fillRect(30+(i*13)%35,69+(i*7)%9,3,2);}
-    ctx.globalAlpha=1;
-    for(let col=0;col<9;col++){
-      const x=24+col*6;
-      const height=14+25*Math.max(0,1-Math.abs(col-4)/5)+Math.sin(t*(2.1+col*.11)+col*1.7)*7+Math.sin(t*3.3+col)*3;
-      for(let row=0;row<Math.floor(height/6);row++){
-        const y=72-row*6,phase=col*2.31+row*1.73;
-        const wave=.5+.5*Math.sin(t*(2.2+(col%4)*.3)+phase);
-        ctx.globalAlpha=.65+.35*wave;
-        const innerHeight= Math.max(0,22-Math.abs(col-4)*7+Math.sin(t*1.6+col)*3);
-        const core=row*6<innerHeight && col>=2&&col<=6;
-        const rim=row>=Math.floor(height/6)-1 || col===0 || col===8;
-        ctx.fillStyle=core?(wave>.4?'#b49a6a':'#a38a59'):rim?(wave>.5?'#875b37':'#69472f'):(wave>.6?'#967047':'#805735');
-        ctx.fillRect(x+(row>5?Math.round(Math.sin(t*1.8+col)*1):0),y,6,6);
-      }
-    }
-    for(let i=0;i<5;i++){
-      const age=(t*(.19+i*.025)+i*.21)%1;
-      ctx.globalAlpha=(1-age)*.7;ctx.fillStyle='#b1935d';ctx.fillRect(Math.round(37+i*6+Math.sin(age*6+i)*4),Math.round(30-age*24),2,2);
-    }
-    ctx.globalAlpha=1;
   }
   function animateTerrain(time) {
     terrainFrame=0;
