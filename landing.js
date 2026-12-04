@@ -69,7 +69,7 @@
   }
   const exploreCells=[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[6,0],[10,0],[6,1],[10,1],[7,2],[9,2],[8,3],[7,4],[9,4],[6,5],[10,5],[6,6],[10,6],[12,0],[13,0],[14,0],[15,0],[12,1],[16,1],[12,2],[16,2],[12,3],[13,3],[14,3],[15,3],[12,4],[12,5],[12,6],[18,0],[18,1],[18,2],[18,3],[18,4],[18,5],[18,6],[19,6],[20,6],[21,6],[22,6],[25,0],[26,0],[27,0],[24,1],[28,1],[24,2],[28,2],[24,3],[28,3],[24,4],[28,4],[24,5],[28,5],[25,6],[26,6],[27,6],[30,0],[31,0],[32,0],[33,0],[30,1],[34,1],[30,2],[34,2],[30,3],[31,3],[32,3],[33,3],[30,4],[32,4],[30,5],[33,5],[30,6],[34,6],[36,0],[37,0],[38,0],[39,0],[40,0],[36,1],[36,2],[36,3],[37,3],[38,3],[39,3],[36,4],[36,5],[36,6],[37,6],[38,6],[39,6],[40,6]];
   let explorePixels=[],exploreBounds=null,clickWave=null;
-  let portraitPixels=[],pixelSize=5,nightSky,verseCaret=null,caretStarted=null,textLetterCount=0;
+  let portraitPixels=[],pixelSize=5,nightSky,skyStars=[],verseCaret=null,caretStarted=null,textLetterCount=0;
   let reflectionMap=null;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
   const pointer={x:0,y:0,active:false};
@@ -94,11 +94,11 @@
       const tone=7+Math.floor(rand(x+y*width+121)*7);
       sky.fillStyle=`rgb(${tone},${tone},${tone+2})`;sky.fillRect(x,y,tile,tile);
     }
-    const stars=Math.round(width*height/10500);
+    const stars=Math.round(width*height/10500);skyStars=[];
     for(let i=0;i<stars;i++){
       const x=Math.floor(rand(i+141)*width/3)*3,y=Math.floor(rand(i+162)*height/3)*3;
-      const size=i%13===0?4:2,tone=70+Math.floor(rand(i+173)*120);
-      sky.fillStyle=`rgb(${tone},${tone},${tone})`;sky.fillRect(x,y,size,size);
+      const size=i%13===0?4:2,tone=120+Math.floor(rand(i+173)*115);
+      skyStars.push({x,y,size,tone,phase:rand(i+811)*Math.PI*2,speed:.65+rand(i+953)*1.25});
     }
     atlas=makeCanvas(canvas.width,canvas.height);
     const ink=atlas.getContext('2d',{willReadFrequently:true});ink.scale(ratio,ratio);
@@ -194,6 +194,13 @@
   }
   function drawNightSky(time){
     ctx.globalAlpha=1;ctx.drawImage(nightSky,0,0,width,height);
+    for(const star of skyStars){
+      const wave=.5+.5*Math.sin(time*star.speed+star.phase);
+      ctx.globalAlpha=reduced.matches||progress<.5?.65:.16+.84*wave;
+      ctx.fillStyle=`rgb(${star.tone},${star.tone},${star.tone})`;
+      ctx.fillRect(star.x,star.y,star.size,star.size);
+    }
+    ctx.globalAlpha=1;
     if(reduced.matches)return;
     // Exclude the entire helmet silhouette, including its dark transparent gaps.
     // A generous margin also covers drifting/hovering blocks around the visor.
