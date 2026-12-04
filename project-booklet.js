@@ -583,42 +583,34 @@
     if(sceneTransitionBusy)return;
     sceneTransitionBusy=true;dialog.classList.add('terminal-scene-transition');laptop.inert=true;
     const animations=[];
-    const beam=document.createElement('div');beam.className='terminal-power-beam';beam.setAttribute('aria-hidden','true');dialog.append(beam);
     try{
       if(!reduced.matches){
-        const duration=returning?900:1150,options={duration,easing:'linear',fill:'both'};
-        const opening=[
-          {clipPath:'inset(50% 0 50% 0)',filter:'brightness(1)'},
-          {clipPath:'inset(49.85% 0 49.85% 0)',filter:'brightness(1.6)',offset:.48},
-          {clipPath:'inset(43% 0 43% 0)',filter:'brightness(1.25)',offset:.62},
-          {clipPath:'inset(10% 0 10% 0)',filter:'brightness(1.05)',offset:.82},
-          {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)',offset:.9},
-          {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)'}
-        ];
-        animations.push(laptop.animate(returning?opening.map(frame=>({...frame,offset:1-(frame.offset??(frame===opening[0]?0:1))})).reverse():opening,options));
-        // Full-width pixel band: discrete vertical jumps, never horizontal growth.
-        const beamFrames=[
-          {opacity:1,transform:'translateY(0px)',offset:0},
-          {opacity:.8,transform:'translateY(-12px)',offset:.08},
-          {opacity:1,transform:'translateY(8px)',offset:.16},
-          {opacity:.65,transform:'translateY(-4px)',offset:.24},
-          {opacity:1,transform:'translateY(16px)',offset:.32},
-          {opacity:.85,transform:'translateY(-8px)',offset:.4},
-          {opacity:1,transform:'translateY(0px)',offset:.48},
-          {opacity:.7,transform:'translateY(4px)',offset:.6},
-          {opacity:0,transform:'translateY(0px)',offset:.7},
-          {opacity:0,transform:'translateY(0px)',offset:1}
-        ];
-        const beamMotion=returning?beamFrames.map(frame=>({...frame,offset:1-frame.offset})).reverse():beamFrames;
-        if(returning)beamMotion[beamMotion.length-1].opacity=0;
-        animations.push(beam.animate(beamMotion,{...options,easing:'steps(1,end)'}));
+        const duration=returning?800:1000,options={duration,easing:'linear',fill:'both'};
+        const {width,height}=laptop.getBoundingClientRect();
+        const grain=12,columns=Math.ceil(width/grain),frames=30;
+        // Each column reveals at its own pace, with grid-snapped, stair-step edges.
+        function pixelOpening(progress){
+          const top=[],bottom=[];
+          for(let col=0;col<columns;col++){
+            const x0=col*grain,x1=Math.min(width,(col+1)*grain);
+            const spread=seed=>Math.max(0,Math.min(1,(progress-seed*.13)/(1-seed*.13)));
+            const upper=spread(pixelNoise(col*31+71)),lower=spread(pixelNoise(col*43+109));
+            const y0=progress===0?height/2:Math.max(0,Math.floor(height*(.5-upper*.5)/grain)*grain);
+            const y1=progress===0?height/2:Math.min(height,Math.ceil(height*(.5+lower*.5)/grain)*grain);
+            top.push(`${x0}px ${y0}px`,`${x1}px ${y0}px`);
+            bottom.unshift(`${x1}px ${y1}px`,`${x0}px ${y1}px`);
+          }
+          return `polygon(${top.concat(bottom).join(',')})`;
+        }
+        const opening=Array.from({length:frames+1},(_,i)=>({clipPath:pixelOpening(i/frames),offset:i/frames,easing:'steps(1,end)'}));
+        const reveal=returning?opening.map(frame=>({...frame,offset:1-frame.offset})).reverse():opening;
+        animations.push(laptop.animate(reveal,options));
         animations.push(dialog.animate(returning?
           [{backgroundColor:'#000',opacity:1},{backgroundColor:'#000',opacity:1,offset:.9},{backgroundColor:'#000',opacity:0}]:
           [{backgroundColor:'#000'},{backgroundColor:'#000',offset:.9},{backgroundColor:'#080b10'}],options));
         try{await Promise.all(animations.map(animation=>animation.finished));}catch{}
       }
     }finally{
-      beam.remove();
       if(returning)finishReturn();
       dialog.classList.remove('terminal-scene-transition');animations.forEach(animation=>animation.cancel());
       laptop.inert=false;sceneTransitionBusy=false;

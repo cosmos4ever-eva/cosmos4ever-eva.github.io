@@ -885,6 +885,4 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.terminal-scene-transition .mission-book{will-change:translate,filter}
 @media(max-width:650px){.computer-expedition.direct-terminal .terminal-lock>.journal-return-control{top:72px;right:16px}}
 
-/* A visible white CRT beam opens the image vertically, then extinguishes in reverse. */
-.computer-expedition>.terminal-power-beam{display:block;position:absolute;left:0;top:calc(50% - 4px);width:100%;height:8px;background:repeating-linear-gradient(90deg,#fff 0 8px,#cbd5d8 8px 12px,#fff 12px 24px,#e6ecee 24px 28px);box-shadow:0 -4px 0 #b6c4cd55,0 4px 0 #b6c4cd55;z-index:10000;pointer-events:none;transform:none;image-rendering:pixelated}
 .computer-expedition.terminal-scene-transition .mission-book{will-change:clip-path,filter}
