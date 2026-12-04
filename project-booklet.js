@@ -284,6 +284,25 @@
   const closeRim=document.createElement('canvas');
   closeRim.className='journal-return-pixels';closeRim.setAttribute('aria-hidden','true');closeButton.append(closeRim);
   let closePointer=null;
+  const returnShip=dialog.querySelector('.journal-ship-stairs');
+  function placeShipReturn(){
+    if(!dialog.open||dialog.classList.contains('terminal-desktop'))return;
+    const ship=returnShip.getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
+    const width=Math.min(230,Math.max(170,innerWidth*.14));
+    closeButton.style.width=`${width}px`;
+    closeButton.style.left=`${Math.max(12,Math.min(innerWidth-width-12,ship.left+ship.width*90/220-width/2))-bounds.left}px`;
+    closeButton.style.top=`${Math.max(90,ship.top+ship.height*65/200-24)-bounds.top}px`;
+  }
+  dialog.addEventListener('pointermove',e=>{
+    const book=laptop.getBoundingClientRect();
+    const active=!dialog.classList.contains('terminal-desktop')&&dialog.classList.contains('landed')&&(e.clientX>=book.right-8||closeButton.contains(e.target));
+    dialog.classList.toggle('ship-return-hover',active);
+  });
+  dialog.addEventListener('pointerleave',()=>dialog.classList.remove('ship-return-hover'));
+  closeButton.addEventListener('focus',()=>{if(closeButton.matches(':focus-visible'))dialog.classList.add('ship-return-focus');});
+  closeButton.addEventListener('blur',()=>dialog.classList.remove('ship-return-focus'));
+  new ResizeObserver(placeShipReturn).observe(dialog);
+
   closeButton.addEventListener('pointermove',e=>{const r=closeButton.getBoundingClientRect();closePointer={x:e.clientX-r.left,y:e.clientY-r.top};});
   closeButton.addEventListener('pointerleave',()=>closePointer=null);
   const letterRows={R:['11110','10001','10001','11110','10100','10010','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],T:['11111','00100','00100','00100','00100','00100','00100'],U:['10001','10001','10001','10001','10001','10001','01110'],N:['10001','11001','11001','10101','10011','10011','10001'],O:['01110','10001','10001','10001','10001','10001','01110'],S:['01111','10000','10000','01110','00001','00001','11110'],H:['10001','10001','10001','11111','10001','10001','10001'],I:['11111','00100','00100','00100','00100','00100','11111'],P:['11110','10001','10001','11110','10000','10000','10000']};
@@ -295,16 +314,16 @@
     const pad=8;
     if(closeRim.width!==w+pad*2||closeRim.height!==h+pad*2){closeRim.width=w+pad*2;closeRim.height=h+pad*2;}
     const ctx=closeRim.getContext('2d');ctx.clearRect(0,0,closeRim.width,closeRim.height);
-    let i=0;const bright=closeButton.matches(':hover');
+    let i=0;const bright=closeButton.matches(':hover')||dialog.classList.contains('ship-return-hover')||dialog.classList.contains('ship-return-focus');
     function dot(x,y,size,stir=false){const phase=i++*2.399;
       const influence=stir&&!reduced.matches&&closePointer?Math.max(0,1-Math.hypot(x-closePointer.x,y-closePointer.y)/65):0;
       const dx=Math.sin(time*.0024+phase)*6*influence,dy=Math.cos(time*.0021+phase)*5*influence;
-      ctx.globalAlpha=bright&&!stir?1:reduced.matches?.85:(bright?.75:.25)+(bright?.25:.5)*(.5+.5*Math.sin(time*.001*(.7+(i%9)*.09)+phase));ctx.fillStyle=bright?'#ffffff':'#c4c9c5';ctx.fillRect(Math.round(x+pad+dx),Math.round(y+pad+dy),size,size);
+      ctx.globalAlpha=bright&&!stir?1:reduced.matches?.85:(bright?.9:.62)+(bright?.1:.33)*(.5+.5*Math.sin(time*.001*(.7+(i%9)*.09)+phase));ctx.fillStyle=bright?'#ffffff':'#eeeeee';ctx.fillRect(Math.round(x+pad+dx),Math.round(y+pad+dy),size,size);
     }
     for(let x=0;x<w-2;x+=8){dot(x,0,3);dot(x,h-3,3);}
     for(let y=8;y<h-3;y+=8){dot(0,y,3);dot(w-3,y,3);}
-    const scale=w<220?2:2.5,ox=(w-77*scale)/2,oy=(h-7*scale)/2;
-    for(const p of closePixels)dot(ox+p.x*scale,oy+p.y*scale,scale,true);
+    const scale=Math.min(2.7,(w-22)/77),ox=(w-77*scale)/2,oy=(h-7*scale)/2;
+    for(const p of closePixels)dot(ox+p.x*scale,oy+p.y*scale,scale+.45,true);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const interactiveText=[...dialog.querySelectorAll('#expedition-title, .login-welcome, .login-id')].map(el=>{
@@ -535,7 +554,7 @@
     dialog.classList.toggle('reading-restored',Boolean(saved));
     let unlocked=false;try{unlocked=Boolean(saved)&&sessionStorage.getItem('cosmos-terminal-unlocked')===key;}catch{}
     clearTimeout(loginTimer);loginInput.value='';loginId.dataset.typed='Dr.Island';welcome.dataset.typed='WELCOME BACK';unlockButton.disabled=true;setLocked(!unlocked);
-    render(); terrain(); dialog.classList.remove('landed'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); resumeTerrain();
+    render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
     if(saved){dialog.classList.add('landed');if(!unlocked)beginLogin();}
     else timer = setTimeout(() => { dialog.classList.add('landed');if(!unlocked)beginLogin(); }, reduced.matches ? 0 : 1900);
