@@ -37,6 +37,27 @@
     const ctx=wallpaper.getContext('2d');ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
     for(let i=0;i<82;i++){const x=Math.floor(pixelNoise(i*7+3)*w),y=Math.floor(pixelNoise(i*7+4)*h*.78);ctx.globalAlpha=reduced.matches?.7:.35+.6*(.5+.5*Math.sin(time*.0008+pixelNoise(i+900)*6.28));ctx.fillStyle=i%4?'#b5c2cb':'#fff7df';ctx.fillRect(x,y,1,1);}
     ctx.globalAlpha=1;
+    // Staggered meteor shower stays inside the lock-screen sky.
+    if(!reduced.matches){
+      const now=time/1000,latest=Math.floor(now/.24);
+      for(let event=latest-6;event<=latest;event++){
+        if(event<0)continue;
+        const age=now-event*.24,duration=.85+pixelNoise(event*13+700)*.6;
+        if(age<0||age>duration)continue;
+        const progress=age/duration,startX=25+pixelNoise(event*13+701)*260,startY=-10+pixelNoise(event*13+702)*h*.3;
+        const travel=70+pixelNoise(event*13+703)*70,slope=.38+pixelNoise(event*13+704)*.2;
+        const x=startX-travel*progress,y=startY+travel*slope*progress,tail=12+Math.floor(pixelNoise(event+705)*16);
+        const fade=Math.sin(Math.PI*progress)*.85;
+        for(let j=tail;j>=0;j--){
+          const px=Math.round(x+j*1.4),py=Math.round(y-j*1.4*slope);
+          if(py<0||py>h*.8||px<0||px>=w)continue;
+          const behindLogin=px>w*.26&&px<w*.76&&py>h*.25&&py<h*.76;
+          ctx.globalAlpha=fade*Math.pow(1-j/(tail+1),1.5)*(behindLogin?.28:1);
+          ctx.fillStyle=j<2?'#e2edf0':j<6?'#9cbacb':'#54788f';ctx.fillRect(px,py,j===0?2:1,1);
+        }
+      }
+      ctx.globalAlpha=1;
+    }
     function surface(x){return Math.round(h*.84+Math.sin(x*.021)*4+Math.sin(x*.067)*2);}
     for(let x=0;x<w;x+=2){const y=surface(x);ctx.fillStyle='#b4bcbc';ctx.fillRect(x,y,2,h-y);ctx.fillStyle='#cbd0c9';ctx.fillRect(x,y,2,2);}
     for(let i=0;i<125;i++){const x=Math.floor(pixelNoise(i*5+202)*w/2)*2,y=surface(x)+3+Math.floor(pixelNoise(i*5+203)*(h-surface(x)-3));ctx.fillStyle=i%3?'#a1adb1':'#88989f';ctx.fillRect(x,y,2+(i%3)*2,1+(i%2));}
