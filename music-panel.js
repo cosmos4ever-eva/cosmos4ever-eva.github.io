@@ -3,6 +3,11 @@
   if(!host||host.querySelector('.music-panel'))return;
   const panel=document.createElement('section');panel.className='music-panel';panel.hidden=true;panel.setAttribute('aria-label','Cosmos radio player');
   panel.innerHTML=`<header><button type="button" class="music-panel-close" aria-label="关闭播放器">×</button><span class="music-title-lines"></span><strong>COSMOS RADIO</strong></header><div class="music-spectrum" aria-hidden="true"></div><div class="music-channel">CHANNEL / CAMPFIRE</div><div class="music-track"><span class="music-state"></span><div class="music-track-heading"><strong>SMALL FIRE & GUITAR</strong><button type="button" class="music-play"></button></div><span>Acoustic guitar · Campfire ambience</span></div>`;
+  const grain=document.createElement('canvas');grain.className='music-grain';grain.width=320;grain.height=18;grain.setAttribute('aria-hidden','true');
+  const grainInk=grain.getContext('2d');
+  // Stable irregular stippling, denser toward the lower edge.
+  for(let y=0;y<18;y+=2)for(let x=0;x<320;x+=2){const seed=Math.sin(x*12.9898+y*78.233)*43758.5453,noise=seed-Math.floor(seed);if(noise<.06+y/18*.36){grainInk.fillStyle=noise<.12?'#fff':'#aaa';grainInk.fillRect(x,y,1+(x+y)%2,1+(x%3===0?1:0));}}
+  panel.append(grain);
   host.append(panel);
   const bars=panel.querySelector('.music-spectrum');
   for(let i=0;i<48;i++){const bar=document.createElement('i');bar.style.cssText=`--level:${22+(i*37%73)}%;--speed:${.45+(i*17%80)/100}s;--delay:${-(i*.17)}s`;bars.append(bar);}
