@@ -736,3 +736,21 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 
 @media(pointer:fine){.computer-expedition .terminal-keyboard,.computer-expedition .terminal-key-hits,.computer-expedition .terminal-key-hits .terminal-key-hit{cursor:url("assets/pixel-cursor.svg?v=white-19") 3 2,auto}}
+
+/* Neutral black desktop palette, scoped to the unlocked terminal. */
+.computer-expedition.terminal-desktop,
+.computer-expedition.terminal-desktop .mission-book,
+.computer-expedition.terminal-desktop .book-sheet{background:#080808}
+.computer-expedition.terminal-desktop .book-cover{background:#151515;border-color:#363636!important}
+.computer-expedition.terminal-desktop .book-sheet .terminal-tabs{background:#151515;border-bottom-color:#363636}
+.computer-expedition.terminal-desktop .terminal-tabs button{background:#292929;color:#c5c5c5;border-color:#606060;border-right-color:#181818;border-bottom-color:#141414;box-shadow:inset 1px 1px #858585,inset -1px -1px #202020,0 3px #020202,2px 3px #020202}
+.computer-expedition.terminal-desktop .terminal-tabs button:hover{background:#383838;border-top-color:#aaa;border-left-color:#aaa;color:#fff3d0}
+.computer-expedition.terminal-desktop .terminal-tabs button:active,
+.computer-expedition.terminal-desktop .terminal-tabs button[aria-pressed=true]{background:#1d1d1d;border-color:#626262;border-top-color:#090909;border-left-color:#090909;box-shadow:inset 1px 1px #090909,inset -1px -1px #464646,0 1px #020202;color:#ead7a7}
+.computer-expedition.terminal-desktop .book-content{scrollbar-color:#666 #080808}
+.computer-expedition.terminal-desktop .book-content p{color:#bcbcbc}
+.computer-expedition.terminal-desktop .book-cover>span{color:#aaa}
+.computer-expedition.terminal-desktop .terminal-video-card{background:#121212;border-color:#626262}
+.computer-expedition.terminal-desktop .terminal-video-placeholder{background:repeating-linear-gradient(0deg,#101010 0 12px,#161616 12px 24px);border-color:#3c3c3c;color:#aaa;box-shadow:3px 3px #030303}
+.computer-expedition.terminal-desktop .terminal-video-symbol{color:#c5c5c5}
+.computer-expedition.terminal-desktop .terminal-video-placeholder small{color:#929292}
