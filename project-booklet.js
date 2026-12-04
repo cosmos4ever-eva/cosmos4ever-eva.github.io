@@ -192,9 +192,26 @@
     if(!reduced.matches)laptop.animate([{opacity:0},{opacity:1}],{duration:220,fill:'none'});
     dialog.querySelector('.terminal-tabs button[aria-pressed=true]')?.focus({preventScroll:true});
   });
-  dialog.querySelector('.terminal-relock').addEventListener('click',()=>{
-    stopTyping(true);try{sessionStorage.removeItem('cosmos-terminal-unlocked');}catch{}
-    setLocked(true);loginInput.value='';unlockButton.disabled=true;beginLogin();resumeTerrain();
+  dialog.querySelector('.terminal-relock').addEventListener('click',async()=>{
+    if(unlockBusy||returnBusy)return;
+    unlockBusy=true;stopTyping(true);try{sessionStorage.removeItem('cosmos-terminal-unlocked');}catch{}
+    if(!reduced.matches){
+      zoomAnimation=laptop.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});
+      try{await zoomAnimation.finished;}catch{return;}
+    }
+    setLocked(true);loginInput.value='';unlockButton.disabled=true;
+    zoomAnimation?.cancel();zoomAnimation=null;resumeTerrain();
+    if(!reduced.matches){
+      const screen=lockScreen.getBoundingClientRect(),body=laptop.getBoundingClientRect();
+      const scale=Math.max(innerWidth/screen.width,innerHeight/screen.height);
+      const dx=innerWidth/2-(body.left+body.width/2)-(screen.left+screen.width/2-body.left-body.width/2)*scale;
+      const dy=innerHeight/2-(body.top+body.height/2)-(screen.top+screen.height/2-body.top-body.height/2)*scale;
+      laptop.style.transformOrigin='center center';dialog.classList.add('terminal-entering');
+      zoomAnimation=laptop.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${scale})`,opacity:0},{transform:`translate(calc(-50% + ${dx*.9}px),calc(-50% + ${dy*.9}px)) scale(${scale*.9})`,opacity:1,offset:.16},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:780,easing:'cubic-bezier(.22,.65,.25,1)',fill:'forwards'});
+      try{await zoomAnimation.finished;}catch{return;}
+      zoomAnimation.cancel();zoomAnimation=null;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');
+    }
+    unlockBusy=false;placeShipReturn();beginLogin();loginInput.focus({preventScroll:true});
   });
   const hands=document.createElement('canvas');hands.className='journal-holding-hands';hands.width=120;hands.height=80;hands.setAttribute('aria-hidden','true');laptop.prepend(hands);
   const gloves=new Image();gloves.src='assets/journal-holding-gloves-natural.png';
@@ -294,7 +311,7 @@
     closeButton.style.top=`${Math.max(90,ship.top+ship.height*128/200-24)-bounds.top}px`;
   }
   function inShipReturnArea(e){
-    if(dialog.classList.contains('terminal-desktop')||dialog.classList.contains('terminal-entering')||!dialog.classList.contains('landed'))return false;
+    if(dialog.classList.contains('returning-to-ship')||dialog.classList.contains('terminal-desktop')||dialog.classList.contains('terminal-entering')||!dialog.classList.contains('landed'))return false;
     if(closeButton.contains(e.target))return true;
     if(e.target.closest('.mission-book,.journal-music,.terminal-relock'))return false;
     const book=laptop.getBoundingClientRect(),ship=returnShip.getBoundingClientRect();
@@ -568,7 +585,21 @@
     if (!link || !data[new URL(link.href).pathname.split('/').pop()]) return;
     event.preventDefault(); event.stopPropagation(); open(link);
   }, true);
-  function close() { zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');clearTimeout(loginTimer);loginInput.value='';stopTyping();try{sessionStorage.removeItem(readingKey);}catch{} clearTimeout(timer); cancelAnimationFrame(terrainFrame); terrainFrame=0; dialog.close(); if(musicPlayer&&musicAnchor.parentNode)musicAnchor.after(musicPlayer); (opener?.isConnected?opener:document.querySelector('.landing-details'))?.focus({preventScroll:true}); }
+  function finishReturn() { zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');clearTimeout(loginTimer);loginInput.value='';stopTyping();try{sessionStorage.removeItem(readingKey);}catch{} clearTimeout(timer); cancelAnimationFrame(terrainFrame); terrainFrame=0; dialog.close(); if(musicPlayer&&musicAnchor.parentNode)musicAnchor.after(musicPlayer); (opener?.isConnected?opener:document.querySelector('.landing-details'))?.focus({preventScroll:true}); }
+  let returnBusy=false;
+  const returnHud=document.createElement('div');returnHud.className='return-flight-hud';returnHud.hidden=true;returnHud.setAttribute('role','status');returnHud.innerHTML='<strong>RETURNING TO SHIP</strong><span>ASCENDING · CABIN APPROACH</span><i></i>';dialog.append(returnHud);
+  async function close(){
+    if(returnBusy||!dialog.open)return;
+    returnBusy=true;clearTimeout(timer);clearTimeout(loginTimer);zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;
+    laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering','ship-return-hover','ship-return-focus');
+    dialog.classList.add('returning-to-ship');returnHud.hidden=false;
+    if(!reduced.matches){
+      const fade=returnHud.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1}],{duration:1000,fill:'forwards'});
+      try{await fade.finished;}catch{}
+      fade.cancel();
+    }
+    finishReturn();dialog.classList.remove('returning-to-ship');returnHud.hidden=true;returnBusy=false;
+  }
   dialog.querySelector('.journal-return-control').onclick = close;
   function switchModule(index){
     if(laptop.classList.contains('terminal-is-locked')||!dialog.open||index===page||index<0||index>=current.pages.length)return;

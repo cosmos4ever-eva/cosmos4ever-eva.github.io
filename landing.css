@@ -807,3 +807,16 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.landed.ship-return-hover .journal-ship-stairs,
 .computer-expedition.landed.ship-return-focus .journal-ship-stairs{filter:brightness(1.8);opacity:1}
 @media(prefers-reduced-motion:reduce){.computer-expedition .journal-ship-stairs{transition:none}}
+
+.computer-expedition:not(.landed)>.journal-return-control{opacity:0;visibility:hidden;pointer-events:none}
+.computer-expedition.landed:not(.terminal-desktop)>.journal-return-control{visibility:visible;transition:opacity .35s ease}
+.computer-expedition.terminal-entering>.journal-return-control,
+.computer-expedition.returning-to-ship>.journal-return-control{opacity:0;pointer-events:none}
+.return-flight-hud[hidden]{display:none}
+.return-flight-hud{position:absolute;inset:0;z-index:100;background:#050709eF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e9ede8;font:13px/1.6 "Project Pixel",monospace;letter-spacing:2px}
+.return-flight-hud strong{font-size:clamp(18px,3vw,30px)}.return-flight-hud span{font-size:10px;color:#a7b5bc}
+.return-flight-hud i{width:min(280px,60vw);height:5px;background:repeating-linear-gradient(90deg,#d9e0df 0 8px,transparent 8px 12px);transform-origin:left;animation:return-load .9s steps(22) both}
+@keyframes return-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.returning-to-ship .mission-book{pointer-events:none;animation:return-laptop .85s ease-in both}
+@keyframes return-laptop{to{opacity:0;translate:0 80px;scale:.82}}
+@media(prefers-reduced-motion:reduce){.return-flight-hud i,.returning-to-ship .mission-book{animation:none}}
