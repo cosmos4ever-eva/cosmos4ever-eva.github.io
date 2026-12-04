@@ -830,3 +830,10 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 @media(max-width:800px){.computer-expedition:not(.terminal-desktop) .mission-book{left:44%;width:70vw;height:45dvh;padding:14px 52px 20px 14px}}
 @media(max-width:650px){.computer-expedition:not(.terminal-desktop) .mission-book{left:48%;top:43%;width:84vw;height:44dvh;padding:10px 38px 14px 10px}.computer-expedition:not(.terminal-desktop) .terminal-keyboard{height:100px}.computer-expedition:not(.terminal-desktop) .terminal-hardware{width:28px}}
 @media(prefers-reduced-motion:reduce){.camp-table{transition:none}}
+
+/* Reserve the longer label width so toggling information never shifts orbit. */
+.probe-dock .probe-collect{box-sizing:border-box;width:198px;flex:0 0 198px;display:flex;align-items:center;justify-content:center}
+@media(max-width:650px){.probe-dock .probe-collect{width:173px;flex-basis:173px}}
+.computer-expedition:not(.landed)>.journal-music,
+.computer-expedition.returning-to-ship>.journal-music{opacity:0;visibility:hidden;pointer-events:none}
+.computer-expedition.landed:not(.returning-to-ship)>.journal-music{visibility:visible}

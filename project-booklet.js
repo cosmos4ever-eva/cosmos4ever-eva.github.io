@@ -605,6 +605,7 @@
     dialog.classList.toggle('reading-restored',Boolean(saved));
     let unlocked=false;try{unlocked=Boolean(saved)&&sessionStorage.getItem('cosmos-terminal-unlocked')===key;}catch{}
     clearTimeout(loginTimer);loginInput.value='';loginId.dataset.typed='Dr.Island';welcome.dataset.typed='WELCOME BACK';unlockButton.disabled=true;setLocked(!unlocked);
+    const musicPanel=musicPlayer?.querySelector('.music-panel');if(musicPanel)musicPanel.hidden=true;
     render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); placeCampTable(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
     if(saved){dialog.classList.add('landed');requestAnimationFrame(placeCampTable);if(!unlocked)beginLogin();}
