@@ -583,30 +583,29 @@
     if(sceneTransitionBusy)return;
     sceneTransitionBusy=true;dialog.classList.add('terminal-scene-transition');laptop.inert=true;
     const animations=[];
-    const noise=document.createElement('canvas');noise.className='terminal-signal-noise';noise.setAttribute('aria-hidden','true');
-    noise.width=240;noise.height=160;dialog.append(noise);
-    let noiseFrame=0,lastNoise=-100;
-    function paintSignal(time){
-      if(time-lastNoise>65){
-        lastNoise=time;const ctx=noise.getContext('2d');
-        for(let y=0;y<160;y+=2)for(let x=0;x<240;x+=2){const v=Math.floor(Math.random()*145);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(x,y,2,2);}
-        for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#101418':'#9a9e9e';ctx.fillRect(0,Math.floor(Math.random()*160),240,1+Math.floor(Math.random()*3));}
-      }
-      noiseFrame=requestAnimationFrame(paintSignal);
-    }
+    const beam=document.createElement('div');beam.className='terminal-power-beam';beam.setAttribute('aria-hidden','true');dialog.append(beam);
     try{
       if(!reduced.matches){
-        noiseFrame=requestAnimationFrame(paintSignal);
-        const duration=820,options={duration,easing:'steps(1,end)',fill:'both'};
-        animations.push(noise.animate([{opacity:0},{opacity:.92,offset:.1},{opacity:.48,offset:.28},{opacity:.8,offset:.42},{opacity:.22,offset:.58},{opacity:.5,offset:.67},{opacity:0,offset:.84},{opacity:0}],options));
-        animations.push(laptop.animate([{translate:'0px 0px',filter:'brightness(.2)'},{translate:'-14px 0px',filter:'brightness(.65)',offset:.15},{translate:'8px 0px',filter:'brightness(.35)',offset:.3},{translate:'-5px 0px',filter:'brightness(.85)',offset:.46},{translate:'3px 0px',filter:'brightness(.55)',offset:.61},{translate:'0px 0px',filter:'brightness(1)',offset:.78},{translate:'0px 0px',filter:returning?'brightness(0)':'brightness(1)'}],options));
+        const duration=returning?780:1050,options={duration,easing:'linear',fill:'both'};
+        const opening=[
+          {clipPath:'inset(50% 0 50% 0)',filter:'brightness(1)'},
+          {clipPath:'inset(49.85% 0 49.85% 0)',filter:'brightness(1.6)',offset:.32},
+          {clipPath:'inset(43% 0 43% 0)',filter:'brightness(1.25)',offset:.48},
+          {clipPath:'inset(10% 0 10% 0)',filter:'brightness(1.05)',offset:.72},
+          {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)',offset:.9},
+          {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)'}
+        ];
+        animations.push(laptop.animate(returning?opening.map(frame=>({...frame,offset:1-(frame.offset??(frame===opening[0]?0:1))})).reverse():opening,options));
+        animations.push(beam.animate(returning?
+          [{opacity:0,transform:'translate(-50%,-50%) scaleX(1)'},{opacity:0,offset:.48},{opacity:1,transform:'translate(-50%,-50%) scaleX(1)',offset:.65},{opacity:1,transform:'translate(-50%,-50%) scaleX(.04)',offset:.88},{opacity:0,transform:'translate(-50%,-50%) scaleX(0)'}]:
+          [{opacity:0,transform:'translate(-50%,-50%) scaleX(.03)'},{opacity:1,transform:'translate(-50%,-50%) scaleX(.45)',offset:.12},{opacity:1,transform:'translate(-50%,-50%) scaleX(1)',offset:.25},{opacity:1,offset:.35},{opacity:0,offset:.58},{opacity:0}],options));
         animations.push(dialog.animate(returning?
-          [{opacity:1},{opacity:1,offset:.75},{opacity:0}]:
-          [{opacity:0},{opacity:1,offset:.08},{opacity:1}],{duration,easing:'linear',fill:'both'}));
+          [{backgroundColor:'#000',opacity:1},{backgroundColor:'#000',opacity:1,offset:.9},{backgroundColor:'#000',opacity:0}]:
+          [{backgroundColor:'#000'},{backgroundColor:'#000',offset:.9},{backgroundColor:'#080b10'}],options));
         try{await Promise.all(animations.map(animation=>animation.finished));}catch{}
       }
     }finally{
-      cancelAnimationFrame(noiseFrame);noise.remove();
+      beam.remove();
       if(returning)finishReturn();
       dialog.classList.remove('terminal-scene-transition');animations.forEach(animation=>animation.cancel());
       laptop.inert=false;sceneTransitionBusy=false;
