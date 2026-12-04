@@ -25,6 +25,36 @@
   for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(x===y||x===6-y){const pixel=document.createElement('i');pixel.style.cssText=`left:${x*3}px;top:${y*3}px;animation-duration:${2.1+(x+y%3)*.23}s;animation-delay:${-(x*1.1+y*.7)}s`;cross.append(pixel);}
   relockButton.append(cross);dialog.append(relockButton);
   const laptop=dialog.querySelector('.mission-book');
+  const campTable=document.createElement('canvas');campTable.className='camp-table';campTable.width=200;campTable.height=90;campTable.setAttribute('aria-hidden','true');dialog.insertBefore(campTable,laptop);
+  const tableInk=campTable.getContext('2d');
+  function tablePoly(points,color){tableInk.fillStyle=color;tableInk.beginPath();points.forEach(([x,y],i)=>i?tableInk.lineTo(x,y):tableInk.moveTo(x,y));tableInk.closePath();tableInk.fill();}
+  // Folded metal legs, a thick stepped tabletop and a contact shadow.
+  tablePoly([[18,82],[180,82],[195,88],[8,88]],'#05080b');
+  tablePoly([[25,24],[32,24],[59,80],[53,83]],'#303a40');
+  tablePoly([[64,25],[70,25],[30,82],[24,82]],'#455058');
+  tablePoly([[133,25],[140,25],[178,82],[171,82]],'#303a40');
+  tablePoly([[169,24],[176,24],[147,83],[141,80]],'#455058');
+  tableInk.fillStyle='#626b6c';tableInk.fillRect(43,52,5,4);tableInk.fillRect(153,52,5,4);
+  tableInk.fillStyle='#20292e';tableInk.fillRect(22,80,13,4);tableInk.fillRect(51,80,12,4);tableInk.fillRect(138,80,13,4);tableInk.fillRect(169,80,13,4);
+  tablePoly([[18,0],[182,0],[182,4],[188,4],[188,10],[194,10],[194,18],[200,18],[200,29],[0,29],[0,18],[6,18],[6,10],[12,10],[12,4],[18,4]],'#444d52');
+  tableInk.fillStyle='#596268';tableInk.fillRect(18,0,164,2);
+  for(let y=4;y<25;y+=3)for(let x=16;x<184;x+=4){const n=Math.sin(x*17+y*31);if(n>.3){tableInk.fillStyle=n>.8?'#505a60':'#394248';tableInk.fillRect(x,y,4,3);}}
+  tableInk.fillStyle='#131b20';tableInk.fillRect(20,12,160,14);
+  tableInk.fillStyle='#70787a';tableInk.fillRect(0,27,200,2);
+  tableInk.fillStyle='#293238';tableInk.fillRect(0,29,200,6);
+  tableInk.fillStyle='#182126';tableInk.fillRect(0,35,200,3);
+  function placeCampTable(){
+    if(!dialog.open||dialog.classList.contains('terminal-desktop')||dialog.classList.contains('terminal-entering')||dialog.classList.contains('returning-to-ship'))return;
+    const body=laptop.getBoundingClientRect(),keys=dialog.querySelector('.terminal-keyboard').getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
+    const width=Math.min(innerWidth*.94,body.width*1.32),height=width*.45;
+    campTable.style.width=`${width}px`;campTable.style.height=`${height}px`;
+    campTable.style.left=`${body.left+body.width/2-width/2-bounds.left}px`;
+    campTable.style.top=`${keys.bottom-height*27/90-bounds.top+4}px`;
+  }
+  new ResizeObserver(()=>{requestAnimationFrame(placeCampTable);}).observe(laptop);
+  laptop.addEventListener('transitionend',placeCampTable);
+  window.addEventListener('resize',()=>{placeCampTable();placeShipReturn();});
+
   const hardware=document.createElement('div');hardware.className='terminal-hardware';hardware.setAttribute('aria-hidden','true');hardware.innerHTML='<div class="terminal-speaker"></div><span class="terminal-led"></span><div class="terminal-dial"></div><div class="terminal-dial small"></div><span class="terminal-hardware-label">COSMOS<br>FIELD / 01</span>';laptop.append(hardware);
   const lockScreen=document.createElement('section');lockScreen.className='terminal-lock';
   lockScreen.innerHTML='<div class="terminal-wallpaper" aria-hidden="true"><i></i><b></b></div><form class="terminal-login"><div class="login-heading"><div class="login-greeting"><div class="login-id" aria-label="用户 Dr.Island"></div><h3 class="login-welcome" data-typed="">WELCOME BACK</h3></div><button type="button" class="avatar-toggle" aria-label="选择像素小人" aria-expanded="false" aria-controls="terminal-avatar-options"></button></div><div class="avatar-options" id="terminal-avatar-options" hidden role="group" aria-label="选择小人"></div><label class="sr-only" for="terminal-demo-password">演示密码，无需真实密码</label><div class="terminal-password-row"><input id="terminal-demo-password" type="password" autocomplete="off" maxlength="8" aria-label="演示密码" spellcheck="false"><button type="submit" disabled>→</button></div></form>';
@@ -211,7 +241,7 @@
       try{await zoomAnimation.finished;}catch{return;}
       zoomAnimation.cancel();zoomAnimation=null;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');
     }
-    unlockBusy=false;placeShipReturn();beginLogin();loginInput.focus({preventScroll:true});
+    unlockBusy=false;placeShipReturn();placeCampTable();beginLogin();loginInput.focus({preventScroll:true});
   });
   const hands=document.createElement('canvas');hands.className='journal-holding-hands';hands.width=120;hands.height=80;hands.setAttribute('aria-hidden','true');laptop.prepend(hands);
   const gloves=new Image();gloves.src='assets/journal-holding-gloves-natural.png';
@@ -260,7 +290,7 @@
     keys.fillStyle='#818c91';keys.fillRect(45,37,30,7);
     // Gentle individual grain variation preserves the keycap bevels and shadows.
     for(let y=0;y<48;y+=2)for(let x=0;x<120;x+=2){const seed=x*41+y*17;keys.globalAlpha=reduced.matches?.08:.04+.22*(.5+.5*Math.sin(time*.001*(.5+pixelNoise(seed))+seed));keys.fillStyle=pixelNoise(seed)>.5?'#a4b7c2':'#02070c';keys.fillRect(x,y,2,2);}keys.globalAlpha=1;
-    if(gloves.complete&&gloves.naturalWidth){const ctx=hands.getContext('2d');ctx.clearRect(0,0,120,80);ctx.imageSmoothingEnabled=false;ctx.drawImage(gloves,0,0,120,80);shimmerObject(hands,time);}
+    if(hands.offsetWidth&&gloves.complete&&gloves.naturalWidth){const ctx=hands.getContext('2d');ctx.clearRect(0,0,120,80);ctx.imageSmoothingEnabled=false;ctx.drawImage(gloves,0,0,120,80);shimmerObject(hands,time);}
   }
   const demoEntry=dialog.querySelector('.book-demo');
   demoEntry.addEventListener('click',()=>{
@@ -575,10 +605,10 @@
     dialog.classList.toggle('reading-restored',Boolean(saved));
     let unlocked=false;try{unlocked=Boolean(saved)&&sessionStorage.getItem('cosmos-terminal-unlocked')===key;}catch{}
     clearTimeout(loginTimer);loginInput.value='';loginId.dataset.typed='Dr.Island';welcome.dataset.typed='WELCOME BACK';unlockButton.disabled=true;setLocked(!unlocked);
-    render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); resumeTerrain();
+    render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); placeCampTable(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
-    if(saved){dialog.classList.add('landed');if(!unlocked)beginLogin();}
-    else timer = setTimeout(() => { dialog.classList.add('landed');if(!unlocked)beginLogin(); }, reduced.matches ? 0 : 1900);
+    if(saved){dialog.classList.add('landed');requestAnimationFrame(placeCampTable);if(!unlocked)beginLogin();}
+    else timer = setTimeout(() => { dialog.classList.add('landed');requestAnimationFrame(placeCampTable);if(!unlocked)beginLogin(); }, reduced.matches ? 0 : 1900);
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('.landing-details, .project-actions a.card-link');
@@ -602,7 +632,7 @@
       // Exact spatial reverse of surface-descent: pull away from the ground.
       flightAnimations.push(ground.animate([{transform:'scale(1.15)',opacity:.65},{transform:'scale(.65) translateY(40%)',opacity:.3}],{duration,easing,fill:'forwards'}));
       const ratio=.65/1.15,pivotX=innerWidth*.5,pivotY=innerHeight*.85;
-      for(const element of [laptop,returnShip,dialog.querySelector('.journal-campfire')]){
+      for(const element of [laptop,campTable,returnShip,dialog.querySelector('.journal-campfire')]){
         const rect=element.getBoundingClientRect(),dx=(rect.left+rect.width/2-pivotX)*(ratio-1),dy=(rect.top+rect.height/2-pivotY)*(ratio-1)+innerHeight*.26;
         flightAnimations.push(element.animate([{translate:'0px 0px',scale:1,transformOrigin:'center center'},{translate:`${dx}px ${dy}px`,scale:ratio,transformOrigin:'center center'}],{duration,easing,fill:'forwards'}));
       }

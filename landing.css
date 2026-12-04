@@ -818,3 +818,15 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .return-flight-hud strong{font-size:clamp(18px,3vw,30px)}.return-flight-hud span{font-size:11px;color:#b9c5cb}
 .returning-to-ship .mission-book{pointer-events:none;transition:none}
 .returning-to-ship .journal-ship-stairs,.returning-to-ship .journal-campfire{transition:none}
+
+/* A smaller field computer rests on a folding camp table. */
+.computer-expedition:not(.terminal-desktop) .mission-book{width:min(800px,60vw);height:min(480px,47dvh);left:40%;top:42%;padding:18px 72px 24px 18px;z-index:2}
+.computer-expedition .journal-holding-hands{display:none!important}
+.computer-expedition:not(.terminal-desktop) .terminal-keyboard{height:min(150px,18vh)}
+.camp-table{position:absolute;z-index:1;image-rendering:pixelated;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .55s}
+.computer-expedition.landed .camp-table{opacity:1;visibility:visible}
+.computer-expedition.terminal-desktop .camp-table{display:none}
+.computer-expedition:not(.terminal-desktop) .terminal-hardware{width:54px}
+@media(max-width:800px){.computer-expedition:not(.terminal-desktop) .mission-book{left:44%;width:70vw;height:45dvh;padding:14px 52px 20px 14px}}
+@media(max-width:650px){.computer-expedition:not(.terminal-desktop) .mission-book{left:48%;top:43%;width:84vw;height:44dvh;padding:10px 38px 14px 10px}.computer-expedition:not(.terminal-desktop) .terminal-keyboard{height:100px}.computer-expedition:not(.terminal-desktop) .terminal-hardware{width:28px}}
+@media(prefers-reduced-motion:reduce){.camp-table{transition:none}}
