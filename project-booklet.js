@@ -578,6 +578,35 @@
   function resumeTerrain(){cancelAnimationFrame(terrainFrame);terrainFrame=0;if(dialog.open&&!document.hidden&&!reduced.matches)terrainFrame=requestAnimationFrame(animateTerrain);else if(dialog.open)paintTerrain(0);}
   document.addEventListener('visibilitychange',resumeTerrain);
   reduced.addEventListener('change',resumeTerrain);
+  let sceneTransitionBusy=false;
+  async function transitionTerminal(returning=false){
+    if(sceneTransitionBusy)return;
+    sceneTransitionBusy=true;
+    dialog.classList.add('terminal-scene-transition');
+    laptop.inert=true;
+    const animations=[];
+    try{
+      if(!reduced.matches){
+        const duration=returning?850:1000,easing='cubic-bezier(.22,.65,.25,1)';
+        const scene=document.querySelector('.hero');
+        if(scene)animations.push(scene.animate(returning?
+          [{scale:1.32,filter:'brightness(.2)'},{scale:1,filter:'brightness(1)'}]:
+          [{scale:1,filter:'brightness(1)'},{scale:1.32,filter:'brightness(.2)'}],{duration,easing,fill:'both'}));
+        animations.push(dialog.animate(returning?
+          [{backgroundColor:'#080b10'},{backgroundColor:'rgba(8,11,16,0)'}]:
+          [{backgroundColor:'rgba(8,11,16,0)'},{backgroundColor:'#080b10',offset:.7},{backgroundColor:'#080b10'}],{duration,easing,fill:'both'}));
+        animations.push(laptop.animate(returning?
+          [{scale:1,opacity:1,filter:'brightness(1)'},{scale:.88,opacity:1,filter:'brightness(.15)',offset:.35},{scale:.64,opacity:0,filter:'brightness(0)'}]:
+          [{scale:.68,opacity:0,filter:'brightness(0)'},{scale:.78,opacity:0,filter:'brightness(0)',offset:.28},{scale:.96,opacity:1,filter:'brightness(.4)',offset:.72},{scale:1,opacity:1,filter:'brightness(1)'}],{duration,easing,fill:'both'}));
+        try{await Promise.all(animations.map(animation=>animation.finished));}catch{}
+      }
+    }finally{
+      if(returning)finishReturn();
+      dialog.classList.remove('terminal-scene-transition');
+      animations.forEach(animation=>animation.cancel());
+      laptop.inert=false;sceneTransitionBusy=false;
+    }
+  }
   function open(link, saved) {
     const key = new URL(link.href).pathname.split('/').pop();
     if (!data[key] || dialog.open) return;
@@ -607,7 +636,8 @@
     render(); terrain(); dialog.classList.remove('landed','ship-return-hover','ship-return-focus'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); placeShipReturn(); placeCampTable(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
     dialog.classList.add('landed');
-    if(!unlocked)beginLogin();
+    if(saved){if(!unlocked)beginLogin();}
+    else transitionTerminal().then(()=>{if(dialog.open&&!unlocked)beginLogin();});
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('.landing-details, .project-actions a.card-link');
@@ -618,8 +648,14 @@
   let returnBusy=false;
   const returnHud=document.createElement('div');returnHud.className='return-flight-hud';returnHud.hidden=true;returnHud.setAttribute('role','status');returnHud.innerHTML='<strong>ASCENDING</strong><span>RETURNING TO SHIP</span>';dialog.append(returnHud);
   async function close(){
-    if(returnBusy||!dialog.open)return;
-    if(dialog.classList.contains('direct-terminal')){finishReturn();return;}
+    if(returnBusy||sceneTransitionBusy||!dialog.open)return;
+    if(dialog.classList.contains('direct-terminal')){
+      returnBusy=true;clearTimeout(loginTimer);zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;
+      laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');
+      if(dialog.classList.contains('terminal-desktop')){stopTyping();setLocked(true);resumeTerrain();}
+      try{await transitionTerminal(true);}finally{returnBusy=false;}
+      return;
+    }
     returnBusy=true;clearTimeout(timer);clearTimeout(loginTimer);zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;
     laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering','ship-return-hover','ship-return-focus');
     // Restore the exterior before ascending if Escape was used from the desktop.

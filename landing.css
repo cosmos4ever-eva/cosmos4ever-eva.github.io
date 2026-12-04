@@ -869,3 +869,9 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.direct-terminal .terminal-lock>.journal-return-control:hover,.computer-expedition.direct-terminal .terminal-lock>.journal-return-control:focus-visible{background:#253541;outline:none}
 .computer-expedition.direct-terminal .terminal-lock>.journal-return-control:active{transform:translate(2px,3px);box-shadow:1px 1px #000!important}
 @media(max-width:650px){.computer-expedition.direct-terminal .terminal-lock>.journal-return-control{right:10px;top:10px;width:180px;height:36px}}
+
+/* Camera bridge between the planet scene and the monitor, in both directions. */
+.computer-expedition.terminal-scene-transition::backdrop{background:transparent}
+.computer-expedition.terminal-scene-transition{pointer-events:none}
+.computer-expedition.terminal-scene-transition>.journal-music{opacity:0;visibility:hidden}
+.computer-expedition.terminal-scene-transition .mission-book{will-change:scale,opacity,filter}
