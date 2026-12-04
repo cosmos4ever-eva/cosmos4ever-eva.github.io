@@ -17,7 +17,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'expedition computer-expedition';
   dialog.setAttribute('aria-labelledby', 'expedition-title');
-  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire" width="96" height="96" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>DESCENDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
+  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire" width="96" height="96" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
   document.body.append(dialog);
   const relockButton=dialog.querySelector('.terminal-relock');
   relockButton.textContent='';
@@ -587,18 +587,29 @@
   }, true);
   function finishReturn() { zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');clearTimeout(loginTimer);loginInput.value='';stopTyping();try{sessionStorage.removeItem(readingKey);}catch{} clearTimeout(timer); cancelAnimationFrame(terrainFrame); terrainFrame=0; dialog.close(); if(musicPlayer&&musicAnchor.parentNode)musicAnchor.after(musicPlayer); (opener?.isConnected?opener:document.querySelector('.landing-details'))?.focus({preventScroll:true}); }
   let returnBusy=false;
-  const returnHud=document.createElement('div');returnHud.className='return-flight-hud';returnHud.hidden=true;returnHud.setAttribute('role','status');returnHud.innerHTML='<strong>RETURNING TO SHIP</strong><span>ASCENDING · CABIN APPROACH</span><i></i>';dialog.append(returnHud);
+  const returnHud=document.createElement('div');returnHud.className='return-flight-hud';returnHud.hidden=true;returnHud.setAttribute('role','status');returnHud.innerHTML='<strong>ASCENDING</strong><span>RETURNING TO SHIP</span>';dialog.append(returnHud);
   async function close(){
     if(returnBusy||!dialog.open)return;
     returnBusy=true;clearTimeout(timer);clearTimeout(loginTimer);zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;
     laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering','ship-return-hover','ship-return-focus');
+    // Restore the exterior before ascending if Escape was used from the desktop.
+    if(dialog.classList.contains('terminal-desktop')){setLocked(true);resumeTerrain();}
     dialog.classList.add('returning-to-ship');returnHud.hidden=false;
+    const flightAnimations=[];
     if(!reduced.matches){
-      const fade=returnHud.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1}],{duration:1000,fill:'forwards'});
-      try{await fade.finished;}catch{}
-      fade.cancel();
+      const duration=2200,easing='cubic-bezier(.55,0,.8,.4)';
+      const ground=dialog.querySelector('.landing-terrain');
+      // Exact spatial reverse of surface-descent: pull away from the ground.
+      flightAnimations.push(ground.animate([{transform:'scale(1.15)',opacity:.65},{transform:'scale(.65) translateY(40%)',opacity:.3}],{duration,easing,fill:'forwards'}));
+      const ratio=.65/1.15,pivotX=innerWidth*.5,pivotY=innerHeight*.85;
+      for(const element of [laptop,returnShip,dialog.querySelector('.journal-campfire')]){
+        const rect=element.getBoundingClientRect(),dx=(rect.left+rect.width/2-pivotX)*(ratio-1),dy=(rect.top+rect.height/2-pivotY)*(ratio-1)+innerHeight*.26;
+        flightAnimations.push(element.animate([{translate:'0px 0px',scale:1,transformOrigin:'center center'},{translate:`${dx}px ${dy}px`,scale:ratio,transformOrigin:'center center'}],{duration,easing,fill:'forwards'}));
+      }
+      flightAnimations.push(returnHud.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1}],{duration,fill:'forwards'}));
+      try{await Promise.all(flightAnimations.map(animation=>animation.finished));}catch{}
     }
-    finishReturn();dialog.classList.remove('returning-to-ship');returnHud.hidden=true;returnBusy=false;
+    finishReturn();flightAnimations.forEach(animation=>animation.cancel());dialog.classList.remove('returning-to-ship');returnHud.hidden=true;returnBusy=false;
   }
   dialog.querySelector('.journal-return-control').onclick = close;
   function switchModule(index){
