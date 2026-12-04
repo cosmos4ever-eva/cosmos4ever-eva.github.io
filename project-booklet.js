@@ -35,7 +35,7 @@
     const w=240,h=Math.max(100,Math.round(w*lockScreen.clientHeight/lockScreen.clientWidth));
     if(wallpaper.width!==w||wallpaper.height!==h){wallpaper.width=w;wallpaper.height=h;}
     const ctx=wallpaper.getContext('2d');ctx.fillStyle='#020408';ctx.fillRect(0,0,w,h);
-    for(let i=0;i<82;i++){const x=Math.floor(pixelNoise(i*7+3)*w),y=Math.floor(pixelNoise(i*7+4)*h*.78);ctx.globalAlpha=reduced.matches?.7:.35+.6*(.5+.5*Math.sin(time*.0008+pixelNoise(i+900)*6.28));ctx.fillStyle=i%4?'#b5c2cb':'#fff7df';ctx.fillRect(x,y,1,1);}
+    for(let i=0;i<82;i++){const x=Math.floor(pixelNoise(i*7+3)*w),y=Math.floor(pixelNoise(i*7+4)*h*.78);ctx.globalAlpha=reduced.matches?.7:.18+.8*(.5+.5*Math.sin(time*(.0007+pixelNoise(i+901)*.0013)+pixelNoise(i+900)*6.28));ctx.fillStyle=i%4?'#b5c2cb':'#fff7df';ctx.fillRect(x,y,1,1);}
     ctx.globalAlpha=1;
     // Staggered meteor shower stays inside the lock-screen sky.
     if(!reduced.matches){
@@ -60,7 +60,13 @@
     }
     function surface(x){return Math.round(h*.84+Math.sin(x*.021)*4+Math.sin(x*.067)*2);}
     for(let x=0;x<w;x+=2){const y=surface(x);ctx.fillStyle='#b4bcbc';ctx.fillRect(x,y,2,h-y);ctx.fillStyle='#cbd0c9';ctx.fillRect(x,y,2,2);}
-    for(let i=0;i<125;i++){const x=Math.floor(pixelNoise(i*5+202)*w/2)*2,y=surface(x)+3+Math.floor(pixelNoise(i*5+203)*(h-surface(x)-3));ctx.fillStyle=i%3?'#a1adb1':'#88989f';ctx.fillRect(x,y,2+(i%3)*2,1+(i%2));}
+    // Each existing terrain grain has its own phase and speed; no shared flashing layer.
+    for(let i=0;i<125;i++){
+      const x=Math.floor(pixelNoise(i*5+202)*w/2)*2,y=surface(x)+3+Math.floor(pixelNoise(i*5+203)*(h-surface(x)-3));
+      const wave=reduced.matches?0:Math.sin(time*(.00065+pixelNoise(i+1200)*.0011)+pixelNoise(i+1300)*Math.PI*2);
+      const base=i%3?[161,173,177]:[136,152,159],shift=Math.round(wave*(12+pixelNoise(i+1400)*10));
+      ctx.fillStyle=`rgb(${base.map(value=>value+shift).join(',')})`;ctx.fillRect(x,y,2+(i%3)*2,1+(i%2));
+    }
     const route=[14,60,106,154,204,154,106,60],cycle=Math.floor(time/3000),phase=reduced.matches?0:(time%3000)/3000;
     const start=route[cycle%route.length],end=route[(cycle+1)%route.length],progress=Math.max(0,Math.min(1,(phase-.12)/.62));
     const x=reduced.matches?154:Math.round(start+(end-start)*progress),ground=surface(x+10);
