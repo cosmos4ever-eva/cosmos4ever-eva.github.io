@@ -89,12 +89,14 @@
       ctx.globalAlpha=1;
     }
     function surface(x){return Math.round(h*.84+Math.sin(x*.021)*4+Math.sin(x*.067)*2);}
-    for(let x=0;x<w;x+=2){const y=surface(x);ctx.fillStyle='#b4bcbc';ctx.fillRect(x,y,2,h-y);ctx.fillStyle='#cbd0c9';ctx.fillRect(x,y,2,2);}
+    const planet=(current?.color||'#e2c88b').match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16));
+    const groundColor=(factor,shift=0)=>`rgb(${planet.map(v=>Math.max(0,Math.min(255,Math.round(v*factor+shift)))).join(',')})`;
+    for(let x=0;x<w;x+=2){const y=surface(x);ctx.fillStyle=groundColor(.72);ctx.fillRect(x,y,2,h-y);ctx.fillStyle=groundColor(.88);ctx.fillRect(x,y,2,2);}
     // Each existing terrain grain has its own phase and speed; no shared flashing layer.
     for(let i=0;i<125;i++){
       const x=Math.floor(pixelNoise(i*5+202)*w/2)*2,y=surface(x)+3+Math.floor(pixelNoise(i*5+203)*(h-surface(x)-3));
       const wave=reduced.matches?0:Math.sin(time*(.00065+pixelNoise(i+1200)*.0011)+pixelNoise(i+1300)*Math.PI*2);
-      const base=i%3?[161,173,177]:[136,152,159],shift=Math.round(wave*(12+pixelNoise(i+1400)*10));
+      const base=planet.map(v=>v*(i%3?.62:.51)),shift=Math.round(wave*(12+pixelNoise(i+1400)*10));
       ctx.fillStyle=`rgb(${base.map(value=>value+shift).join(',')})`;ctx.fillRect(x,y,2+(i%3)*2,1+(i%2));
     }
     const route=[14,60,106,154,204,154,106,60],cycle=Math.floor(time/3000),phase=reduced.matches?0:(time%3000)/3000;
@@ -108,6 +110,8 @@
     ctx.globalAlpha=.25;ctx.fillStyle='#47545c';ctx.fillRect(x+2+Math.round(jump/10),ground+2,16-Math.round(jump/5),2);ctx.globalAlpha=1;
     function block(px,py,bw,bh,color){ctx.fillStyle=color;ctx.fillRect(Math.round(px),Math.round(py),bw,bh);}
     function limb(ax,ay,bx,by,color){const steps=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let i=0;i<=steps;i+=1)block(ax+(bx-ax)*i/Math.max(1,steps),ay+(by-ay)*i/Math.max(1,steps),3,3,color);}
+    ctx.save();
+    if(end<start){ctx.translate(x*2+22,0);ctx.scale(-1,1);}
     // Use the selected avatar's actual head pixels and palette, with articulated limbs.
     const character=avatars[avatarIndex],suit=character.colors[0],shade=character.colors[1];
     const limbColor=avatarIndex===2?character.colors[2]:suit;
@@ -115,6 +119,11 @@
     character.rows.slice(0,6).forEach((row,y)=>[...row].forEach((value,col)=>{
       if(value!=='0')block(x+1+col*2,bodyY-12+y*2,2,2,character.colors[Number(value)-1]);
     }));
+    // A side-facing visor/face and rear pack make the travel direction visible.
+    if(avatarIndex===0){block(x+9,bodyY-8,9,5,shade);block(x+13,bodyY-7,4,2,character.colors[2]);}
+    else if(avatarIndex===1||avatarIndex===3){block(x+7,bodyY-6,8,4,suit);block(x+14,bodyY-6,2,3,shade);}
+    else {block(x+7,bodyY-6,8,5,character.colors[2]);block(x+14,bodyY-5,2,2,shade);block(x+16,bodyY-3,2,2,character.colors[2]);}
+    block(x+4,bodyY+1,3,7,shade);
     block(x+7,bodyY,8,9,suit);
     character.rows.slice(6,10).forEach((row,y)=>{
       for(let col=3;col<7;col++)if(row[col]!=='0')block(x+1+col*2,bodyY+y*2,2,2,character.colors[Number(row[col])-1]);
@@ -123,6 +132,7 @@
     limb(x+6,bodyY+2,x+2,bodyY+5-lift*.4,suit);limb(x+2,bodyY+5-lift*.4,x,bodyY+8-lift,limbColor);
     limb(x+15,bodyY+2,x+19,bodyY+4-lift*.5,suit);limb(x+19,bodyY+4-lift*.5,x+20,bodyY+7-lift,limbColor);
     for(const side of [-1,1]){const hip=x+10+side*3,knee=x+10+side*(4+tuck*.7+squat*.4),ankle=x+10+side*5;const kneeY=bodyY+11-tuck,ankleY=airborne?foot-3-tuck:ground-3;limb(hip,bodyY+7,knee,kneeY,legColor);limb(knee,kneeY,ankle,ankleY,legColor);block(ankle-1,ankleY+1,5,2,legColor);}
+    ctx.restore();
     if(!reduced.matches&&phase>=.74&&phase<.9){const age=(phase-.74)/.16;ctx.globalAlpha=(1-age)*.5;block(x-3-age*12,ground-1,2,2,'#e0e4dd');block(x+22+age*12,ground-2,2,2,'#e0e4dd');ctx.globalAlpha=1;}
 
   }
@@ -349,6 +359,7 @@
   const closeButton=dialog.querySelector('.journal-return-control');
   closeButton.setAttribute('aria-label','返回飞船');
   closeButton.textContent='';
+  lockScreen.append(closeButton);
   const closeRim=document.createElement('canvas');
   closeRim.className='journal-return-pixels';closeRim.setAttribute('aria-hidden','true');closeButton.append(closeRim);
   let closePointer=null;
@@ -356,8 +367,7 @@
   function placeShipReturn(){
     if(!dialog.open||dialog.classList.contains('terminal-desktop'))return;
     if(dialog.classList.contains('direct-terminal')){
-      const width=innerWidth<650?190:250;
-      closeButton.style.width=width+'px';closeButton.style.left=Math.max(12,innerWidth-width-(innerWidth<650?16:40))+'px';closeButton.style.top='24px';return;
+      closeButton.style.width='';closeButton.style.left='';closeButton.style.top='';return;
     }
     const ship=returnShip.getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
     const width=Math.min(innerWidth-24,Math.min(280,Math.max(220,innerWidth*.17)));

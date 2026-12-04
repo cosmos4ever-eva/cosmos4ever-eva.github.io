@@ -863,3 +863,9 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
  .computer-expedition.direct-terminal:not(.terminal-desktop) .mission-book>.terminal-lock{inset:12px 38px 16px 12px}
  .direct-terminal:not(.terminal-desktop)>.journal-music .brand{font-size:18px}
 }
+
+/* Return is a physical pixel button inside the lock screen. */
+.computer-expedition.direct-terminal .terminal-lock>.journal-return-control{position:absolute;left:auto;right:18px;top:18px;width:228px;height:42px;z-index:8;background:#101820;box-shadow:3px 4px #000!important;transform:none;cursor:pointer;transition:background .15s,box-shadow .1s,transform .1s}
+.computer-expedition.direct-terminal .terminal-lock>.journal-return-control:hover,.computer-expedition.direct-terminal .terminal-lock>.journal-return-control:focus-visible{background:#253541;outline:none}
+.computer-expedition.direct-terminal .terminal-lock>.journal-return-control:active{transform:translate(2px,3px);box-shadow:1px 1px #000!important}
+@media(max-width:650px){.computer-expedition.direct-terminal .terminal-lock>.journal-return-control{right:10px;top:10px;width:180px;height:36px}}
