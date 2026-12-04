@@ -319,7 +319,11 @@
   function paintShip(time){
     if(!shipSprite.complete||!shipSprite.naturalWidth)return;
     const canvas=dialog.querySelector('.journal-ship-stairs'),ctx=canvas.getContext('2d');
-    const height=Math.round(canvas.width*shipSprite.naturalHeight/shipSprite.naturalWidth);
+    // Match the orbit probe's screen-space pixel size instead of a fixed fine texture.
+    const unit=Math.max(1,Math.floor(Math.min(innerWidth<650?innerWidth*.88:innerWidth*.50,660,innerHeight*.66)/150));
+    const width=Math.max(1,Math.round((canvas.clientWidth||680)/unit));
+    const height=Math.round(width*shipSprite.naturalHeight/shipSprite.naturalWidth);
+    if(canvas.width!==width)canvas.width=width;
     if(canvas.height!==height)canvas.height=height;
     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
     ctx.drawImage(shipSprite,0,0,canvas.width,canvas.height);

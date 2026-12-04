@@ -843,6 +843,9 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 @media(max-width:650px){.journal-campfire-sprite{width:144px;height:192px;right:24px}}
 
 /* Detailed cabin: preserve fine hull plates instead of enlarging a 44px mosaic. */
-.computer-expedition .journal-ship-stairs{width:clamp(480px,43vw,680px);height:auto;aspect-ratio:3/2;right:-80px;bottom:32vh}
+.computer-expedition .journal-ship-stairs{width:clamp(600px,54vw,880px);height:auto;aspect-ratio:3/2;right:-120px;bottom:30vh;filter:saturate(.45) brightness(.8)}
 .computer-expedition.landed .journal-ship-stairs{opacity:.9}
-@media(max-width:650px){.computer-expedition .journal-ship-stairs{width:360px;right:-130px;bottom:36vh}}
+@media(max-width:650px){.computer-expedition .journal-ship-stairs{width:440px;right:-160px;bottom:34vh}}
+
+.computer-expedition.landed.ship-return-hover .journal-ship-stairs,
+.computer-expedition.landed.ship-return-focus .journal-ship-stairs{filter:saturate(.55) brightness(1.2)}
