@@ -302,20 +302,20 @@
   function pixelNoise(seed){
     let n=Math.imul(seed^0x45d9f3b,0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295;
   }
-  function shimmerObject(canvas,time){
+  function shimmerObject(canvas,time,base=.52,range=.36){
     const ctx=canvas.getContext('2d'),frame=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=frame.data;
     // Shade each native sprite pixel; preserve alpha and the original silhouette.
     for(let k=0;k<pixels.length;k+=4){
       if(!pixels[k+3])continue;
       const id=k/4,phase=pixelNoise(id*3+1)*Math.PI*2,speed=.5+pixelNoise(id*3+2)*1.1;
-      const pulse=reduced.matches?.72:.52+.36*(.5+.5*Math.sin(time*.001*speed+phase));
+      const pulse=reduced.matches?base+range/2:base+range*(.5+.5*Math.sin(time*.001*speed+phase));
       for(let c=0;c<3;c++)pixels[k+c]=Math.min(255,Math.round(pixels[k+c]*pulse));
     }
     ctx.putImageData(frame,0,0);
   }
   const shipSprite=new Image();
   shipSprite.onload=()=>{paintShip(0);placeShipReturn();};
-  shipSprite.src='assets/campsite-ship-fine.png';
+  shipSprite.src='assets/campsite-ship-white.png';
   function paintShip(time){
     if(!shipSprite.complete||!shipSprite.naturalWidth)return;
     const canvas=dialog.querySelector('.journal-ship-stairs'),ctx=canvas.getContext('2d');
@@ -327,7 +327,7 @@
     if(canvas.height!==height)canvas.height=height;
     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
     ctx.drawImage(shipSprite,0,0,canvas.width,canvas.height);
-    shimmerObject(canvas,time);
+    shimmerObject(canvas,time,.78,.16);
   }
   const musicButton=document.getElementById('campfire-toggle');
   const musicPlayer=musicButton?.closest('.campfire-player')||musicButton;
@@ -350,7 +350,7 @@
     const ship=returnShip.getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
     const width=Math.min(innerWidth-24,Math.min(280,Math.max(220,innerWidth*.17)));
     closeButton.style.width=`${width}px`;
-    closeButton.style.left=`${Math.max(12,Math.min(innerWidth-width-12,ship.left+ship.width*.63-width/2))-bounds.left}px`;
+    closeButton.style.left=`${Math.max(12,Math.min(innerWidth-width-12,ship.left+ship.width*.60-width/2))-bounds.left}px`;
     closeButton.style.top=`${Math.max(90,ship.top+ship.height*.91-24)-bounds.top}px`;
   }
   function inShipReturnArea(e){
