@@ -80,7 +80,8 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
     if(orbitControl){
       orbitControl.style.left='0px';
       const room=w-24-(dockLeft+orbitControl.offsetLeft+orbitControl.offsetWidth);
-      orbitControl.style.left=Math.max(0,Math.min(w<650?40:120,room))+'px';
+      orbitControl.style.left=Math.max(0,Math.min(w<650?58:155,room))+'px';
+      orbitControl.style.top=(w<650?-20:-36)+'px';
     }
     const panelTop=dockTop+dock.offsetHeight+20;
     panel.style.top=panelTop+'px';panel.style.maxHeight=Math.max(100,h-panelTop-24)+'px';
