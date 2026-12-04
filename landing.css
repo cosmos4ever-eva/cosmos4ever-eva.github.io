@@ -264,7 +264,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-project-panel .landing-actions .landing-details:focus-visible{outline:none;border-color:#d4e1ef;box-shadow:inset 0 0 0 1px #718399,3px 3px 0 #344152}
 
 /* One canvas owns both glyphs and perimeter; no legacy DOM frame. */
-.expedition .journal-return-control{position:absolute;right:5vw;top:4vh;z-index:3;width:250px;height:52px;margin:0;padding:0;border:0!important;outline:0!important;border-radius:0;box-shadow:none!important;background:#080b10e6;cursor:pointer}
+.expedition .journal-return-control{position:absolute;right:5vw;top:4vh;z-index:3;width:250px;height:52px;margin:0;padding:0;border:0!important;outline:0!important;border-radius:0;box-shadow:none!important;background:transparent;cursor:pointer}
 .expedition .journal-return-control::before,.expedition .journal-return-control::after{content:none!important;display:none!important}
 .journal-return-pixels{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);pointer-events:none;image-rendering:pixelated}
 @media(max-width:650px){.expedition .journal-return-control{top:3vh;width:200px;height:46px}}
@@ -802,7 +802,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.terminal-desktop .journal-music .music-grain{filter:none}
 
 /* Return action anchored to the hatch, with a broad right-side hover cue. */
-.computer-expedition:not(.terminal-desktop)>.journal-return-control{right:auto;z-index:6;height:48px;background:rgba(5,7,9,.75)}
+.computer-expedition:not(.terminal-desktop)>.journal-return-control{right:auto;z-index:6;height:48px;background:transparent}
 .computer-expedition .journal-ship-stairs{transition:filter .2s ease,opacity .2s ease}
 .computer-expedition.landed.ship-return-hover .journal-ship-stairs,
 .computer-expedition.landed.ship-return-focus .journal-ship-stairs{filter:brightness(1.8);opacity:1}
@@ -839,5 +839,5 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.landed:not(.returning-to-ship)>.journal-music{visibility:visible}
 
 /* Transparent original sprites at integer pixel scales; no background blending. */
-.journal-campfire-sprite{image-rendering:pixelated;mix-blend-mode:normal;filter:brightness(.82) saturate(.85);width:288px;height:384px}
-@media(max-width:650px){.journal-campfire-sprite{width:180px;height:240px}}
+.journal-campfire-sprite{image-rendering:pixelated;mix-blend-mode:normal;filter:brightness(.82) saturate(.85);width:252px;height:336px;right:max(-26px,calc(50% - 710px))}
+@media(max-width:650px){.journal-campfire-sprite{width:144px;height:192px;right:0}}
