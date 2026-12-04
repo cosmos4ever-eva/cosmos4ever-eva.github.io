@@ -839,5 +839,5 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .computer-expedition.landed:not(.returning-to-ship)>.journal-music{visibility:visible}
 
 /* Transparent original sprites at integer pixel scales; no background blending. */
-.journal-campfire-sprite{image-rendering:pixelated;mix-blend-mode:normal;filter:brightness(.82) saturate(.85);width:216px;height:288px;right:max(34px,calc(50% - 650px))}
-@media(max-width:650px){.journal-campfire-sprite{width:108px;height:144px;right:42px}}
+.journal-campfire-sprite{image-rendering:pixelated;mix-blend-mode:normal;filter:brightness(.82) saturate(.85);width:252px;height:336px;right:max(16px,calc(50% - 668px))}
+@media(max-width:650px){.journal-campfire-sprite{width:144px;height:192px;right:24px}}
