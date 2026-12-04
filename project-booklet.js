@@ -17,7 +17,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'expedition computer-expedition';
   dialog.setAttribute('aria-labelledby', 'expedition-title');
-  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire journal-campfire-sprite" width="36" height="48" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
+  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire journal-campfire-sprite" width="36" height="48" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="384" height="256" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
   document.body.append(dialog);
   const relockButton=dialog.querySelector('.terminal-relock');
   relockButton.textContent='';
@@ -314,8 +314,17 @@
     ctx.putImageData(frame,0,0);
   }
   const shipSprite=new Image();
-  shipSprite.onload=()=>{const canvas=dialog.querySelector('.journal-ship-stairs'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,44,40);ctx.drawImage(shipSprite,0,0,44,40);};
-  shipSprite.src='assets/journal-ship-stairs.svg?v=92';
+  shipSprite.onload=()=>{paintShip(0);placeShipReturn();};
+  shipSprite.src='assets/campsite-ship-fine.png';
+  function paintShip(time){
+    if(!shipSprite.complete||!shipSprite.naturalWidth)return;
+    const canvas=dialog.querySelector('.journal-ship-stairs'),ctx=canvas.getContext('2d');
+    const height=Math.round(canvas.width*shipSprite.naturalHeight/shipSprite.naturalWidth);
+    if(canvas.height!==height)canvas.height=height;
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(shipSprite,0,0,canvas.width,canvas.height);
+    shimmerObject(canvas,time);
+  }
   const musicButton=document.getElementById('campfire-toggle');
   const musicPlayer=musicButton?.closest('.campfire-player')||musicButton;
   const musicAnchor=document.createComment('music-home');
@@ -337,8 +346,8 @@
     const ship=returnShip.getBoundingClientRect(),bounds=dialog.getBoundingClientRect();
     const width=Math.min(innerWidth-24,Math.min(280,Math.max(220,innerWidth*.17)));
     closeButton.style.width=`${width}px`;
-    closeButton.style.left=`${Math.max(12,Math.min(innerWidth-width-12,ship.left+ship.width*122/220-width/2))-bounds.left}px`;
-    closeButton.style.top=`${Math.max(90,ship.top+ship.height*128/200-24)-bounds.top}px`;
+    closeButton.style.left=`${Math.max(12,Math.min(innerWidth-width-12,ship.left+ship.width*.63-width/2))-bounds.left}px`;
+    closeButton.style.top=`${Math.max(90,ship.top+ship.height*.91-24)-bounds.top}px`;
   }
   function inShipReturnArea(e){
     if(dialog.classList.contains('returning-to-ship')||dialog.classList.contains('terminal-desktop')||dialog.classList.contains('terminal-entering')||!dialog.classList.contains('landed'))return false;
@@ -509,7 +518,7 @@
     }
     ctx.globalAlpha=1;
 
-    if(shipSprite.complete&&shipSprite.naturalWidth){const canvas=dialog.querySelector('.journal-ship-stairs'),ink=canvas.getContext('2d');ink.clearRect(0,0,44,40);ink.imageSmoothingEnabled=false;ink.drawImage(shipSprite,0,0,44,40);shimmerObject(canvas,time);}
+    paintShip(time);
     paintBookText(time);
     paintLaptop(time);
     paintCampfire(time);
