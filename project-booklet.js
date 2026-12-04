@@ -108,13 +108,21 @@
     ctx.globalAlpha=.25;ctx.fillStyle='#47545c';ctx.fillRect(x+2+Math.round(jump/10),ground+2,16-Math.round(jump/5),2);ctx.globalAlpha=1;
     function block(px,py,bw,bh,color){ctx.fillStyle=color;ctx.fillRect(Math.round(px),Math.round(py),bw,bh);}
     function limb(ax,ay,bx,by,color){const steps=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let i=0;i<=steps;i+=1)block(ax+(bx-ax)*i/Math.max(1,steps),ay+(by-ay)*i/Math.max(1,steps),3,3,color);}
-    // Separate upper arms, forearms and bent legs respond to each jump phase.
-    block(x+3,bodyY,4,10,'#83949e');block(x+7,bodyY,8,9,'#d7dfdc');
-    block(x+6,bodyY-9,10,9,'#c7d2d1');block(x+8,bodyY-7,8,5,'#233746');block(x+9,bodyY-6,5,2,'#b4a67c');block(x+11,bodyY+3,3,3,'#b2a071');
+    // Use the selected avatar's actual head pixels and palette, with articulated limbs.
+    const character=avatars[avatarIndex],suit=character.colors[0],shade=character.colors[1];
+    const limbColor=avatarIndex===2?character.colors[2]:suit;
+    const legColor=avatarIndex===2?shade:suit;
+    character.rows.slice(0,6).forEach((row,y)=>[...row].forEach((value,col)=>{
+      if(value!=='0')block(x+1+col*2,bodyY-12+y*2,2,2,character.colors[Number(value)-1]);
+    }));
+    block(x+7,bodyY,8,9,suit);
+    character.rows.slice(6,10).forEach((row,y)=>{
+      for(let col=3;col<7;col++)if(row[col]!=='0')block(x+1+col*2,bodyY+y*2,2,2,character.colors[Number(row[col])-1]);
+    });
     const lift=airborne?Math.sin(progress*Math.PI)*8:0;
-    limb(x+6,bodyY+2,x+2,bodyY+5-lift*.4,'#b3c2c5');limb(x+2,bodyY+5-lift*.4,x,bodyY+8-lift,'#d7dfdc');
-    limb(x+15,bodyY+2,x+19,bodyY+4-lift*.5,'#b3c2c5');limb(x+19,bodyY+4-lift*.5,x+20,bodyY+7-lift,'#d7dfdc');
-    for(const side of [-1,1]){const hip=x+10+side*3,knee=x+10+side*(4+tuck*.7+squat*.4),ankle=x+10+side*5;const kneeY=bodyY+11-tuck,ankleY=airborne?foot-3-tuck:ground-3;limb(hip,bodyY+7,knee,kneeY,'#afbec1');limb(knee,kneeY,ankle,ankleY,'#d4dcda');block(ankle-1,ankleY+1,5,2,'#899ba5');}
+    limb(x+6,bodyY+2,x+2,bodyY+5-lift*.4,suit);limb(x+2,bodyY+5-lift*.4,x,bodyY+8-lift,limbColor);
+    limb(x+15,bodyY+2,x+19,bodyY+4-lift*.5,suit);limb(x+19,bodyY+4-lift*.5,x+20,bodyY+7-lift,limbColor);
+    for(const side of [-1,1]){const hip=x+10+side*3,knee=x+10+side*(4+tuck*.7+squat*.4),ankle=x+10+side*5;const kneeY=bodyY+11-tuck,ankleY=airborne?foot-3-tuck:ground-3;limb(hip,bodyY+7,knee,kneeY,legColor);limb(knee,kneeY,ankle,ankleY,legColor);block(ankle-1,ankleY+1,5,2,legColor);}
     if(!reduced.matches&&phase>=.74&&phase<.9){const age=(phase-.74)/.16;ctx.globalAlpha=(1-age)*.5;block(x-3-age*12,ground-1,2,2,'#e0e4dd');block(x+22+age*12,ground-2,2,2,'#e0e4dd');ctx.globalAlpha=1;}
 
   }
@@ -138,7 +146,7 @@
     for(let i=1;i<9;i++){tile(0,i*100/9);tile(100,i*100/9);}
     return rim;
   }
-  function selectAvatar(index){avatarIndex=index;avatarToggle.replaceChildren(avatarArt(index),avatarBorder());avatarToggle.setAttribute('aria-label',avatars[index].name+'，悬停或聚焦以更换小人');[...avatarOptions.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));try{localStorage.setItem('cosmos-terminal-avatar',String(index));}catch{}}
+  function selectAvatar(index){avatarIndex=index;avatarToggle.replaceChildren(avatarArt(index),avatarBorder());avatarToggle.setAttribute('aria-label',avatars[index].name+'，悬停或聚焦以更换小人');[...avatarOptions.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));try{localStorage.setItem('cosmos-terminal-avatar',String(index));}catch{}if(dialog.open)paintSpaceWallpaper(performance.now());}
   avatars.forEach((sprite,index)=>{const button=document.createElement('button');button.type='button';button.className='avatar-choice';button.setAttribute('aria-label',sprite.name);button.title=sprite.name;button.append(avatarArt(index),avatarBorder());button.addEventListener('click',()=>{selectAvatar(index);avatarOptions.hidden=true;avatarToggle.setAttribute('aria-expanded','false');avatarToggle.focus();});avatarOptions.append(button);});
   selectAvatar(avatarIndex);
   function showAvatars(){avatarOptions.hidden=false;avatarToggle.setAttribute('aria-expanded','true');}
