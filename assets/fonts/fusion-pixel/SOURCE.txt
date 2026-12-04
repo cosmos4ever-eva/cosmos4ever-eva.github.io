@@ -1,0 +1,3 @@
+Fusion Pixel Font 2026.11.10
+https://github.com/TakWolf/fusion-pixel-font
+https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-monospaced-otf.woff2-v2026.11.10.zip

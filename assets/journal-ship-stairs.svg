@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" shape-rendering="crispEdges">
+<path fill="#0b1119" d="M24 180h142l26 8-20 8H20l-12-8z"/>
+<path fill="#222d37" d="M44 24V16h24V8h112v8h24v16h16v96h-20v16h-38v-16H60v-12H44z"/>
+<path fill="#3b4752" d="M68 16h108v8h24v16H56V24h12z"/>
+<path fill="#2d3944" d="M148 40h72v80h-20v16h-40z"/>
+<path fill="#48535b" d="M164 44h36v8h-36zm0 16h36v8h-36z"/>
+<path fill="#19232e" d="M172 80h32v24h-32zM166 130h8v48h-8z"/>
+<path fill="#3a454d" d="M158 178h28v8h-28z"/>
+<g transform="translate(0 24)">
+<!-- Cropped spacecraft flank: stepped plating, recessed hatch and warm cabin light. -->
+<path fill="#141d27" d="M30 0h130v90h-18v8H68v-8H44V76H30z"/>
+<path fill="#4b5965" d="M38 0h122v74h-12v10H64V74H46V62h-8z"/>
+<path fill="#535e67" d="M44 0h116v20H48v32h-6z"/>
+<path fill="#434f59" d="M48 24h112v40h-14v12H64v-8H48z"/>
+<path fill="#34434f" d="M116 26h44v4h-40v22h40v4h-44zM48 57h18v4H48z"/>
+<path fill="#263440" d="M66 12h44v60H66z"/>
+<path fill="#75796e" d="M70 16h36v4H74v48h-4z"/>
+<path fill="#080e15" d="M76 22h28v46H76z"/>
+<path fill="#514c39" d="M80 24h20v38H80z"/>
+<path fill="#9a8351" d="M80 24h4v36h-4z"/>
+<path fill="#9a895f" d="M80 24h20v3H80z"/>
+<path fill="#263039" d="M84 36h16v4H84zm0 14h16v4H84z"/>
+<path fill="#64716e" d="M72 68h34v6H72z"/>
+<path fill="#303c47" d="M72 74h34v6H72z"/>
+<path fill="#a29162" d="M116 64h6v3h-6zm10 0h6v3h-6z"/>
+<path fill="#222e39" d="M138 4h4v12h-4zm10 0h4v12h-4z"/>
+<!-- Angled fold-out supports. Each tread has a top and a darker riser. -->
+<path fill="#28333e" d="M73 77h6v15h-6v18h-6v18h-6v18h-6v16h-8v-8h6v-18h6v-18h6V98h6z"/>
+<path fill="#4a5863" d="M104 77h6v15h-6v18h-6v18h-6v18h-6v16h-8v-8h6v-18h6v-18h6V98h6z"/>
+<g fill="#626f79">
+<path d="M72 82h34l-6 6H66zM66 100h34l-6 6H60zM60 118h34l-6 6H54zM54 136h34l-6 6H48zM48 154h34l-6 6H42z"/>
+</g>
+<g fill="#4d5b68"><path d="M66 88h34v5H66zM60 106h34v5H60zM54 124h34v5H54zM48 142h34v5H48zM42 160h34v5H42z"/></g>
+<g fill="#858b81"><path d="M66 88h34v2H66zM60 106h34v2H60zM54 124h34v2H54zM48 142h34v2H48zM42 160h34v2H42z"/></g>
+<g fill="#485660"><path d="M76 84h20v2H76zM70 102h20v2H70zM64 120h20v2H64zM58 138h20v2H58zM52 156h20v2H52z"/></g>
+<g fill="#a18e62"><rect x="100" y="80" width="4" height="4"/><rect x="94" y="98" width="4" height="4"/><rect x="88" y="116" width="4" height="4"/><rect x="82" y="134" width="4" height="4"/></g>
+</g></svg>

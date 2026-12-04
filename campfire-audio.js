@@ -1,14 +1,33 @@
 (() => {
   const button = document.getElementById('campfire-toggle');
   const status = document.getElementById('campfire-status');
-  if (!button) return;
-  let context, master, loaded, sources = [], wanted = false, revision = 0;
+  if (!button || window.__cosmosMusicInitialized) return;
+  window.__cosmosMusicInitialized = true;
+  let ownsAudio = false, lockPending = false, releaseAudio;
+  async function pauseAudio() {
+    ++revision;
+    gain(0, 0);
+    if (context) await context.suspend().catch(() => {});
+    if (releaseAudio) { releaseAudio(); releaseAudio = null; }
+    ownsAudio = false;
+    paint();
+  }
+  let context, master, loaded, sources = [], wanted = true, revision = 0, playable = false;
+  try { wanted = localStorage.getItem("cosmos-music-enabled") !== "false"; } catch {}
+  let resumePosition = 0, startedAt = null;
+  try { const saved = Number(sessionStorage.getItem('cosmos-music-position')); if (Number.isFinite(saved) && saved >= 0) resumePosition = saved; } catch {}
+  function savePlayback() {
+    try {
+      sessionStorage.setItem('cosmos-music-position', String(resumePosition + (startedAt === null ? 0 : Math.max(0, context.currentTime - startedAt))));
+    } catch {}
+  }
   function paint(label) {
-    button.dataset.state = label?.includes('LOADING') ? 'loading' : label ? 'error' : wanted ? 'on' : 'off';
-    button.title = label?.includes('LOADING') ? '声音加载中…' : label ? '加载失败，点击重试' : wanted ? 'turn off' : 'turn on';
-    if (label) status.textContent = button.title;
-    button.setAttribute('aria-pressed', String(wanted));
-    button.setAttribute('aria-label', wanted ? '关闭营火与木吉他背景音' : '播放营火与木吉他背景音');
+    const playing=wanted&&playable&&context?.state==='running';
+    button.dataset.state=label==='loading'?'loading':label==='error'?'error':playing?'on':wanted?'waiting':'off';
+    button.title=label==='error'?'加载失败，点击重试':wanted?'turn off':'turn on';
+    button.setAttribute('aria-pressed',String(wanted));
+    button.setAttribute('aria-label',wanted?'关闭营火与木吉他背景音':'播放营火与木吉他背景音');
+    status.textContent=label==='error'?'声音加载失败，请点击重试':label==='loading'?'声音加载中…':playing?'正在播放营火与木吉他':wanted?'音乐已开启，等待浏览器允许播放':'背景音已关闭';
   }
   function gain(value, seconds = .6) {
     if (!master) return;
@@ -23,49 +42,69 @@
       if (!response.ok) throw new Error('Audio unavailable');
       return context.decodeAudioData(await response.arrayBuffer());
     }));
+    startedAt = context.currentTime;
     tracks.forEach((buffer, i) => {
       const source = context.createBufferSource(), mix = context.createGain();
       source.buffer = buffer; source.loop = true;
       mix.gain.value = i === 0 ? .85 : .2;
-      source.connect(mix).connect(master); source.start(); sources.push(source);
+      source.connect(mix).connect(master); source.start(startedAt, resumePosition % buffer.duration); sources.push(source);
     });
   }
-  button.addEventListener('click', async () => {
-    wanted = !wanted;
-    const token = ++revision;
-    paint();
-    if (!wanted) { gain(0, .35); return; }
-    try {
-      if (!context) {
-        context = new (window.AudioContext || window.webkitAudioContext)();
-        master = context.createGain(); master.gain.value = 0;
-        master.connect(context.destination);
-      }
-      await context.resume();
-      if (token !== revision || !wanted) return;
-      paint('♫ LOADING…');
-      loaded ||= prepare().catch(error => { loaded = null; throw error; });
-      await loaded;
-      if (token !== revision || !wanted) return;
-      if (document.hidden) await context.suspend();
-      gain(.35, 1.2);
-      paint(); status.textContent = '正在播放营火与木吉他';
-    } catch {
-      if (token !== revision) return;
-      wanted = false; gain(0); paint('♫ 点击重试');
-      status.textContent = '声音加载失败，请点击重试';
+  async function startAudio(){
+    if(!wanted || document.hidden)return;
+    if (navigator.locks && !ownsAudio) {
+      if (lockPending) return;
+      lockPending = true;
+      navigator.locks.request('cosmos-background-audio', {ifAvailable:true}, async lock => {
+        lockPending = false;
+        if (!lock || !wanted || document.hidden) return;
+        ownsAudio = true;
+        const released = new Promise(resolve => { releaseAudio = resolve; });
+        startAudio();
+        await released;
+      }).catch(() => { lockPending = false; paint('error'); });
+      return;
     }
+    const token=++revision;
+    try{
+      if(!context){context=new(window.AudioContext||window.webkitAudioContext)();master=context.createGain();master.gain.value=0;master.connect(context.destination);context.addEventListener('statechange',()=>paint());}
+      const resumed=context.resume();paint();await resumed;
+      if(token!==revision||!wanted)return;
+      paint('loading');loaded ||= prepare().catch(error=>{loaded=null;throw error;});await loaded;
+      if(token!==revision||!wanted)return;
+      playable=true;if(document.hidden)await context.suspend();gain(.35,1.2);paint();
+    }catch{
+      if(token!==revision)return;
+      gain(0);paint('error');
+    }
+  }
+  button.addEventListener('click',()=>{
+    wanted=button.dataset.state==='error'?true:!wanted;++revision;
+    try{localStorage.setItem('cosmos-music-enabled',String(wanted));}catch{}
+    if(wanted)startAudio();else{pauseAudio();}savePlayback();
   });
-  document.addEventListener('visibilitychange', async () => {
-    if (!context) return;
-    try {
-      if (document.hidden) await context.suspend();
-      else if (wanted) await context.resume();
-    } catch { wanted = false; gain(0); paint(); }
+  function unlockAudio(event){
+    if(event.target instanceof Element&&event.target.closest('#campfire-toggle'))return;
+    if(wanted&&(!playable||context?.state!=='running'))startAudio();
+  }
+  document.addEventListener('pointerdown',unlockAudio,true);
+  document.addEventListener('click',unlockAudio,true);
+  document.addEventListener('keydown',unlockAudio,true);
+  document.addEventListener('visibilitychange',()=>{
+    savePlayback();
+    if(!context)return;
+    if(document.hidden)pauseAudio();else if(wanted)startAudio();
   });
-  window.addEventListener('pagehide', () => { context?.suspend().catch(() => {}); });
-  window.addEventListener('pageshow', () => { if (context && wanted) context.resume().catch(() => { wanted = false; paint(); }); });
-  paint();
+  window.addEventListener('pagehide',()=>{savePlayback();pauseAudio();});
+  window.addEventListener('storage', event => {
+    if (event.key !== 'cosmos-music-enabled') return;
+    wanted = event.newValue !== 'false';
+    if (!wanted) pauseAudio(); else startAudio();
+    paint();
+  });
+  setInterval(savePlayback, 1000);
+  window.addEventListener('pageshow',()=>{if(context&&wanted)startAudio();});
+  paint();if(wanted)startAudio();
   // A small pixel Saturn: retain a recognisable core while stirring local blocks.
   const canvas = document.getElementById('sound-planet'), ink = canvas?.getContext('2d');
   if (!ink) return;
