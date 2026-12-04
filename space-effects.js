@@ -75,6 +75,13 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
     const dockLeft=Math.max(16,Math.min(w-dockWidth-16,left+pw/2-dockWidth/2));
     const dockTop=top+ph+48;
     dock.style.left=dockLeft+'px';dock.style.top=dockTop+'px';dock.style.width=dockWidth+'px';
+    const orbitControl=dock.querySelector('.world-back');
+    // Shift only the orbit callout, leaving the collection control in place.
+    if(orbitControl){
+      orbitControl.style.left='0px';
+      const room=w-24-(dockLeft+orbitControl.offsetLeft+orbitControl.offsetWidth);
+      orbitControl.style.left=Math.max(0,Math.min(w<650?40:120,room))+'px';
+    }
     const panelTop=dockTop+dock.offsetHeight+20;
     panel.style.top=panelTop+'px';panel.style.maxHeight=Math.max(100,h-panelTop-24)+'px';
     const pad=28;size(probe,pw+pad*2,ph+pad*2);probe.style.width=probe.width+'px';probe.style.left=(left-pad)+'px';probe.style.top=(top-pad)+'px';
@@ -117,7 +124,7 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
       for(const pixel of pixels)if(Math.abs(pixel.x-column)<=3)bottom=Math.max(bottom,pixel.y+1);
       const anchorX=snap(left+column*unit+dx),anchorY=snap(top+bottom*unit+dy+18);
       const startX=snap(dockLeft+control.offsetLeft+control.offsetWidth/2+dx),startY=snap(dockTop+dy);
-      const elbowY=snap(top+ph+dy+28);
+      const elbowY=index===1?snap(anchorY+(startY-anchorY)*.55):snap(top+ph+dy+28);
       b.fillStyle='#edf2f6';b.globalAlpha=reduced.matches?.8:.7+.15*Math.sin(time*.8+index);
       vertical(startX,startY,elbowY);horizontal(startX,anchorX,elbowY);vertical(anchorX,elbowY,anchorY);
       b.fillStyle='#fff';b.globalAlpha=.9;
