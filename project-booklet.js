@@ -586,19 +586,32 @@
     const beam=document.createElement('div');beam.className='terminal-power-beam';beam.setAttribute('aria-hidden','true');dialog.append(beam);
     try{
       if(!reduced.matches){
-        const duration=returning?780:1050,options={duration,easing:'linear',fill:'both'};
+        const duration=returning?900:1150,options={duration,easing:'linear',fill:'both'};
         const opening=[
           {clipPath:'inset(50% 0 50% 0)',filter:'brightness(1)'},
-          {clipPath:'inset(49.85% 0 49.85% 0)',filter:'brightness(1.6)',offset:.32},
-          {clipPath:'inset(43% 0 43% 0)',filter:'brightness(1.25)',offset:.48},
-          {clipPath:'inset(10% 0 10% 0)',filter:'brightness(1.05)',offset:.72},
+          {clipPath:'inset(49.85% 0 49.85% 0)',filter:'brightness(1.6)',offset:.48},
+          {clipPath:'inset(43% 0 43% 0)',filter:'brightness(1.25)',offset:.62},
+          {clipPath:'inset(10% 0 10% 0)',filter:'brightness(1.05)',offset:.82},
           {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)',offset:.9},
           {clipPath:'inset(0% 0 0% 0)',filter:'brightness(1)'}
         ];
         animations.push(laptop.animate(returning?opening.map(frame=>({...frame,offset:1-(frame.offset??(frame===opening[0]?0:1))})).reverse():opening,options));
-        animations.push(beam.animate(returning?
-          [{opacity:0,transform:'translate(-50%,-50%) scaleX(1)'},{opacity:0,offset:.48},{opacity:1,transform:'translate(-50%,-50%) scaleX(1)',offset:.65},{opacity:1,transform:'translate(-50%,-50%) scaleX(.04)',offset:.88},{opacity:0,transform:'translate(-50%,-50%) scaleX(0)'}]:
-          [{opacity:0,transform:'translate(-50%,-50%) scaleX(.03)'},{opacity:1,transform:'translate(-50%,-50%) scaleX(.45)',offset:.12},{opacity:1,transform:'translate(-50%,-50%) scaleX(1)',offset:.25},{opacity:1,offset:.35},{opacity:0,offset:.58},{opacity:0}],options));
+        // Full-width pixel band: discrete vertical jumps, never horizontal growth.
+        const beamFrames=[
+          {opacity:1,transform:'translateY(0px)',offset:0},
+          {opacity:.8,transform:'translateY(-12px)',offset:.08},
+          {opacity:1,transform:'translateY(8px)',offset:.16},
+          {opacity:.65,transform:'translateY(-4px)',offset:.24},
+          {opacity:1,transform:'translateY(16px)',offset:.32},
+          {opacity:.85,transform:'translateY(-8px)',offset:.4},
+          {opacity:1,transform:'translateY(0px)',offset:.48},
+          {opacity:.7,transform:'translateY(4px)',offset:.6},
+          {opacity:0,transform:'translateY(0px)',offset:.7},
+          {opacity:0,transform:'translateY(0px)',offset:1}
+        ];
+        const beamMotion=returning?beamFrames.map(frame=>({...frame,offset:1-frame.offset})).reverse():beamFrames;
+        if(returning)beamMotion[beamMotion.length-1].opacity=0;
+        animations.push(beam.animate(beamMotion,{...options,easing:'steps(1,end)'}));
         animations.push(dialog.animate(returning?
           [{backgroundColor:'#000',opacity:1},{backgroundColor:'#000',opacity:1,offset:.9},{backgroundColor:'#000',opacity:0}]:
           [{backgroundColor:'#000'},{backgroundColor:'#000',offset:.9},{backgroundColor:'#080b10'}],options));
