@@ -124,9 +124,14 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
       for(const pixel of pixels)if(Math.abs(pixel.x-column)<=3)bottom=Math.max(bottom,pixel.y+1);
       const anchorX=snap(left+column*unit+dx),anchorY=snap(top+bottom*unit+dy+18);
       const startX=snap(dockLeft+control.offsetLeft+control.offsetWidth/2+dx),startY=snap(dockTop+dy);
-      const elbowY=index===1?snap(anchorY+(startY-anchorY)*.55):snap(top+ph+dy+28);
       b.fillStyle='#edf2f6';b.globalAlpha=reduced.matches?.8:.7+.15*Math.sin(time*.8+index);
-      vertical(startX,startY,elbowY);horizontal(startX,anchorX,elbowY);vertical(anchorX,elbowY,anchorY);
+      if(index===1){
+        const buttonLeft=snap(dockLeft+control.offsetLeft+dx),buttonMiddle=snap(dockTop+control.offsetTop+control.offsetHeight/2+dy);
+        vertical(anchorX,anchorY,buttonMiddle);horizontal(anchorX,buttonLeft,buttonMiddle);
+      }else{
+        const elbowY=snap(top+ph+dy+28);
+        vertical(startX,startY,elbowY);horizontal(startX,anchorX,elbowY);vertical(anchorX,elbowY,anchorY);
+      }
       b.fillStyle='#fff';b.globalAlpha=.9;
       for(let cy=-2;cy<=2;cy++)for(let cx=-2;cx<=2;cx++)if(cx*cx+cy*cy<=5)linePixel(anchorX+cx*grid,anchorY+cy*grid,true);
     });
