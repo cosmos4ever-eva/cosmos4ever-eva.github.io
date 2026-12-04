@@ -733,3 +733,6 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .terminal-key-hits{position:absolute;inset:0;z-index:2}
 .computer-expedition .terminal-key-hits .terminal-key-hit{position:absolute;margin:0;padding:0;min-width:0;min-height:0;border:0;background:transparent;box-shadow:none;border-radius:0;cursor:pointer;touch-action:none;outline:none}
 .computer-expedition .terminal-key-hits .terminal-key-hit:focus-visible{outline:1px solid #d5dedc;outline-offset:0}
+
+
+@media(pointer:fine){.computer-expedition .terminal-keyboard,.computer-expedition .terminal-key-hits,.computer-expedition .terminal-key-hits .terminal-key-hit{cursor:url("assets/pixel-cursor.svg?v=white-19") 3 2,auto}}
