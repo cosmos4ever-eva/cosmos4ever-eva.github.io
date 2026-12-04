@@ -270,8 +270,9 @@
   shipSprite.onload=()=>{const canvas=dialog.querySelector('.journal-ship-stairs'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,44,40);ctx.drawImage(shipSprite,0,0,44,40);};
   shipSprite.src='assets/journal-ship-stairs.svg?v=92';
   const musicButton=document.getElementById('campfire-toggle');
+  const musicPlayer=musicButton?.closest('.campfire-player')||musicButton;
   const musicAnchor=document.createComment('music-home');
-  if(musicButton)musicButton.before(musicAnchor);
+  if(musicPlayer)musicPlayer.before(musicAnchor);
   const musicDock=document.createElement('div');musicDock.className='journal-music';dialog.append(musicDock);
   const journalBrand=document.createElement('span');journalBrand.className='brand';journalBrand.textContent='cosmos4ever.';musicDock.append(journalBrand);
   let current, page = 0, opener, timer, currentKey;
@@ -534,7 +535,7 @@
     dialog.classList.toggle('reading-restored',Boolean(saved));
     let unlocked=false;try{unlocked=Boolean(saved)&&sessionStorage.getItem('cosmos-terminal-unlocked')===key;}catch{}
     clearTimeout(loginTimer);loginInput.value='';loginId.dataset.typed='Dr.Island';welcome.dataset.typed='WELCOME BACK';unlockButton.disabled=true;setLocked(!unlocked);
-    render(); terrain(); dialog.classList.remove('landed'); if(musicButton)musicDock.append(musicButton); dialog.showModal(); resumeTerrain();
+    render(); terrain(); dialog.classList.remove('landed'); if(musicPlayer)musicDock.append(musicPlayer); dialog.showModal(); resumeTerrain();
     (unlocked?dialog.querySelector('.terminal-relock'):dialog.querySelector('.journal-return-control')).focus();
     if(saved){dialog.classList.add('landed');if(!unlocked)beginLogin();}
     else timer = setTimeout(() => { dialog.classList.add('landed');if(!unlocked)beginLogin(); }, reduced.matches ? 0 : 1900);
@@ -544,7 +545,7 @@
     if (!link || !data[new URL(link.href).pathname.split('/').pop()]) return;
     event.preventDefault(); event.stopPropagation(); open(link);
   }, true);
-  function close() { zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');clearTimeout(loginTimer);loginInput.value='';stopTyping();try{sessionStorage.removeItem(readingKey);}catch{} clearTimeout(timer); cancelAnimationFrame(terrainFrame); terrainFrame=0; dialog.close(); if(musicButton&&musicAnchor.parentNode)musicAnchor.after(musicButton); (opener?.isConnected?opener:document.querySelector('.landing-details'))?.focus({preventScroll:true}); }
+  function close() { zoomAnimation?.cancel();zoomAnimation=null;unlockBusy=false;laptop.style.transformOrigin='';dialog.classList.remove('terminal-entering');clearTimeout(loginTimer);loginInput.value='';stopTyping();try{sessionStorage.removeItem(readingKey);}catch{} clearTimeout(timer); cancelAnimationFrame(terrainFrame); terrainFrame=0; dialog.close(); if(musicPlayer&&musicAnchor.parentNode)musicAnchor.after(musicPlayer); (opener?.isConnected?opener:document.querySelector('.landing-details'))?.focus({preventScroll:true}); }
   dialog.querySelector('.journal-return-control').onclick = close;
   function switchModule(index){
     if(laptop.classList.contains('terminal-is-locked')||!dialog.open||index===page||index<0||index>=current.pages.length)return;
