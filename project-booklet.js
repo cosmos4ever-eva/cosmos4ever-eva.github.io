@@ -17,7 +17,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'expedition computer-expedition';
   dialog.setAttribute('aria-labelledby', 'expedition-title');
-  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><img class="journal-campfire journal-campfire-gif" src="assets/nayvos-bonfire.gif" alt="" aria-hidden="true"><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
+  dialog.innerHTML = `<canvas class="landing-terrain" aria-hidden="true"></canvas><canvas class="journal-campfire journal-campfire-sprite" width="36" height="48" aria-hidden="true"></canvas><canvas class="journal-ship-stairs" width="44" height="40" aria-hidden="true"></canvas><div class="descent-hud" aria-hidden="true"><span>LANDING</span><span class="altimeter">SURFACE APPROACH</span><i></i></div><button type="button" class="journal-return-control" aria-label="返回飞船"></button><section class="mission-book"><aside class="book-cover"><span>MISSION TERMINAL</span><div class="book-identity"><a class="book-demo" target="_blank" rel="noopener noreferrer"><div class="book-demo-art"><div class="book-emblem" aria-hidden="true">✦</div></div><span class="book-demo-hint"><span class="demo-idle">PLAY THE DEMO ↗</span><span class="demo-hover">PLAY THE DEMO ↗</span></span></a><div class="book-project-entry"><h2 id="expedition-title"></h2><button type="button" class="terminal-relock" aria-label="Back to lock screen" title="Back to lock screen">×</button></div></div></aside><article class="book-sheet"><nav class="terminal-tabs" aria-label="功能模块"></nav><div class="book-content" aria-live="polite"></div></article><div class="terminal-keyboard" aria-hidden="true"><div class="terminal-keys"></div><div class="terminal-trackpad"></div></div></section>`;
   document.body.append(dialog);
   const relockButton=dialog.querySelector('.terminal-relock');
   relockButton.textContent='';
@@ -512,10 +512,23 @@
     if(shipSprite.complete&&shipSprite.naturalWidth){const canvas=dialog.querySelector('.journal-ship-stairs'),ink=canvas.getContext('2d');ink.clearRect(0,0,44,40);ink.imageSmoothingEnabled=false;ink.drawImage(shipSprite,0,0,44,40);shimmerObject(canvas,time);}
     paintBookText(time);
     paintLaptop(time);
+    paintCampfire(time);
     paintUnlock(time);
     paintSpaceWallpaper(time);
     paintPasswordRim(time);
     paintCloseRim(time);
+  }
+  // RODWAN's six original 36x48 frames retain their transparent background.
+  const campfireSheet = new Image();
+  campfireSheet.onload = () => { if (dialog.open) paintCampfire(0); };
+  campfireSheet.src = 'assets/rodwan-campfire-sheet.png';
+  function paintCampfire(time) {
+    if (!campfireSheet.complete || !campfireSheet.naturalWidth) return;
+    const ctx = dialog.querySelector('.journal-campfire').getContext('2d');
+    const frame = reduced.matches ? 0 : Math.floor(time / 120) % 6;
+    ctx.clearRect(0, 0, 36, 48);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(campfireSheet, frame * 36, 0, 36, 48, 0, 0, 36, 48);
   }
   function animateTerrain(time) {
     terrainFrame=0;
