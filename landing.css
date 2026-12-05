@@ -886,3 +886,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 @media(max-width:650px){.computer-expedition.direct-terminal .terminal-lock>.journal-return-control{top:72px;right:16px}}
 
 .computer-expedition.terminal-scene-transition .mission-book{will-change:clip-path,filter}
+
+/* Slightly larger entry lettering; canvas samples this same hit target. */
+.touch-surface{width:clamp(170px,21.5vw,340px)}
+@media(max-width:650px){.touch-surface{width:165px}}

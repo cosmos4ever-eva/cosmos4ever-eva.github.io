@@ -246,6 +246,10 @@
   function drawExplore(time){
     if(!exploreBounds)return;
     const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
+    const cycle=Math.floor(time/2.6),age=time-cycle*2.6;
+    const fault=!reduced.matches&&age<.55+rand(cycle+1801)*.3;
+    const frame=Math.floor(age/.1),letter=Math.floor(rand(cycle+1802)*7);
+    const mode=[0,1,2,0,2,1,0,2][frame%8];
     if(fade>0){
       for(const p of explorePixels){
         const x=b.x+p.x*unit,y=b.y+p.y*unit,phase=p.seed*Math.PI*2;
@@ -257,7 +261,19 @@
         const shimmer=pixelTwinkle(time,p.seed);
         ctx.globalAlpha=fade*shimmer;ctx.fillStyle='#fff';
         const drift=reduced.matches?0:Math.sin(time*.7+phase)*1.4;
-        ctx.fillRect(Math.round(x+p.dx+drift),Math.round(y+p.dy),Math.max(1,unit*.43),Math.max(1,unit*.43));
+        let fx=0,fy=0;
+        const selected=(Math.floor(p.x/6)-letter+7)%7<2;
+        if(fault&&selected){
+          if(mode===0)ctx.globalAlpha*=p.seed<.75?.12:.55;
+          else if(mode===1)ctx.globalAlpha=fade;
+          else{
+            const slice=Math.floor(p.y*2);
+            fx=(slice%2?1:-1)*Math.max(2,unit*.6);fy=(frame%3-1)*Math.max(1,unit*.15);
+            if(p.seed<.16)ctx.globalAlpha*=.15;
+            if(p.seed>.88){ctx.fillStyle='#a8c4d0';}
+          }
+        }
+        ctx.fillRect(Math.round(x+p.dx+drift+fx),Math.round(y+p.dy+fy),Math.max(1,unit*.43),Math.max(1,unit*.43));
       }
     }
     if(clickWave){
