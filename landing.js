@@ -247,7 +247,8 @@
     if(!exploreBounds)return;
     const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
     const highlighted=button.matches(':hover')||button.matches(':focus-visible');
-    exploreHighlight+=((highlighted?1:0)-exploreHighlight)*(reduced.matches?1:.12);
+    exploreHighlight+=((highlighted?1:0)-exploreHighlight)*(reduced.matches?1:.25);
+    if(Math.abs((highlighted?1:0)-exploreHighlight)<.015)exploreHighlight=highlighted?1:0;
     const cycle=Math.floor(time/1.25),age=time-cycle*1.25;
     const fault=!reduced.matches&&age<.65+rand(cycle+1801)*.2;
     const frame=Math.floor(age/.09),pick=cycle*17+Math.floor(frame/2);
@@ -274,10 +275,10 @@
             const slice=Math.floor(p.y*2);
             fx=(slice%2?1:-1)*Math.max(2,unit*.6);fy=(frame%3-1)*Math.max(1,unit*.15);
             if(p.seed<.16)ctx.globalAlpha*=.15;
-            if(p.seed>.88){ctx.fillStyle='#a8c4d0';}
+            if(p.seed>.88&&!highlighted){ctx.fillStyle='#a8c4d0';}
           }
         }
-        ctx.globalAlpha+=(fade-ctx.globalAlpha)*exploreHighlight*.38;
+        ctx.globalAlpha+=(fade*(.94+.06*p.seed)-ctx.globalAlpha)*exploreHighlight;
         ctx.fillRect(Math.round(x+p.dx+drift+fx),Math.round(y+p.dy+fy),Math.max(1,unit*.43),Math.max(1,unit*.43));
       }
     }
