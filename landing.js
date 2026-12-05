@@ -170,18 +170,15 @@
     }
     // Each visible block travels directly from the portrait to its own destination.
     const destinations=targets.map(t=>({x:t[0],y:t[1],delay:.08+t[2]*.48,duration:.5,size:step/ratio,letter:t[3],kind:'text'}));
-    if(planetFrames){
-      const cell=orbit.offsetWidth/110,left=orbit.offsetLeft+cell*5,top=orbit.offsetTop+cell*5;
-      for(let y=0;y<100;y++)for(let x=0;x<100;x++){
-        const k=(y*6000+x)*4;
-        if(planetFrames[k+3]<128)continue;
-        destinations.push({x:left+x*cell,y:top+y*cell,px:x,py:y,delay:rand(x+y*100)*.14,duration:.72,size:cell*.88,kind:'planet'});
-      }
-    }
     for(let i=portraitPixels.length-1;i>0;i--){const j=Math.floor(rand(i+81)*(i+1));[portraitPixels[i],portraitPixels[j]]=[portraitPixels[j],portraitPixels[i]];}
     const count=Math.max(portraitPixels.length,destinations.length);
     flights=Array.from({length:count},(_,i)=>{
-      const source=portraitPixels[i%portraitPixels.length],dest=destinations[i%destinations.length];
+      const source=portraitPixels[i%portraitPixels.length];
+      // Unused portrait pixels dissolve locally instead of assembling the obsolete globe.
+      const dest=i<destinations.length?destinations[i]:{
+        x:source.x+(rand(i+501)-.5)*28,y:source.y-12-rand(i+502)*24,
+        delay:rand(i+503)*.05,duration:.34,size:pixelSize,kind:'dissolve'
+      };
       return {source,dest,seed:rand(i+46),dx:0,dy:0};
     });
     ready=true;hero.classList.add('morph-ready');
@@ -394,8 +391,8 @@
         const letterColor=p.seed<.94?[250,241,222]:p.seed<.97?[204,219,237]:[243,222,182];
         rgb=rgb.map((v,c)=>v+(letterColor[c]-v)*u);
       }
-      // Portrait fragments dissolve into the orbital overview; verse stays above it.
-      if(b.kind==='planet')alpha*=1-ease(progress);
+      // Non-letter fragments disappear locally, with no intermediate sphere.
+      if(b.kind==='dissolve')alpha*=1-ease(progress/.38);
       else alpha*=1-system.amount;
       const size=pixelSize+(b.size-pixelSize)*u;
       const portraitShimmer=particleBrightness(time,p.seed);
