@@ -47,10 +47,17 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   const fitmindAtlas=new Image();fitmindAtlas.src='assets/fitmind-planet-frames.png';
   const loaded=fitmindAtlas.decode().catch(()=>{});
   const frames=new Map(),smooth=t=>t*t*(3-2*t);
+  function orbitPoint(i,w,h,angle,time){
+    const {rx,ry}=radii(i,w,h);
+    // Both orbital planes turn around the same central vertical axis.
+    const turn=reduced.matches?0:time*Math.PI*2/110;
+    const localX=Math.cos(angle)*rx,depth=Math.sin(angle)*rx*.6;
+    return {x:w*.5+localX*Math.cos(turn)+depth*Math.sin(turn),y:h*.62+Math.sin(angle)*ry};
+  }
   function position(i,w,h,time){
     const narrow=w<650,angle=(i===0?2.7:-.35)+time*Math.PI*2/(i===0?90:125);
-    const {rx,ry}=radii(i,w,h);
-    return {x:w*.5+Math.cos(angle)*rx,y:h*.62+Math.sin(angle)*ry,size:Math.min(w*(narrow?.22:.13),h*.22)*(i===0?.48:.64)};
+    const point=orbitPoint(i,w,h,angle,time);
+    return {...point,size:Math.min(w*(narrow?.22:.13),h*.22)*(i===0?.48:.64)};
   }
   function sprite(i,frame){
     const source=i===1?fitmindAtlas:atlas;
@@ -94,8 +101,9 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
         let lastX=Infinity,lastY=Infinity;
         for(let j=0;j<steps;j++){
           const a=j/steps*Math.PI*2;
-          const x=Math.round((w*.5+Math.cos(a)*rx)/block)*block;
-          const y=Math.round((h*.62+Math.sin(a)*ry)/block)*block;
+          const point=orbitPoint(i,w,h,a,reduced.matches?0:orbitTime);
+          const x=Math.round(point.x/block)*block;
+          const y=Math.round(point.y/block)*block;
           if(Math.hypot(x-lastX,y-lastY)<block*2.5)continue;
           const key=i+':'+j,phase=j*2.399+i*1.7;
           const d=disturbances.get(key)||{x:0,y:0};
@@ -109,9 +117,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
           const shimmer=reduced.matches?1:.32+.68*(.5+.5*Math.sin(time*(.85+(j%7)*.09)+phase));
           ctx.globalAlpha=appear*(1-u)*shimmer;
           ctx.fillStyle=i===0?'#b7c7df':'#9bb3d1';
-          const driftX=reduced.matches?0:Math.sin(time*.3+i*1.8)*6+Math.sin(time*.4+a*3)*3;
-          const driftY=reduced.matches?0:Math.cos(time*.26+i*1.4)*7+Math.sin(time*.35+a*2)*3;
-          ctx.fillRect(Math.round(x+d.x+driftX),Math.round(y+d.y+driftY),block,block);
+          ctx.fillRect(Math.round(x+d.x),Math.round(y+d.y),block,block);
           lastX=x;lastY=y;
         }
       }
