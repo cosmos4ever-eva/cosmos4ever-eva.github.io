@@ -6,9 +6,8 @@
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const projectPanel=hero.querySelector('.planet-project-panel'),projectLink=hero.querySelector('.planet-project-link');
-  const homeButton=document.createElement('button');
-  homeButton.type='button';homeButton.className='galaxy-home';homeButton.hidden=true;
-  homeButton.textContent='← RETURN HOME';homeButton.setAttribute('aria-label','返回首页');hero.append(homeButton);
+  const exploreHint=document.createElement('span');exploreHint.className='explore-click-hint';
+  exploreHint.textContent='CLICK TO EXPLORE ↗';exploreHint.setAttribute('aria-hidden','true');button.append(exploreHint);
   let infoOpen=false;
   const probeDock=document.createElement('div');probeDock.className='probe-dock';probeDock.hidden=true;
   const collectButton=document.createElement('button');collectButton.type='button';collectButton.className='probe-collect';
@@ -249,9 +248,12 @@
   function drawExplore(time){
     if(!exploreBounds)return;
     const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
-    const cycle=Math.floor(time/2.6),age=time-cycle*2.6;
-    const fault=!reduced.matches&&age<.55+rand(cycle+1801)*.3;
-    const frame=Math.floor(age/.1),letter=Math.floor(rand(cycle+1802)*7);
+    const highlighted=button.matches(':hover')||button.matches(':focus-visible');
+    const cycle=Math.floor(time/1.25),age=time-cycle*1.25;
+    const fault=!highlighted&&!reduced.matches&&age<.65+rand(cycle+1801)*.2;
+    const frame=Math.floor(age/.09),pick=cycle*17+Math.floor(frame/2);
+    const letter=Math.floor(rand(pick+1802)*7),second=(letter+2+Math.floor(rand(pick+1921)*4))%7;
+    const glow=highlighted||reduced.matches?1:.55+.45*(.5+.5*Math.sin(time*2.8));
     const mode=[0,1,2,0,2,1,0,2][frame%8];
     if(fade>0){
       for(const p of explorePixels){
@@ -261,11 +263,12 @@
         // Stir locally rather than evacuating the pointer center.
         p.dx+=(force*(Math.sin(time*2.3+phase)*19+(pointer.y-y)*.13)-p.dx)*.14;
         p.dy+=(force*(Math.cos(time*2+phase)*15-(pointer.x-x)*.13)-p.dy)*.14;
-        const shimmer=pixelTwinkle(time,p.seed);
-        ctx.globalAlpha=fade*shimmer;ctx.fillStyle='#fff';
-        const drift=reduced.matches?0:Math.sin(time*.7+phase)*1.4;
+        if(highlighted){p.dx=0;p.dy=0;}
+        const shimmer=highlighted?1:.65+.35*pixelTwinkle(time,p.seed);
+        ctx.globalAlpha=fade*shimmer*glow;ctx.fillStyle='#fff';
+        const drift=reduced.matches||highlighted?0:Math.sin(time*.7+phase)*1.4;
         let fx=0,fy=0;
-        const selected=(Math.floor(p.x/6)-letter+7)%7<2;
+        const selected=Math.floor(p.x/6)===letter||Math.floor(p.x/6)===second;
         if(fault&&selected){
           if(mode===0)ctx.globalAlpha*=p.seed<.75?.12:.55;
           else if(mode===1)ctx.globalAlpha=fade;
@@ -439,7 +442,7 @@
     button.setAttribute('aria-label',target?'项目星球':'EXPLORE：探索项目星球');
     button.tabIndex=target?-1:0;
     if(!target){projectPanel.hidden=true;projectLink.hidden=true;probeDock.hidden=true;}
-    homeButton.hidden=!target;back.hidden=!target;hero.classList.toggle('world-open',!!target);
+    back.hidden=!target;hero.classList.toggle('world-open',!!target);
   }
   function enterSystem(contact){
     if(contact)clickWave={...contact,at:clock};
@@ -462,13 +465,6 @@
     target=0;pointer.active=false;syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
-  homeButton.addEventListener('click',()=>{
-    exploreHand.cancel();setInfoOpen(false);system.reset();
-    target=progress=0;pointer.active=false;clickWave=null;
-    syncText();updateBack();hero.querySelector('.system-picker').hidden=true;
-    if(ready){draw(clock);start();}else fallback();
-    button.focus({preventScroll:true});saveView();
-  });
   back.addEventListener('click',()=>{
     setInfoOpen(false);system.back();probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
