@@ -6,8 +6,6 @@
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const projectPanel=hero.querySelector('.planet-project-panel'),projectLink=hero.querySelector('.planet-project-link');
-  const exploreHint=document.createElement('span');exploreHint.className='explore-click-hint';
-  exploreHint.textContent='CLICK TO EXPLORE ↗';exploreHint.setAttribute('aria-hidden','true');button.append(exploreHint);
   let infoOpen=false;
   const probeDock=document.createElement('div');probeDock.className='probe-dock';probeDock.hidden=true;
   const collectButton=document.createElement('button');collectButton.type='button';collectButton.className='probe-collect';
