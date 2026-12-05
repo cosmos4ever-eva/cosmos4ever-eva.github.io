@@ -6,6 +6,9 @@
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const projectPanel=hero.querySelector('.planet-project-panel'),projectLink=hero.querySelector('.planet-project-link');
+  const homeButton=document.createElement('button');
+  homeButton.type='button';homeButton.className='galaxy-home';homeButton.hidden=true;
+  homeButton.textContent='← RETURN HOME';homeButton.setAttribute('aria-label','返回首页');hero.append(homeButton);
   let infoOpen=false;
   const probeDock=document.createElement('div');probeDock.className='probe-dock';probeDock.hidden=true;
   const collectButton=document.createElement('button');collectButton.type='button';collectButton.className='probe-collect';
@@ -436,7 +439,7 @@
     button.setAttribute('aria-label',target?'项目星球':'EXPLORE：探索项目星球');
     button.tabIndex=target?-1:0;
     if(!target){projectPanel.hidden=true;projectLink.hidden=true;probeDock.hidden=true;}
-    back.hidden=!target;hero.classList.toggle('world-open',!!target);
+    homeButton.hidden=!target;back.hidden=!target;hero.classList.toggle('world-open',!!target);
   }
   function enterSystem(contact){
     if(contact)clickWave={...contact,at:clock};
@@ -459,6 +462,13 @@
     target=0;pointer.active=false;syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
+  homeButton.addEventListener('click',()=>{
+    exploreHand.cancel();setInfoOpen(false);system.reset();
+    target=progress=0;pointer.active=false;clickWave=null;
+    syncText();updateBack();hero.querySelector('.system-picker').hidden=true;
+    if(ready){draw(clock);start();}else fallback();
+    button.focus({preventScroll:true});saveView();
+  });
   back.addEventListener('click',()=>{
     setInfoOpen(false);system.back();probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
