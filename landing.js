@@ -243,18 +243,36 @@
   function pixelTwinkle(time,seed){
     return reduced.matches?1:.3+.7*(.5+.5*Math.sin(time*(1.3+seed)+seed*Math.PI*2));
   }
+  const exploreFault={next:0,until:0,pulse:0,id:0,frame:0,mode:0,letter:0,second:3};
+  function updateExploreFault(time){
+    const state=exploreFault;
+    if(time>=state.next){
+      state.id++;state.until=time+.12+rand(state.id+2901)*.63;
+      state.next=state.until+.15+Math.pow(rand(state.id+2902),2)*1.7;
+      state.pulse=time;
+    }
+    if(time<state.until&&time>=state.pulse){
+      state.frame++;const seed=state.id*61+state.frame*19;
+      state.pulse=time+.045+rand(seed+2910)*.16;
+      state.letter=Math.floor(rand(seed+2911)*7);
+      state.second=(state.letter+2+Math.floor(rand(seed+2912)*4))%7;
+      state.mode=Math.floor(rand(seed+2913)*3);
+    }
+    return state;
+  }
   function drawExplore(time){
     if(!exploreBounds)return;
     const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
     const highlighted=button.matches(':hover')||button.matches(':focus-visible');
     exploreHighlight+=((highlighted?1:0)-exploreHighlight)*(reduced.matches?1:.25);
     if(Math.abs((highlighted?1:0)-exploreHighlight)<.015)exploreHighlight=highlighted?1:0;
-    const cycle=Math.floor(time/1.25),age=time-cycle*1.25;
-    const fault=!reduced.matches&&age<.65+rand(cycle+1801)*.2;
-    const frame=Math.floor(age/.09),pick=cycle*17+Math.floor(frame/2);
-    const letter=Math.floor(rand(pick+1802)*7),second=(letter+2+Math.floor(rand(pick+1921)*4))%7;
-    const glow=reduced.matches?1:.55+.45*(.5+.5*Math.sin(time*2.8));
-    const mode=[0,1,2,0,2,1,0,2][frame%8];
+    const state=updateExploreFault(time);
+    const fault=!reduced.matches&&time<state.until;
+    const {frame,letter,second,mode}=state;
+    // Blend unrelated waves and slowly varying noise instead of a repeating pulse.
+    const step=Math.floor(time/.83),fraction=time/.83-step,smooth=fraction*fraction*(3-2*fraction);
+    const uneven=rand(step+3101)*(1-smooth)+rand(step+3102)*smooth;
+    const glow=reduced.matches?1:.56+.27*uneven+.09*Math.sin(time*1.73+.9)+.07*Math.sin(time*4.19+2.1);
     if(fade>0){
       for(const p of explorePixels){
         const x=b.x+p.x*unit,y=b.y+p.y*unit,phase=p.seed*Math.PI*2;
