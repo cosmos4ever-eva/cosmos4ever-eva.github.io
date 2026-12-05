@@ -68,7 +68,7 @@
     back.setAttribute('aria-label','RETURN TO ORBIT');back.title='RETURN TO ORBIT';
   }
   const exploreCells=[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[6,0],[10,0],[6,1],[10,1],[7,2],[9,2],[8,3],[7,4],[9,4],[6,5],[10,5],[6,6],[10,6],[12,0],[13,0],[14,0],[15,0],[12,1],[16,1],[12,2],[16,2],[12,3],[13,3],[14,3],[15,3],[12,4],[12,5],[12,6],[18,0],[18,1],[18,2],[18,3],[18,4],[18,5],[18,6],[19,6],[20,6],[21,6],[22,6],[25,0],[26,0],[27,0],[24,1],[28,1],[24,2],[28,2],[24,3],[28,3],[24,4],[28,4],[24,5],[28,5],[25,6],[26,6],[27,6],[30,0],[31,0],[32,0],[33,0],[30,1],[34,1],[30,2],[34,2],[30,3],[31,3],[32,3],[33,3],[30,4],[32,4],[30,5],[33,5],[30,6],[34,6],[36,0],[37,0],[38,0],[39,0],[40,0],[36,1],[36,2],[36,3],[37,3],[38,3],[39,3],[36,4],[36,5],[36,6],[37,6],[38,6],[39,6],[40,6]];
-  let explorePixels=[],exploreBounds=null,clickWave=null;
+  let explorePixels=[],exploreBounds=null,clickWave=null,exploreHighlight=0;
   let portraitPixels=[],pixelSize=5,nightSky,skyStars=[],verseCaret=null,caretStarted=null,textLetterCount=0;
   let reflectionMap=null;
   let visor={x:0,y:0,rx:1,ry:1},atlas, width, height, ratio, frame = 0, last = 0;
@@ -247,11 +247,12 @@
     if(!exploreBounds)return;
     const b=exploreBounds,unit=b.w/41,fade=1-ease(progress*6);
     const highlighted=button.matches(':hover')||button.matches(':focus-visible');
+    exploreHighlight+=((highlighted?1:0)-exploreHighlight)*(reduced.matches?1:.12);
     const cycle=Math.floor(time/1.25),age=time-cycle*1.25;
-    const fault=!highlighted&&!reduced.matches&&age<.65+rand(cycle+1801)*.2;
+    const fault=!reduced.matches&&age<.65+rand(cycle+1801)*.2;
     const frame=Math.floor(age/.09),pick=cycle*17+Math.floor(frame/2);
     const letter=Math.floor(rand(pick+1802)*7),second=(letter+2+Math.floor(rand(pick+1921)*4))%7;
-    const glow=highlighted||reduced.matches?1:.55+.45*(.5+.5*Math.sin(time*2.8));
+    const glow=reduced.matches?1:.55+.45*(.5+.5*Math.sin(time*2.8));
     const mode=[0,1,2,0,2,1,0,2][frame%8];
     if(fade>0){
       for(const p of explorePixels){
@@ -261,10 +262,9 @@
         // Stir locally rather than evacuating the pointer center.
         p.dx+=(force*(Math.sin(time*2.3+phase)*19+(pointer.y-y)*.13)-p.dx)*.14;
         p.dy+=(force*(Math.cos(time*2+phase)*15-(pointer.x-x)*.13)-p.dy)*.14;
-        if(highlighted){p.dx=0;p.dy=0;}
-        const shimmer=highlighted?1:.65+.35*pixelTwinkle(time,p.seed);
+        const shimmer=.65+.35*pixelTwinkle(time,p.seed);
         ctx.globalAlpha=fade*shimmer*glow;ctx.fillStyle='#fff';
-        const drift=reduced.matches||highlighted?0:Math.sin(time*.7+phase)*1.4;
+        const drift=reduced.matches?0:Math.sin(time*.7+phase)*1.4;
         let fx=0,fy=0;
         const selected=Math.floor(p.x/6)===letter||Math.floor(p.x/6)===second;
         if(fault&&selected){
@@ -277,6 +277,7 @@
             if(p.seed>.88){ctx.fillStyle='#a8c4d0';}
           }
         }
+        ctx.globalAlpha+=(fade-ctx.globalAlpha)*exploreHighlight*.38;
         ctx.fillRect(Math.round(x+p.dx+drift+fx),Math.round(y+p.dy+fy),Math.max(1,unit*.43),Math.max(1,unit*.43));
       }
     }

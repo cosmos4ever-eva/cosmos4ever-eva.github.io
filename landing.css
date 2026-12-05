@@ -894,5 +894,5 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 
 /* Extend hover/click area without moving or scaling the visible lettering. */
-.hero .touch-surface::before{content:"";position:absolute;inset:-32px -48px;background:transparent;border:0;box-shadow:none;pointer-events:auto}
-@media(max-width:650px){.hero .touch-surface::before{inset:-24px -20px}}
+.hero .touch-surface::before{content:"";position:absolute;inset:-64px -90px;background:transparent;border:0;box-shadow:none;pointer-events:auto}
+@media(max-width:650px){.hero .touch-surface::before{inset:-44px -28px}}
