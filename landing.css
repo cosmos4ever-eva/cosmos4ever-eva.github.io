@@ -1035,3 +1035,13 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-hover-card[data-project="0"]{width:min(350px,calc(100vw - 32px))}
 .planet-hover-card[data-project="0"] .project-label-heading strong{white-space:nowrap}
 @media(max-width:370px){.planet-hover-card[data-project="0"] .project-label-heading{flex-wrap:wrap}}
+
+/* The label travels through front/back depth while the Saturn stays fixed. */
+.project-label-open>span{
+  position:absolute;left:50%;top:50%;width:max-content;margin:0;padding:2px 3px;
+  font-size:10px;line-height:1;pointer-events:none;transform-origin:center;
+  background:radial-gradient(ellipse,#15202dcc 25%,#15202d00 72%);
+  will-change:transform,opacity;
+}
+.project-explore-planet{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.project-label-open>span{will-change:auto}}

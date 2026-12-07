@@ -13,6 +13,21 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   const ring=document.createElementNS(ns,'ellipse');ring.setAttribute('cx','50');ring.setAttribute('cy','32');ring.setAttribute('rx','45');ring.setAttribute('ry','12');ring.setAttribute('transform','rotate(-24 50 32)');
   explorePlanet.append(globe,ring);
   const exploreLabel=document.createElement('span');exploreLabel.textContent='EXPLORE';previewHint.replaceChildren(explorePlanet,exploreLabel);
+  let explorePhase=Math.PI/2,exploreHover=false,exploreFocus=false;
+  previewHint.addEventListener('pointerenter',()=>{exploreHover=true;});
+  previewHint.addEventListener('pointerleave',()=>{exploreHover=false;});
+  previewHint.addEventListener('focus',()=>{exploreFocus=true;});
+  previewHint.addEventListener('blur',()=>{exploreFocus=false;});
+  function drawExploreOrbit(dt=0){
+    if(!preview.hidden&&(exploreHover||exploreFocus)&&!reduced.matches)explorePhase=(explorePhase+dt*Math.PI*2/6)%(Math.PI*2);
+    const a=explorePhase,u=45*Math.cos(a),v=12*Math.sin(a),tilt=-24*Math.PI/180;
+    // SVG is letterboxed to 94 x 60.16 inside the 94 x 64 button.
+    const x=(u*Math.cos(tilt)-v*Math.sin(tilt))*.94,y=(u*Math.sin(tilt)+v*Math.cos(tilt))*.94;
+    const depth=Math.sin(a),turn=Math.cos(a)*65;
+    exploreLabel.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) perspective(180px) translateZ(${depth*21}px) rotateZ(-24deg) rotateY(${turn}deg)`;
+    exploreLabel.style.opacity=String(.48+.52*(depth+1)/2);
+  }
+  drawExploreOrbit();
   const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
   const hologramCorners=document.createElement('span');hologramCorners.className='project-hologram-corners';hologramCorners.setAttribute('aria-hidden','true');
   for(let corner=0;corner<4;corner++)hologramCorners.append(document.createElement('i'));
@@ -103,6 +118,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
     restore(saved){hidePreview();hovered.clear();focused.clear();selected=saved.index===1?1:0;orbitTime=Number.isFinite(saved.orbitTime)?saved.orbitTime:0;target=saved.detail?1:0;amount=target;frozen=null;},
     draw(ctx,w,h,time,visibility,pointer={active:false}){
       const dt=Math.max(0,Math.min(.07,time-lastTime));lastTime=time;
+      drawExploreOrbit(dt);
       if(!reduced.matches&&visibility>.98&&amount===0&&target===0&&!hovered.size&&!focused.size)orbitTime+=dt;
       amount=reduced.matches?target:Math.max(0,Math.min(1,amount+(target?1:-1)*dt/1.65));
       const u=smooth(amount),appear=smooth(Math.max(0,Math.min(1,(visibility-.55)/.45)));
