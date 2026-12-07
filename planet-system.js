@@ -7,15 +7,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   previewNumber.className='project-label-number';previewTags.className='project-label-tags';previewConnector.className='project-label-connector';previewConnector.setAttribute('aria-hidden','true');
   previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='EXPLORE';previewHint.setAttribute('aria-label','探索项目');
   const exploreRim=document.createElement('span');exploreRim.className='project-explore-rim';exploreRim.setAttribute('aria-hidden','true');
-  let rimIndex=0;
-  function rimPixel(x,y){
-    const pixel=document.createElement('i'),index=++rimIndex;
-    const seed=(Math.sin(index*127.1+31.7)*43758.5453)%1,random=Math.abs(seed);
-    pixel.style.cssText=`left:${x}%;top:${y}%;--pixel-time:${1.4+random*3.1}s;--pixel-delay:${-random*7-index*.13}s;--pixel-low:${.2+random*.22}`;
-    exploreRim.append(pixel);
-  }
-  for(let i=0;i<=12;i++){rimPixel(i*100/12,0);rimPixel(i*100/12,100);}
-  for(let i=1;i<4;i++){rimPixel(0,i*25);rimPixel(100,i*25);}
+  for(let corner=0;corner<2;corner++)exploreRim.append(document.createElement('i'));
   previewHint.append(exploreRim);
   const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
   const hologramCorners=document.createElement('span');hologramCorners.className='project-hologram-corners';hologramCorners.setAttribute('aria-hidden','true');
