@@ -42,7 +42,7 @@
     titleImage.src=activeProject?'assets/fitmind-label-pixel.svg?v=51':'assets/nlp-label-pixel.svg?v=51';
     titleImage.alt=activeProject?'FITMIND':'LEARNING ASSISTANT';projectTitle.replaceChildren(titleImage);
     dossier.querySelector('.planet-project-description').textContent=descriptions[activeProject];
-    dossier.querySelector('.landing-details').href=project.href;
+
 
     projectPanel.querySelector('.planet-project-title').replaceChildren(titleImage.cloneNode(true));
     projectPanel.querySelector('.planet-project-summary').textContent=project.summary;
@@ -53,9 +53,23 @@
     dossier.querySelector('.dossier-number').textContent=`PROJECT / 0${activeProject+1}`;
     dossier.querySelector('.dossier-category').textContent=activeProject?'FITNESS / AI':'EDUCATION / AI';
     const preview=dossier.querySelector('.dossier-image');
-    preview.src=activeProject?'assets/fitmind-product-preview.jpg':'assets/learning-product-preview.jpg';
-    preview.alt=activeProject?'FitMind 实际产品界面：上传训练视频，开始动作复盘':'Learning Assistant 实际产品界面：课程资料与学习助手';
-    dossier.querySelector('.dossier-caption').textContent=activeProject?'实际产品界面 · 从一段训练视频开始':'实际产品界面 · 从课程资料开始学习';
+    const imageLink=dossier.querySelector('.dossier-full-image');
+    const pending=dossier.querySelector('.dossier-preview-pending');
+    const tabs=dossier.querySelector('.dossier-preview-tabs');
+    const shots=activeProject?[
+      {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
+      {label:'02 动作分析',src:null,caption:'动作分析 · 等待真实示例视频后补充结果截图'},
+      {label:'03 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'}
+    ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
+    const showShot=index=>{
+      const shot=shots[index];imageLink.hidden=!shot.src;pending.hidden=!!shot.src;
+      if(shot.src){preview.src=shot.src;preview.alt=shot.caption;imageLink.href=shot.src;}
+      dossier.querySelector('.dossier-caption').textContent=shot.caption+(shot.src?' · 点击图片查看原图':'');
+      [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+    };
+    tabs.replaceChildren();tabs.hidden=shots.length===1;
+    shots.forEach((shot,index)=>{const tab=document.createElement('button');tab.type='button';tab.textContent=shot.label;tab.addEventListener('click',()=>showShot(index));tabs.append(tab);});
+    showShot(0);
     dossier.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
     if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
     if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
