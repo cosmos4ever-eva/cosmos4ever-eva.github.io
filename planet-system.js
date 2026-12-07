@@ -1,13 +1,17 @@
 // The same planet moves from its orbit to the project reading view.
 window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   const picker=hero.querySelector('.system-picker'),buttons=[...picker.querySelectorAll('button')];
-  const preview=document.createElement('div');preview.className='planet-hover-card';preview.id='planet-hover-card';preview.role='tooltip';preview.hidden=true;
-  const previewTitle=document.createElement('strong'),previewText=document.createElement('p'),previewHint=document.createElement('small');
-  previewHint.textContent='点击星球，探索项目 →';preview.append(previewTitle,previewText,previewHint);picker.append(preview);
+  const preview=document.createElement('div');preview.className='planet-hover-card';preview.id='planet-hover-card';preview.role='group';preview.setAttribute('aria-label','项目预览');preview.hidden=true;
+  const previewTitle=document.createElement('strong'),previewText=document.createElement('p'),previewHint=document.createElement('button');
+  const previewNumber=document.createElement('span'),previewTags=document.createElement('div'),previewConnector=document.createElement('i');
+  previewNumber.className='project-label-number';previewTags.className='project-label-tags';previewConnector.className='project-label-connector';previewConnector.setAttribute('aria-hidden','true');
+  previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='查看项目 ↗';
+  preview.append(previewConnector,previewNumber,previewTitle,previewText,previewTags,previewHint);picker.append(preview);
   const previews=[
-    ['LEARNING ASSISTANT','基于 NLP 课程资料，结合学习问题与练习表现，提供有课程依据的个性化反馈与辅导，降低认知负荷，形成学习闭环。'],
-    ['FITMIND','上传居家训练视频，查看动作计数与训练复盘；通过对话记录偏好，让下一次训练更适合自己。']
+    ['LEARNING ASSISTANT','把课程资料变成个性化学习辅导。',['课程问答','学习计划','练习反馈']],
+    ['FITMIND','居家训练的视频复盘助手。',['视频分析','动作反馈','训练记录']]
   ];
+  previewHint.addEventListener('click',()=>{if(previewIndex>=0)enter(previewIndex);});
   function setSignText(element,text,offset=0){
     element.replaceChildren();element.setAttribute('aria-label',text);
     for(const [index,char] of [...text].entries()){
@@ -18,7 +22,6 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
       element.append(pixel);
     }
   }
-  setSignText(previewHint,'点击星球，探索项目 →',71);
   let previewIndex=-1,previewTimer;
   function hidePreview(){clearTimeout(previewTimer);preview.hidden=true;previewIndex=-1;buttons.forEach(b=>b.removeAttribute('aria-describedby'));}
   function placePreview(){
@@ -30,13 +33,19 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
     x=Math.max(16,Math.min(x,base.width-width-16));
     const y=Math.max(90,Math.min(r.top-base.top+(r.height-height)/2,base.height-height-24));
     preview.style.left=x+'px';preview.style.top=y+'px';
+    preview.dataset.side=x>=r.right-base.left?'right':'left';
+    preview.style.setProperty('--connector-y',Math.max(12,Math.min(height-12,r.top-base.top+r.height/2-y))+'px');
   }
   function showPreview(i){
     if(picker.hidden||amount>.001)return;
-    clearTimeout(previewTimer);previewIndex=i;setSignText(previewTitle,previews[i][0]);setSignText(previewText,previews[i][1],23);
+    clearTimeout(previewTimer);previewIndex=i;setSignText(previewTitle,previews[i][0]);previewText.textContent=previews[i][1];
+    previewNumber.textContent='PROJECT / '+String(i+1).padStart(2,'0');
+    previewTags.replaceChildren(...previews[i][2].map(text=>{const tag=document.createElement('span');tag.textContent=text;return tag;}));
     preview.hidden=false;buttons[i].setAttribute('aria-describedby',preview.id);placePreview();
   }
   function scheduleHide(){clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(!hovered.size&&!focused.size)hidePreview();},120);}
+  preview.addEventListener('focusin',()=>{clearTimeout(previewTimer);if(previewIndex>=0)focused.add(previewIndex);});
+  preview.addEventListener('focusout',e=>{if(!preview.contains(e.relatedTarget)){focused.delete(previewIndex);scheduleHide();}});
   preview.addEventListener('pointerenter',()=>{clearTimeout(previewTimer);if(previewIndex>=0)hovered.add(previewIndex);});
   preview.addEventListener('pointerleave',()=>{hovered.delete(previewIndex);scheduleHide();});
   picker.addEventListener('keydown',e=>{if(e.key==='Escape'&&!preview.hidden){e.stopPropagation();hidePreview();}});
@@ -66,7 +75,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
 
     frames.set(key,c);return c;
   }
-  function enter(i){if(amount>0.01)return;hidePreview();selected=i;target=1;frozen=previous?.map(p=>({...p}));onSelect(i);buttons[i].blur();}
+  function enter(i){if(amount>0.01)return;hidePreview();hovered.clear();focused.clear();selected=i;target=1;frozen=previous?.map(p=>({...p}));onSelect(i);buttons[i].blur();}
   buttons.forEach((button,i)=>{
     button.addEventListener('click',()=>enter(i));
     button.addEventListener('pointerenter',()=>{hovered.add(i);showPreview(i);});
