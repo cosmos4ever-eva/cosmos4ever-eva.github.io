@@ -5,8 +5,8 @@
   const heading = document.querySelector('.hero-verse');
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
-  const projectPanel=hero.querySelector('.planet-project-panel'),projectLink=hero.querySelector('.planet-project-link');
-  let infoOpen=false;
+  const projectPanel=hero.querySelector('.planet-project-panel:not(.project-dossier)'),dossier=hero.querySelector('.project-dossier'),projectLink=hero.querySelector('.planet-project-link');
+  let infoOpen=false,dossierOpen=false;
   const probeDock=document.createElement('div');probeDock.className='probe-dock';probeDock.hidden=true;
   const collectButton=document.createElement('button');collectButton.type='button';collectButton.className='probe-collect';
   projectPanel.id='project-information';collectButton.setAttribute('aria-controls',projectPanel.id);
@@ -21,7 +21,7 @@
     if(!value&&projectPanel.contains(document.activeElement))collectButton.focus();
   }
   collectButton.addEventListener('click',()=>{setInfoOpen(!infoOpen);if(reduced.matches)draw(clock);else start();});
-  const projectTitle=hero.querySelector('.planet-project-title'),projectSummary=hero.querySelector('.planet-project-summary');
+  const projectTitle=dossier.querySelector('.planet-project-title'),projectSummary=dossier.querySelector('.planet-project-summary');
   const projects=[
     {title:'LEARNING ASSISTANT',summary:'课程问答、学习计划与练习反馈',href:'nlp-learning-agent.html'},
     {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'fitmind.html'}
@@ -41,18 +41,22 @@
     const titleImage=document.createElement('img');titleImage.className='project-title-pixels';
     titleImage.src=activeProject?'assets/fitmind-label-pixel.svg?v=51':'assets/nlp-label-pixel.svg?v=51';
     titleImage.alt=activeProject?'FITMIND':'LEARNING ASSISTANT';projectTitle.replaceChildren(titleImage);
-    projectPanel.querySelector('.planet-project-description').textContent=descriptions[activeProject];
-    projectPanel.querySelector('.landing-details').href=project.href;
+    dossier.querySelector('.planet-project-description').textContent=descriptions[activeProject];
+    dossier.querySelector('.landing-details').href=project.href;
 
+    projectPanel.querySelector('.planet-project-title').replaceChildren(titleImage.cloneNode(true));
+    projectPanel.querySelector('.planet-project-summary').textContent=project.summary;
+    projectPanel.querySelector('.planet-project-description').textContent=descriptions[activeProject];
+    projectPanel.querySelector('.satellite-land').href=project.href;
     if(system)system.select(activeProject);
     projectSummary.textContent=activeProject?'把一次居家练习，变成可回看的复盘。':'把课程资料，变成下一步学习行动。';
-    projectPanel.querySelector('.dossier-number').textContent=`PROJECT / 0${activeProject+1}`;
-    projectPanel.querySelector('.dossier-category').textContent=activeProject?'FITNESS / AI':'EDUCATION / AI';
-    const preview=projectPanel.querySelector('.dossier-image');
+    dossier.querySelector('.dossier-number').textContent=`PROJECT / 0${activeProject+1}`;
+    dossier.querySelector('.dossier-category').textContent=activeProject?'FITNESS / AI':'EDUCATION / AI';
+    const preview=dossier.querySelector('.dossier-image');
     preview.src=activeProject?'assets/fitmind-product-preview.jpg':'assets/learning-product-preview.jpg';
     preview.alt=activeProject?'FitMind 实际产品界面：上传训练视频，开始动作复盘':'Learning Assistant 实际产品界面：课程资料与学习助手';
-    projectPanel.querySelector('.dossier-caption').textContent=activeProject?'实际产品界面 · 从一段训练视频开始':'实际产品界面 · 从课程资料开始学习';
-    projectPanel.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
+    dossier.querySelector('.dossier-caption').textContent=activeProject?'实际产品界面 · 从一段训练视频开始':'实际产品界面 · 从课程资料开始学习';
+    dossier.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
     if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
     if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
   }
@@ -70,7 +74,7 @@
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   const exploreHand=window.createExploreHand();
-  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{setInfoOpen(true);selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
+  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{dossierOpen=false;setInfoOpen(false);selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
   function updateBack(){
     back.setAttribute('aria-label','RETURN TO ORBIT');back.title='RETURN TO ORBIT';
   }
@@ -358,8 +362,9 @@
     drawNightSky(time);
     system.draw(ctx,width,height,time,progress,pointer);
     const atCraft=target===1&&progress>=.98&&system.amount>=.98;
-    projectPanel.hidden=!(atCraft&&infoOpen);
-    hero.classList.toggle("project-dossier-open",atCraft&&infoOpen);
+    projectPanel.hidden=!(atCraft&&infoOpen&&!dossierOpen);
+    dossier.hidden=!(atCraft&&dossierOpen);
+    hero.classList.toggle("project-dossier-open",atCraft&&dossierOpen);
     probeDock.hidden=!atCraft;collectButton.hidden=!atCraft;
     spaceEffects.draw(width,height,time,atCraft);
     const glitch=verseGlitch(time);
@@ -483,14 +488,26 @@
     exploreHand.tap(clock,enterSystem);start();
   });
   function leaveWorld(){
+    if(dossierOpen){dossier.querySelector('.dossier-close').click();return;}
     if(infoOpen){setInfoOpen(false);if(reduced.matches)draw(clock);else start();return;}
     if(system.active){system.back();if(reduced.matches)draw(clock);updateBack();if(!reduced.matches)start();return;}
     target=0;pointer.active=false;syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
-  projectPanel.querySelector('.dossier-close').addEventListener('click',()=>back.click());
+  projectPanel.querySelector('.satellite-land').addEventListener('click',event=>{
+    event.preventDefault();dossierOpen=true;
+    if(reduced.matches)draw(clock);else start();
+    requestAnimationFrame(()=>dossier.querySelector('.dossier-close').focus({preventScroll:true}));
+  });
+  dossier.querySelector('.dossier-close').addEventListener('click',()=>{
+    dossierOpen=false;setInfoOpen(true);
+    if(reduced.matches)draw(clock);else start();
+    requestAnimationFrame(()=>projectPanel.querySelector('.satellite-land').focus({preventScroll:true}));
+  });
+  dossier.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   projectPanel.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   back.addEventListener('click',()=>{
+    dossierOpen=false;
     setInfoOpen(false);system.back();probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
     hero.querySelectorAll('.system-planet')[activeProject]?.focus({preventScroll:true});
@@ -510,7 +527,7 @@
     if(!ready)return;
     const rail=document.querySelector('#main'),pages=[...rail.children].filter(el=>el.tagName==='SECTION');
     const page=pages.reduce((best,p)=>Math.abs(p.offsetLeft-rail.scrollLeft)<Math.abs(best.offsetLeft-rail.scrollLeft)?p:best,pages[0]);
-    try{sessionStorage.setItem('cosmos-view-v1',JSON.stringify({world:target===1,system:system.snapshot(),infoOpen,project:activeProject,page:page?.id}));}catch{}
+    try{sessionStorage.setItem('cosmos-view-v1',JSON.stringify({world:target===1,system:system.snapshot(),infoOpen,dossierOpen,project:activeProject,page:page?.id}));}catch{}
   }
   window.addEventListener('pagehide',saveView);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)saveView();});
@@ -520,7 +537,7 @@
     if(!saved||typeof saved.world!=='boolean')return;
     target=progress=saved.world?1:0;
     system.restore(saved.world&&saved.system?saved.system:{});
-    selectProject(saved.project===1?1:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
+    dossierOpen=!!(saved.world&&saved.system?.detail&&saved.dossierOpen);selectProject(saved.project===1?1:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
     syncText();updateBack();
   }
   async function init(){
@@ -589,7 +606,7 @@
 
 // Disturb only the lettering near the pointer; the border remains in place.
 (() => {
-  const link=document.querySelector('.landing-details'),svg=link?.querySelector('svg.land-label-pixels');
+  const link=document.querySelector('.satellite-land'),svg=link?.querySelector('svg.land-label-pixels');
   if(!svg)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),tiles=[...svg.querySelectorAll('rect')];
   link.addEventListener('pointermove',event=>{

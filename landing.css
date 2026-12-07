@@ -261,7 +261,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .journal-music{position:absolute;left:5vw;top:4vh;z-index:3}
 @media(max-width:650px){.expedition .book-close{width:200px;height:46px}.journal-music{top:3vh}}
 /* Keep focus feedback within the existing frame, without an outer white ring. */
-.planet-project-panel .landing-actions .landing-details:focus-visible{outline:none;border-color:#d4e1ef;box-shadow:inset 0 0 0 1px #718399,3px 3px 0 #344152}
+.planet-project-panel .landing-actions :is(.landing-details,.satellite-land):focus-visible{outline:none;border-color:#d4e1ef;box-shadow:inset 0 0 0 1px #718399,3px 3px 0 #344152}
 
 /* One canvas owns both glyphs and perimeter; no legacy DOM frame. */
 .expedition .journal-return-control{position:absolute;right:5vw;top:4vh;z-index:3;width:250px;height:52px;margin:0;padding:0;border:0!important;outline:0!important;border-radius:0;box-shadow:none!important;background:transparent;cursor:pointer}
@@ -395,7 +395,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-project-panel .landing-actions a{position:relative;border:2px solid transparent;--action-rim:#8596aa}
 .planet-project-panel .landing-actions a::before{content:"";position:absolute;inset:-2px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--action-rim) 0 3px,transparent 3px 8px) left top/100% 3px no-repeat,repeating-linear-gradient(90deg,var(--action-rim) 0 3px,transparent 3px 8px) left bottom/100% 3px no-repeat,repeating-linear-gradient(0deg,var(--action-rim) 0 3px,transparent 3px 8px) left top/3px 100% no-repeat,repeating-linear-gradient(0deg,var(--action-rim) 0 3px,transparent 3px 8px) right top/3px 100% no-repeat}
 .planet-project-panel .landing-actions a:hover,.planet-project-panel .landing-actions a:focus-visible{border-color:transparent;--action-rim:#b7d4ef;outline:none}
-.planet-project-panel .landing-actions .landing-details:focus-visible{border-color:transparent;box-shadow:3px 3px 0 #344152}
+.planet-project-panel .landing-actions :is(.landing-details,.satellite-land):focus-visible{border-color:transparent;box-shadow:3px 3px 0 #344152}
 
 .planet-project-panel .landing-actions a::before{display:none}
 .action-pixel-rim{position:absolute;inset:-2px;pointer-events:none}
@@ -584,22 +584,22 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 @keyframes unlock-button-pulse{0%,100%{filter:brightness(.7)}50%{filter:brightness(1.45)}}
 @media(prefers-reduced-motion:reduce){.computer-expedition .terminal-login .terminal-password-row button[type=submit]:not(:disabled),.computer-expedition .terminal-login .terminal-password-row button[type=submit]:not(:disabled):hover{animation:none}}
 
-.planet-project-panel .landing-details .action-pixel-rim i{--pixel-low:.2;--pixel-high:1}
-.planet-project-panel .landing-details:hover .action-pixel-rim i,.planet-project-panel .landing-details:focus-visible .action-pixel-rim i{--pixel-low:.85;--pixel-high:1}
+.planet-project-panel :is(.landing-details,.satellite-land) .action-pixel-rim i{--pixel-low:.2;--pixel-high:1}
+.planet-project-panel :is(.landing-details,.satellite-land):hover .action-pixel-rim i,.planet-project-panel :is(.landing-details,.satellite-land):focus-visible .action-pixel-rim i{--pixel-low:.85;--pixel-high:1}
 
-.planet-project-panel .landing-actions .landing-details{padding:14px 20px;display:inline-flex;align-items:center;justify-content:center}
+.planet-project-panel .landing-actions :is(.landing-details,.satellite-land){padding:14px 20px;display:inline-flex;align-items:center;justify-content:center}
 .land-label-pixels{display:block;height:28px;width:92px;image-rendering:pixelated}
 
-.planet-project-panel .landing-actions .landing-details{padding:12px 16px}
+.planet-project-panel .landing-actions :is(.landing-details,.satellite-land){padding:12px 16px}
 .land-label-pixels{height:18px;width:auto;max-width:100%;overflow:visible}
 .land-label-pixels rect{animation:land-letter-shimmer 4s ease-in-out infinite}
 @keyframes land-letter-shimmer{0%,100%{opacity:.4}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.land-label-pixels rect{animation:none}}
 
 /* Match RETURN TO CABIN's glyph height and button spacing. */
-.planet-project-panel .landing-actions .landing-details{padding:12px 10px;border:0;min-height:38px}
+.planet-project-panel .landing-actions :is(.landing-details,.satellite-land){padding:12px 10px;border:0;min-height:38px}
 .planet-project-panel .land-label-pixels{height:14px;width:166px;max-width:none}
-@media(max-width:650px){.planet-project-panel .land-label-pixels{height:12px;width:142.286px}.planet-project-panel .landing-actions .landing-details{min-height:36px}}
+@media(max-width:650px){.planet-project-panel .land-label-pixels{height:12px;width:142.286px}.planet-project-panel .landing-actions :is(.landing-details,.satellite-land){min-height:36px}}
 
 .computer-expedition .terminal-login .avatar-toggle,.computer-expedition .terminal-login .avatar-choice,.computer-expedition .terminal-login .avatar-dock:hover>.avatar-toggle,.computer-expedition .terminal-login .avatar-toggle[aria-expanded=true],.computer-expedition .terminal-login .avatar-choice[aria-pressed=true]{border-color:transparent;animation:none}
 .avatar-pixel-rim{position:absolute;inset:0;pointer-events:none}
