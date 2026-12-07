@@ -84,7 +84,7 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
       orbitControl.style.top=(w<650?-20:-36)+'px';
     }
     const panelTop=dockTop+dock.offsetHeight+20;
-    panel.style.top=panelTop+'px';panel.style.maxHeight=Math.max(100,h-panelTop-24)+'px';
+    if(!panel.classList.contains('project-dossier')){panel.style.top=panelTop+'px';panel.style.maxHeight=Math.max(100,h-panelTop-24)+'px';}
     const pad=28;size(probe,pw+pad*2,ph+pad*2);probe.style.width=probe.width+'px';probe.style.left=(left-pad)+'px';probe.style.top=(top-pad)+'px';
     const g=probe.getContext('2d');g.clearRect(0,0,probe.width,probe.height);
     const dx=reduced.matches?0:Math.sin(floatTime*.45)*9,dy=reduced.matches?0:Math.sin(floatTime*.62)*13;
@@ -137,7 +137,7 @@ window.createSpaceEffects=function(hero,panel,reduced,dock){
       for(let cy=-2;cy<=2;cy++)for(let cx=-2;cx<=2;cx++)if(cx*cx+cy*cy<=5)linePixel(anchorX+cx*grid,anchorY+cy*grid,true);
     });
     dock.querySelectorAll('button img').forEach(img=>drawPixelText(img,time));
-    if(panel.hidden)return;
+    if(panel.hidden||panel.classList.contains('project-dossier'))return;
     const cardX=dx,cardY=dy;
     panel.style.transform=`translate(${cardX}px,${cardY}px)`;
     drawPixelText(panel.querySelector('.project-title-pixels'),time);

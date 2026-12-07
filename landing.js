@@ -45,7 +45,14 @@
     projectPanel.querySelector('.landing-details').href=project.href;
 
     if(system)system.select(activeProject);
-    projectSummary.textContent=project.summary;
+    projectSummary.textContent=activeProject?'把一次居家练习，变成可回看的复盘。':'把课程资料，变成下一步学习行动。';
+    projectPanel.querySelector('.dossier-number').textContent=`PROJECT / 0${activeProject+1}`;
+    projectPanel.querySelector('.dossier-category').textContent=activeProject?'FITNESS / AI':'EDUCATION / AI';
+    const preview=projectPanel.querySelector('.dossier-image');
+    preview.src=activeProject?'assets/fitmind-product-preview.jpg':'assets/learning-product-preview.jpg';
+    preview.alt=activeProject?'FitMind 实际产品界面：上传训练视频，开始动作复盘':'Learning Assistant 实际产品界面：课程资料与学习助手';
+    projectPanel.querySelector('.dossier-caption').textContent=activeProject?'实际产品界面 · 从一段训练视频开始':'实际产品界面 · 从课程资料开始学习';
+    projectPanel.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
     if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
     if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
   }
@@ -63,7 +70,7 @@
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   const exploreHand=window.createExploreHand();
-  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{setInfoOpen(false);selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
+  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{setInfoOpen(true);selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
   function updateBack(){
     back.setAttribute('aria-label','RETURN TO ORBIT');back.title='RETURN TO ORBIT';
   }
@@ -352,6 +359,7 @@
     system.draw(ctx,width,height,time,progress,pointer);
     const atCraft=target===1&&progress>=.98&&system.amount>=.98;
     projectPanel.hidden=!(atCraft&&infoOpen);
+    hero.classList.toggle("project-dossier-open",atCraft&&infoOpen);
     probeDock.hidden=!atCraft;collectButton.hidden=!atCraft;
     spaceEffects.draw(width,height,time,atCraft);
     const glitch=verseGlitch(time);
@@ -480,6 +488,8 @@
     target=0;pointer.active=false;syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
+  projectPanel.querySelector('.dossier-close').addEventListener('click',()=>back.click());
+  projectPanel.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   back.addEventListener('click',()=>{
     setInfoOpen(false);system.back();probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
