@@ -8,7 +8,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='EXPLORE';previewHint.setAttribute('aria-label','探索项目');
   // Outline Saturn: clear lettering over the globe and its tilted ring.
   const ns='http://www.w3.org/2000/svg',explorePlanet=document.createElementNS(ns,'svg');
-  explorePlanet.setAttribute('viewBox','0 0 100 64');explorePlanet.setAttribute('aria-hidden','true');explorePlanet.classList.add('project-explore-planet');
+  explorePlanet.setAttribute('viewBox','0 0 100 64');explorePlanet.setAttribute('preserveAspectRatio','none');explorePlanet.setAttribute('aria-hidden','true');explorePlanet.classList.add('project-explore-planet');
   const globe=document.createElementNS(ns,'circle');globe.setAttribute('cx','50');globe.setAttribute('cy','32');globe.setAttribute('r','23');
   const ring=document.createElementNS(ns,'ellipse');ring.setAttribute('cx','50');ring.setAttribute('cy','32');ring.setAttribute('rx','45');ring.setAttribute('ry','12');ring.setAttribute('transform','rotate(-24 50 32)');
   explorePlanet.append(globe,ring);
