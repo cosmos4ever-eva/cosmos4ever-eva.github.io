@@ -918,3 +918,12 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-hover-card .project-label-heading .project-label-open{flex:none;margin:0;padding:7px 9px;border:1px solid #667782;background:#222c33;box-shadow:2px 2px #090d10;font-size:11px;line-height:1;letter-spacing:.04em}
 .planet-hover-card .project-label-heading .project-label-open:hover{background:#34444f;border-color:#aabcc6}
 .planet-hover-card .project-label-heading .project-label-open:active{translate:1px 1px;box-shadow:1px 1px #090d10}
+
+.planet-hover-card .project-label-heading .project-label-open{position:relative;border-color:transparent}
+.planet-hover-card .project-label-heading .project-label-open:hover{border-color:transparent}
+.project-explore-rim{position:absolute;inset:0;pointer-events:none}
+.project-explore-rim i{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);background:#b9cdd7;animation:project-explore-grain var(--pixel-time) linear var(--pixel-delay) infinite}
+@keyframes project-explore-grain{0%,100%{opacity:var(--pixel-low)}23%{opacity:.8}39%{opacity:.48}67%{opacity:1}84%{opacity:.56}}
+.project-label-open:hover .project-explore-rim i,.project-label-open:focus-visible .project-explore-rim i{animation:none;opacity:1;background:#edf8ff}
+.planet-hover-card .project-label-open:focus-visible{outline:none;background:#34444f}
+@media(prefers-reduced-motion:reduce){.project-explore-rim i{animation:none;opacity:.7}}
