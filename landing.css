@@ -1006,3 +1006,10 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .project-label-open:hover .project-explore-planet rect,.project-label-open:focus-visible .project-explore-planet rect{opacity:1}
 .planet-hover-card .project-label-heading .project-label-open:active{translate:0 1px;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.project-explore-planet,.project-explore-planet rect{transition:none}}
+
+/* Fine holographic outline with Explore centered across the planet. */
+.planet-hover-card .project-label-heading .project-label-open{position:relative;display:grid;place-items:center;width:94px;height:64px;padding:0;gap:0}
+.project-explore-planet{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#9bb3d1;stroke-width:1;opacity:.7;filter:drop-shadow(0 0 3px #9bb3d133);transition:opacity .18s,filter .18s}
+.project-label-open>span{position:relative;z-index:1;padding:3px 1px;background:radial-gradient(ellipse,#15202de6 35%,#15202d00 75%);text-shadow:0 1px 3px #080f18,0 -1px 3px #080f18;letter-spacing:.02em}
+.project-label-open:hover .project-explore-planet,.project-label-open:focus-visible .project-explore-planet{opacity:1;stroke:#dce5f0;filter:drop-shadow(0 0 4px #b7c7df80)}
+@media(prefers-reduced-motion:reduce){.project-explore-planet{transition:none}}
