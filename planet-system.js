@@ -49,6 +49,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   function showPreview(i){
     if(picker.hidden||amount>.001)return;
     clearTimeout(previewTimer);previewIndex=i;setSignText(previewTitle,previews[i][0]);previewText.textContent=previews[i][1];
+    preview.dataset.project=String(i);
     previewNumber.textContent='PROJECT / '+String(i+1).padStart(2,'0');
     previewTags.replaceChildren(...previews[i][2].map(text=>{const tag=document.createElement('span');tag.textContent=text;return tag;}));
     preview.hidden=false;buttons[i].setAttribute('aria-describedby',preview.id);placePreview();

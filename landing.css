@@ -1030,3 +1030,8 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
   78%{opacity:.72;text-shadow:0 0 2px #b7c7df18}
 }
 @media(prefers-reduced-motion:reduce){.planet-hover-card .sign-char{animation:none;opacity:1}}
+
+/* Keep the longer education project title on one line. */
+.planet-hover-card[data-project="0"]{width:min(350px,calc(100vw - 32px))}
+.planet-hover-card[data-project="0"] .project-label-heading strong{white-space:nowrap}
+@media(max-width:370px){.planet-hover-card[data-project="0"] .project-label-heading{flex-wrap:wrap}}
