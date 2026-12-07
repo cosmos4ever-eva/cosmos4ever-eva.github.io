@@ -1039,7 +1039,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 /* The label travels through front/back depth while the Saturn stays fixed. */
 .project-label-open>span{
   position:absolute;left:50%;top:50%;width:max-content;margin:0;padding:2px 3px;
-  font-size:10px;line-height:1;pointer-events:none;transform-origin:center;
+  font-size:13px;line-height:1;pointer-events:none;transform-origin:center;
   background:radial-gradient(ellipse,#15202dcc 25%,#15202d00 72%);
   will-change:transform,opacity;
 }
