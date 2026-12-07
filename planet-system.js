@@ -18,7 +18,9 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   for(let i=1;i<4;i++){rimPixel(0,i*25);rimPixel(100,i*25);}
   previewHint.append(exploreRim);
   const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
-  preview.append(previewConnector,previewNumber,previewHeading,previewText,previewTags);picker.append(preview);
+  const hologramCorners=document.createElement('span');hologramCorners.className='project-hologram-corners';hologramCorners.setAttribute('aria-hidden','true');
+  for(let corner=0;corner<4;corner++)hologramCorners.append(document.createElement('i'));
+  preview.append(hologramCorners,previewConnector,previewNumber,previewHeading,previewText,previewTags);picker.append(preview);
   const previews=[
     ['LEARNING ASSISTANT','把课程资料变成个性化学习辅导。',['课程问答','学习计划','练习反馈']],
     ['FITMIND','居家训练的视频复盘助手。',['视频分析','动作反馈','训练记录']]
