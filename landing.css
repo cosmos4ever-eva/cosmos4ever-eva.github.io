@@ -1058,3 +1058,7 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
   transform-style:preserve-3d;transform-origin:center;pointer-events:none;
 }
 @media(prefers-reduced-motion:reduce){.project-label-open>.project-explore-letter-ring{will-change:auto}}
+
+/* Keep the back of the holographic lettering visible through the outline globe. */
+.project-label-open>.project-explore-letter-ring{top:calc(50% - 5px)}
+.project-explore-letter-ring i{backface-visibility:visible;-webkit-backface-visibility:visible}

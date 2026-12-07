@@ -28,7 +28,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
     if(reduced.matches||preview.hidden){explorePhase=0;exploreSpeed=0;}
     else if(active){
       exploreSpeed+=(Math.PI*2/6-exploreSpeed)*(1-Math.exp(-dt*8));
-      explorePhase=(explorePhase+exploreSpeed*dt)%(Math.PI*2);
+      explorePhase=(explorePhase-exploreSpeed*dt)%(Math.PI*2);
     }else{
       // Return along the shortest arc, retaining each letter's place on the ring.
       exploreSpeed=0;
