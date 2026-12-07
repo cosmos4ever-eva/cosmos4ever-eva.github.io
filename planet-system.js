@@ -6,9 +6,21 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   const previewNumber=document.createElement('span'),previewTags=document.createElement('div'),previewConnector=document.createElement('i');
   previewNumber.className='project-label-number';previewTags.className='project-label-tags';previewConnector.className='project-label-connector';previewConnector.setAttribute('aria-hidden','true');
   previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='EXPLORE';previewHint.setAttribute('aria-label','探索项目');
-  const exploreRim=document.createElement('span');exploreRim.className='project-explore-rim';exploreRim.setAttribute('aria-hidden','true');
-  for(let corner=0;corner<2;corner++)exploreRim.append(document.createElement('i'));
-  previewHint.append(exploreRim);
+  // Match the music control's pixel Saturn silhouette and fixed ring tilt.
+  const ns='http://www.w3.org/2000/svg',explorePlanet=document.createElementNS(ns,'svg');
+  explorePlanet.setAttribute('viewBox','0 8 64 48');explorePlanet.setAttribute('aria-hidden','true');explorePlanet.classList.add('project-explore-planet');
+  const planetPixels=[];
+  for(let y=20;y<45;y+=2)for(let x=20;x<45;x+=2)if((x-32)**2+(y-32)**2<13**2)planetPixels.push({x,y,layer:1});
+  for(let i=0;i<92;i++){
+    const a=i/92*Math.PI*2,lane=i%2?1:.91,u=Math.cos(a)*25*lane,v=Math.sin(a)*7*lane;
+    planetPixels.push({x:32+u*.9+v*.44,y:32-u*.44+v*.9,layer:v<0?0:2});
+  }
+  planetPixels.sort((a,b)=>a.layer-b.layer).forEach((p,i)=>{
+    const pixel=document.createElementNS(ns,'rect');pixel.setAttribute('x',Math.round(p.x));pixel.setAttribute('y',Math.round(p.y));
+    pixel.setAttribute('width','1.6');pixel.setAttribute('height','1.6');pixel.setAttribute('fill',p.layer===1?'#9bb3d1':'#b7c7df');
+    pixel.style.setProperty('--planet-opacity',String(.35+((i*37)%67)/100));explorePlanet.append(pixel);
+  });
+  const exploreLabel=document.createElement('span');exploreLabel.textContent='EXPLORE';previewHint.replaceChildren(explorePlanet,exploreLabel);
   const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
   const hologramCorners=document.createElement('span');hologramCorners.className='project-hologram-corners';hologramCorners.setAttribute('aria-hidden','true');
   for(let corner=0;corner<4;corner++)hologramCorners.append(document.createElement('i'));

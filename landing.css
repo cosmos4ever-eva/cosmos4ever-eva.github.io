@@ -988,3 +988,21 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
   background:transparent;border-color:#e2ebf7;filter:drop-shadow(0 0 4px #b7c7dfb3);
 }
 @media(prefers-reduced-motion:reduce){.planet-hover-card .project-label-heading .project-label-open,.project-explore-rim i{transition:none}}
+
+/* Quiet diagonal marks on the card; a pixel Saturn replaces the boxed CTA. */
+.project-hologram-corners i:nth-child(2),.project-hologram-corners i:nth-child(3){display:none}
+.project-hologram-corners i{border-color:#9bb3d180;filter:drop-shadow(0 0 3px #9bb3d133)}
+.planet-hover-card .project-label-heading .project-label-open{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  width:78px;padding:0 4px 4px;border:0;background:transparent;box-shadow:none;color:#9bb3d1;
+}
+.project-explore-planet{display:block;width:64px;height:48px;overflow:visible;filter:drop-shadow(0 0 3px #9bb3d126);transition:filter .18s}
+.project-explore-planet rect{opacity:var(--planet-opacity);transition:opacity .18s}
+.planet-hover-card .project-label-heading .project-label-open:hover,
+.planet-hover-card .project-label-heading .project-label-open:focus-visible{
+  border:0;background:transparent;box-shadow:none;color:#e2ebf7;text-shadow:0 0 6px #b7c7df66;
+}
+.project-label-open:hover .project-explore-planet,.project-label-open:focus-visible .project-explore-planet{filter:drop-shadow(0 0 5px #b7c7df80)}
+.project-label-open:hover .project-explore-planet rect,.project-label-open:focus-visible .project-explore-planet rect{opacity:1}
+.planet-hover-card .project-label-heading .project-label-open:active{translate:0 1px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.project-explore-planet,.project-explore-planet rect{transition:none}}
