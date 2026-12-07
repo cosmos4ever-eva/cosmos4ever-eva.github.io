@@ -1045,3 +1045,16 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 }
 .project-explore-planet{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.project-label-open>span{will-change:auto}}
+
+/* Individual letters sit on a shared 3D ring, rather than moving as a label. */
+.planet-hover-card .project-label-heading .project-label-open{perspective:180px}
+.project-label-open>.project-explore-letter-ring{
+  width:0;height:0;padding:0;background:none;opacity:1;overflow:visible;
+  transform-style:preserve-3d;will-change:transform;text-shadow:0 0 3px #14202c;
+}
+.project-explore-letter-ring i{
+  position:absolute;left:0;top:0;display:block;font-style:normal;font-size:13px;line-height:1;
+  width:9px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transform-style:preserve-3d;transform-origin:center;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){.project-label-open>.project-explore-letter-ring{will-change:auto}}

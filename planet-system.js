@@ -11,29 +11,35 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   explorePlanet.setAttribute('viewBox','0 0 100 64');explorePlanet.setAttribute('aria-hidden','true');explorePlanet.classList.add('project-explore-planet');
   const globe=document.createElementNS(ns,'circle');globe.setAttribute('cx','50');globe.setAttribute('cy','32');globe.setAttribute('r','23');
   explorePlanet.append(globe);
-  const exploreLabel=document.createElement('span');exploreLabel.textContent='EXPLORE';previewHint.replaceChildren(explorePlanet,exploreLabel);
-  let explorePhase=Math.PI/2,exploreHover=false,exploreFocus=false;
-  const explorePose={x:0,y:0,z:0,tilt:0,turn:0,opacity:1};
+  const exploreLabel=document.createElement('span');exploreLabel.className='project-explore-letter-ring';exploreLabel.setAttribute('aria-hidden','true');
+  const exploreLetters=[...'EXPLORE'].map((char,i)=>{
+    const letter=document.createElement('i');letter.textContent=char;
+    letter.style.transform=`translate(-50%,-50%) rotateY(${(i-3)*17}deg) translateZ(30px)`;
+    exploreLabel.append(letter);return letter;
+  });
+  previewHint.replaceChildren(explorePlanet,exploreLabel);
+  let explorePhase=0,exploreSpeed=0,exploreHover=false,exploreFocus=false;
   previewHint.addEventListener('pointerenter',()=>{exploreHover=true;});
   previewHint.addEventListener('pointerleave',()=>{exploreHover=false;});
   previewHint.addEventListener('focus',()=>{exploreFocus=true;});
   previewHint.addEventListener('blur',()=>{exploreFocus=false;});
   function drawExploreOrbit(dt=0){
     const active=!preview.hidden&&(exploreHover||(exploreFocus&&previewHint.matches(':focus-visible')))&&!reduced.matches;
-    if(active)explorePhase=(explorePhase+dt*Math.PI*2/6)%(Math.PI*2);
-    const a=explorePhase,u=28*Math.cos(a),v=8*Math.sin(a),tilt=-24*Math.PI/180;
-    const target=active?{
-      x:(u*Math.cos(tilt)-v*Math.sin(tilt))*.94,y:(u*Math.sin(tilt)+v*Math.cos(tilt))*.94,
-      z:Math.sin(a)*14,tilt:-24,turn:Math.cos(a)*65,opacity:.74+.26*Math.sin(a)
-    }:{x:0,y:0,z:0,tilt:0,turn:0,opacity:1};
-    const blend=reduced.matches||preview.hidden?1:1-Math.exp(-dt*12);
-    for(const key of Object.keys(explorePose))explorePose[key]+=(target[key]-explorePose[key])*blend;
-    if(!active&&Math.abs(explorePose.x)+Math.abs(explorePose.y)+Math.abs(explorePose.turn)+Math.abs(explorePose.tilt)<.05){
-      Object.assign(explorePose,target);explorePhase=Math.PI/2;
+    if(reduced.matches||preview.hidden){explorePhase=0;exploreSpeed=0;}
+    else if(active){
+      exploreSpeed+=(Math.PI*2/6-exploreSpeed)*(1-Math.exp(-dt*8));
+      explorePhase=(explorePhase+exploreSpeed*dt)%(Math.PI*2);
+    }else{
+      // Return along the shortest arc, retaining each letter's place on the ring.
+      exploreSpeed=0;
+      explorePhase=Math.atan2(Math.sin(explorePhase),Math.cos(explorePhase))*Math.exp(-dt*8);
+      if(Math.abs(explorePhase)<.001)explorePhase=0;
     }
-    const p=explorePose;
-    exploreLabel.style.transform=`translate(-50%,-50%) translate(${p.x}px,${p.y}px) perspective(180px) translateZ(${p.z}px) rotateZ(${p.tilt}deg) rotateY(${p.turn}deg)`;
-    exploreLabel.style.opacity=String(p.opacity);
+    exploreLabel.style.transform=`translate(-50%,-50%) rotateZ(-18deg) rotateX(-18deg) rotateY(${explorePhase}rad)`;
+    exploreLetters.forEach((letter,i)=>{
+      const depth=Math.cos(explorePhase+(i-3)*17*Math.PI/180);
+      letter.style.opacity=String(.55+.45*Math.max(0,depth));
+    });
   }
   drawExploreOrbit();
   const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
