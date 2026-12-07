@@ -1018,3 +1018,15 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .planet-hover-card{padding:12px 24px}
 .planet-hover-card .project-label-number{margin-bottom:2px}
 .planet-hover-card p{margin:3px 0 6px;line-height:1.5}
+
+/* Larger project names with independently phased, readable luminance changes. */
+.planet-hover-card .project-label-heading strong{font-size:19px;line-height:1.25;letter-spacing:.01em}
+.planet-hover-card .sign-char{animation-name:project-name-luminance}
+@keyframes project-name-luminance{
+  0%,100%{opacity:.8;text-shadow:0 0 3px #b7c7df12}
+  19%{opacity:1;text-shadow:0 0 8px #b7c7df55}
+  43%{opacity:.62;text-shadow:none}
+  61%{opacity:.9;text-shadow:0 0 5px #b7c7df30}
+  78%{opacity:.72;text-shadow:0 0 2px #b7c7df18}
+}
+@media(prefers-reduced-motion:reduce){.planet-hover-card .sign-char{animation:none;opacity:1}}
