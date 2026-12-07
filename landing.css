@@ -911,3 +911,10 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .project-label-connector{position:absolute;top:var(--connector-y,50%);width:24px;height:1px;background:#82929c88;pointer-events:none}
 .planet-hover-card[data-side=right] .project-label-connector{right:100%}
 .planet-hover-card[data-side=left] .project-label-connector{left:100%}
+
+.planet-hover-card{width:min(350px,calc(100vw - 32px))}
+.project-label-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.project-label-heading strong{min-width:0;flex:1}
+.planet-hover-card .project-label-heading .project-label-open{flex:none;margin:0;padding:7px 9px;border:1px solid #667782;background:#222c33;box-shadow:2px 2px #090d10;font-size:11px;line-height:1;letter-spacing:.04em}
+.planet-hover-card .project-label-heading .project-label-open:hover{background:#34444f;border-color:#aabcc6}
+.planet-hover-card .project-label-heading .project-label-open:active{translate:1px 1px;box-shadow:1px 1px #090d10}

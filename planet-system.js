@@ -5,8 +5,9 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   const previewTitle=document.createElement('strong'),previewText=document.createElement('p'),previewHint=document.createElement('button');
   const previewNumber=document.createElement('span'),previewTags=document.createElement('div'),previewConnector=document.createElement('i');
   previewNumber.className='project-label-number';previewTags.className='project-label-tags';previewConnector.className='project-label-connector';previewConnector.setAttribute('aria-hidden','true');
-  previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='查看项目 ↗';
-  preview.append(previewConnector,previewNumber,previewTitle,previewText,previewTags,previewHint);picker.append(preview);
+  previewHint.type='button';previewHint.className='project-label-open';previewHint.textContent='EXPLORE';previewHint.setAttribute('aria-label','探索项目');
+  const previewHeading=document.createElement('div');previewHeading.className='project-label-heading';previewHeading.append(previewTitle,previewHint);
+  preview.append(previewConnector,previewNumber,previewHeading,previewText,previewTags);picker.append(preview);
   const previews=[
     ['LEARNING ASSISTANT','把课程资料变成个性化学习辅导。',['课程问答','学习计划','练习反馈']],
     ['FITMIND','居家训练的视频复盘助手。',['视频分析','动作反馈','训练记录']]
