@@ -1105,7 +1105,14 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .dossier-tab-prev:disabled,.dossier-tab-next:disabled{opacity:.3;cursor:default}
 .dossier-tab-nav button:focus-visible{outline:2px solid #b9cde2;outline-offset:-2px}
 
-/* Direct route for portfolio readers. */
-.header .quick-nav{display:flex;gap:22px;align-items:center;pointer-events:auto;font-size:14px}.header .quick-nav a{padding:8px 0;color:#f0f1eb;text-shadow:0 1px 8px #000}.header .quick-nav a:hover{color:#d6e7a2}.header .quick-nav a:focus-visible{outline:2px solid #d6e7a2;outline-offset:5px}@media(max-width:540px){.header .quick-nav{gap:14px;font-size:13px}.header{gap:12px;padding-left:18px;padding-right:18px}}
-/* Match the overview entry to the existing brand on one baseline. */
-.header .quick-nav{align-self:center;align-items:center}.header .quick-nav a{padding:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:23px;font-weight:600;line-height:1.7;letter-spacing:-1px;white-space:nowrap}@media(max-width:800px){.header .quick-nav a{font-size:21px}}
+/* Reveal the horizontal portfolio journey without turning it into a separate page. */
+.swipe-cue{position:absolute;right:4.5vw;bottom:34px;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 2px;color:#c8d3df;font:13px/1.4 "Project Pixel",monospace;letter-spacing:.08em;text-shadow:0 1px 7px #000;transition:color .18s,transform .18s}
+.swipe-cue i{display:flex;align-items:center;gap:3px;width:38px;height:18px}
+.swipe-cue b{display:block;width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.28;animation:swipe-cue-arrow 1.6s ease-in-out infinite}
+.swipe-cue b:nth-child(2){animation-delay:.16s}.swipe-cue b:nth-child(3){animation-delay:.32s}
+.swipe-cue:hover,.swipe-cue:focus-visible{color:#fff;transform:translateX(4px)}
+.swipe-cue:focus-visible{outline:1px dashed currentColor;outline-offset:5px}
+.world-open .swipe-cue{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes swipe-cue-arrow{0%,55%,100%{opacity:.22;transform:translateX(0) rotate(45deg)}25%{opacity:1;transform:translateX(3px) rotate(45deg)}}
+@media(max-width:650px){.swipe-cue{right:20px;bottom:24px;font-size:12px;gap:10px}.swipe-cue i{width:32px}.swipe-cue b{width:8px;height:8px}}
+@media(prefers-reduced-motion:reduce){.swipe-cue,.swipe-cue b{animation:none;transition:none}.swipe-cue b{opacity:.7}}
