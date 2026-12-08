@@ -170,12 +170,12 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
         }
       }
       const cursorPulse=reduced.matches?1:.42+.58*(.5+.5*Math.sin(time*1.65));
-      const cursorBlock=Math.max(3,Math.round(w/520)),cursorStep=cursorBlock+2;
+      const cursorBlock=Math.max(3,Math.round(w/520)),cursorStep=cursorBlock+2,cursorWidth=cursorBlock*2+2;
       for(let row=-3;row<=3;row++){
         const twinkle=reduced.matches?1:.76+.24*(.5+.5*Math.sin(time*2.1+row*.7));
         ctx.globalAlpha=appear*(1-u)*cursorPulse*twinkle;
         ctx.fillStyle=Math.abs(row)<2?'#fff3d2':'#d5b77a';
-        ctx.fillRect(Math.round(w*.5-cursorBlock/2),Math.round(h*.62+row*cursorStep),cursorBlock,cursorBlock);
+        for(let column=0;column<2;column++)ctx.fillRect(Math.round(w*.5-cursorWidth/2+column*(cursorBlock+2)),Math.round(h*.62+row*cursorStep),cursorBlock,cursorBlock);
       }
       for(let i=0;i<2;i++){
         const p=frozen?.[i]||positions[i];
