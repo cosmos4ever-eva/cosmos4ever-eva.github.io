@@ -68,7 +68,8 @@
       {label:'03 自动出题与答题',src:'assets/nlp-practice-setup.png',detail:'assets/nlp-practice-results.png',slideLabels:['自动出题','生成结果与质量自检'],caption:'自动出题与答题 · 题目生成与质量自检'},
       {label:'04 错题本',src:'assets/nlp-mistakes-overview.png',detail:'assets/nlp-mistakes-review.png',slideLabels:['错题记录与手动添加','错题词条复习'],caption:'错题本 · 薄弱知识点记录与复习'},
       {label:'05 概念辨析',src:'assets/nlp-compare-setup.png',detail:'assets/nlp-compare-results.png',slideLabels:['概念选择','辨析结果与小题'],caption:'概念辨析 · 易混概念对比与辨析练习'},
-      {label:'06 学习路径',src:'assets/nlp-path-setup.png',detail:'assets/nlp-path-results.png',slideLabels:['目标知识点选择','推荐路径与学习步骤'],caption:'学习路径 · 先修关系与学习步骤'}
+      {label:'06 学习路径',src:'assets/nlp-path-setup.png',detail:'assets/nlp-path-results.png',slideLabels:['目标知识点选择','推荐路径与学习步骤'],caption:'学习路径 · 先修关系与学习步骤'},
+      {label:'07 知识覆盖度',src:'assets/nlp-coverage-overview.png',detail:'assets/nlp-coverage-graph.png',slideLabels:['知识覆盖统计','知识图谱覆盖高亮'],caption:'知识覆盖度 · 覆盖统计与图谱状态'}
     ];
     const showShot=index=>{
       dossier.querySelector('.dossier-image-controls')?.remove();
