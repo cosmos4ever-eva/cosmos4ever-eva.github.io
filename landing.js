@@ -58,12 +58,19 @@
     const tabs=dossier.querySelector('.dossier-preview-tabs');
     const shots=activeProject?[
       {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
-      {label:'02 动作分析',src:null,caption:'动作分析 · 等待真实示例视频后补充结果截图'},
+      {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析 · 实际复盘结论、片段回看与反馈'},
       {label:'03 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'}
     ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
     const showShot=index=>{
+      dossier.querySelector('.dossier-analysis-detail')?.remove();
       const shot=shots[index];imageLink.hidden=!shot.src;pending.hidden=!!shot.src;
       if(shot.src){preview.src=shot.src;preview.alt=shot.caption;imageLink.href=shot.src;}
+      if(shot.detail){
+        const detail=document.createElement('a');detail.className='dossier-full-image dossier-analysis-detail';
+        detail.href=shot.detail;detail.target='_blank';detail.rel='noopener';detail.setAttribute('aria-label','查看片段回看与反馈完整截图');
+        const img=document.createElement('img');img.className='dossier-image';img.src=shot.detail;img.alt='分析结果：建议回看的片段、用户反馈与保存训练';
+        detail.append(img);imageLink.after(detail);
+      }
       dossier.querySelector('.dossier-caption').textContent=shot.caption+(shot.src?' · 点击图片查看原图':'');
       [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
     };
