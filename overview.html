@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用两分钟了解 cosmos4ever 的 AI 产品实践：NLP 学习助手与 FitMind 居家训练复盘。从用户问题、产品设计到实现与验证。">
+  <meta name="theme-color" content="#0b1015">
+  <title>项目速览 · cosmos4ever</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="overview.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">cosmos4ever<span>.</span></a>
+    <nav aria-label="速览导航"><a href="#projects">精选项目</a><a href="#about">关于我</a><a href="index.html">探索宇宙</a></nav>
+  </header>
+  <main id="main">
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <p class="eyebrow">PORTFOLIO / QUICK LOOK <span>约 2 分钟阅读</span></p>
+        <p class="hello">你好，我是 cosmos4ever。</p>
+        <h1 id="intro-title">把 AI 能力，做成<br><em>清晰、可用</em>的产品体验。</h1>
+        <p class="lead">关注学习与日常生活场景，从问题定义、交互设计到实现与验证，持续迭代自己的作品。</p>
+        <div class="intro-tags"><span>AI 产品设计</span><span>Agent 工作流</span><span>交互与评测</span></div>
+        <div class="actions"><a class="button primary" href="#projects">查看精选项目</a><a class="text-link" href="#about">认识我</a></div>
+      </div>
+      <aside class="orbit-note" aria-label="我的项目方向">
+        <div class="orbit-art" aria-hidden="true"><i class="orbit orbit-one"></i><i class="orbit orbit-two"></i><span class="sun">✳</span><span class="planet planet-learning"></span><span class="planet planet-fit"></span></div>
+        <p>从一个真实问题出发，<br>让下一步行动更清楚。</p>
+        <span class="small-label">LEARNING · MOVEMENT · EXPLORATION</span>
+      </aside>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">两个场景，同一种关注。</h2></div><p>让结果有依据，让用户能行动、能纠正。</p></div>
+      <article class="project learning" aria-labelledby="learning-title">
+        <div class="project-heading"><p class="eyebrow">EDUCATION AI / GRAPH-RAG</p><span class="project-status">独立完成 · 在线 Demo</span></div>
+        <h3 id="learning-title">NLP 学习助手</h3>
+        <p class="project-subtitle">把“我该怎么学”，变成有依据的下一步。</p>
+        <div class="project-grid">
+          <div class="project-story">
+            <dl>
+              <div><dt>用户问题</dt><dd>面对课程资料，学习者不一定知道先学什么；得到解释后，也需要练习和反馈来继续。</dd></div>
+              <div><dt>关键设计</dt><dd>以学习助手为统一入口，把课程证据、概念辨析、练习、错题复习与诊断连接起来。</dd></div>
+              <div><dt>我的工作</dt><dd>产品与交互设计、Agent 工作流、课程检索与知识图谱整合，以及评测和问题迭代。</dd></div>
+            </dl>
+            <div class="decision"><span>一个设计判断</span><p>先帮助用户明确学习方向，再进入专项工具；回答之后，还要有可执行的学习行动。</p></div>
+            <div class="actions"><a class="button primary" href="nlp-learning-agent.html">查看项目过程</a><a class="button" href="https://nlp-rag-learning-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">体验 Demo</a><a class="text-link" href="https://github.com/cosmos4ever-eva/NLP-RAG-Learning-Assistant" target="_blank" rel="noopener noreferrer">源码</a></div>
+          </div>
+          <figure><a href="assets/learning-result-preview.png" target="_blank" rel="noopener" aria-label="查看学习助手结果完整截图"><div class="preview-bar"><span>学习结果与下一步行动</span><span>PRODUCT VIEW</span></div><img src="assets/learning-result-preview.png" width="2476" height="1350" alt="学习助手将学习诊断、学习路径和有依据的课程解释组织为结果卡片" decoding="async"></a><figcaption>从学习目标进入解释、路径与后续行动。点击可看完整截图。</figcaption></figure>
+        </div>
+        <div class="evidence"><strong>如何验证</strong><p>通过固定评测集检查证据检索与图谱关系召回，并围绕跨页证据、重复结果等问题迭代。系统评测与真实学习效果分开说明。</p></div>
+      </article>
+
+      <article class="project fitness" aria-labelledby="fitmind-title">
+        <div class="project-heading"><p class="eyebrow">MOVEMENT AI / PERSONAL AGENT</p><span class="project-status">独立完成 · 在线 Demo</span></div>
+        <h3 id="fitmind-title">FitMind 居家训练复盘</h3>
+        <p class="project-subtitle">让一次训练有据可回看，也能由用户纠正。</p>
+        <div class="project-grid">
+          <div class="project-story">
+            <dl>
+              <div><dt>用户问题</dt><dd>一个人跟练时，缺少可回看的反馈，也难以判断下一次训练应该关注什么。</dd></div>
+              <div><dt>关键设计</dt><dd>上传视频、查看分析、核对报告，再把已确认的历史与训练偏好带入下一次练习。</dd></div>
+              <div><dt>我的工作</dt><dd>产品流程与界面、浏览器姿态分析集成、Agent 记忆与知识问答，以及流程验证。</dd></div>
+            </dl>
+            <div class="decision"><span>一个设计判断</span><p>模型预测与用户确认分开保存。报告经过核对再进入历史，让后续建议有可信的起点。</p></div>
+            <div class="actions"><a class="button primary" href="fitmind.html">查看项目过程</a><a class="button" href="fitmind/fitmind-demo.html" target="_blank" rel="noopener noreferrer">体验 Demo</a><a class="text-link" href="https://github.com/cosmos4ever-eva/fitmind" target="_blank" rel="noopener noreferrer">源码</a></div>
+          </div>
+          <figure><a href="assets/fitmind-analysis-summary.png" target="_blank" rel="noopener" aria-label="查看 FitMind 分析报告完整截图"><div class="preview-bar"><span>视频分析与训练复盘</span><span>PRODUCT VIEW</span></div><img src="assets/fitmind-analysis-summary.png" alt="FitMind 训练分析报告，展示动作计数与复盘信息" loading="lazy" decoding="async"></a><figcaption>从视频观察到可核对的报告。点击可看完整截图。</figcaption></figure>
+        </div>
+        <div class="evidence"><strong>如何验证</strong><p>通过自动化回归与 Agent 调用验证检查工作流程。当前主要围绕侧卧动作迭代，尚未进行大规模用户效果验证。</p></div>
+      </article>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div><p class="eyebrow">A LITTLE ABOUT ME</p><h2 id="about-title">认真做产品，<br>也保留好奇心。</h2><a class="text-link" href="https://github.com/cosmos4ever-eva" target="_blank" rel="noopener noreferrer">我的 GitHub</a></div>
+      <div class="about-copy"><p>我是 cosmos4ever，关注 AI 产品与人机交互，喜欢从具体的使用困难出发，把想法做成可以体验、验证和持续改进的产品。</p><p>我独立完成了 NLP 学习助手和 FitMind 居家训练复盘项目，围绕学习与运动场景，探索如何把模型能力组织成清晰的操作流程：让用户知道下一步能做什么、理解结果依据，并能够纠正系统。</p><p>除了功能实现，我也关心界面的表达与使用感受。这个网站记录我的产品实践，也保留摄影、交互实验与独立创作的空间。</p><a class="button" href="index.html">进入我的宇宙</a></div>
+    </section>
+  </main>
+  <footer><a class="brand" href="index.html">cosmos4ever.</a><span>Stay curious. Keep making.</span><a href="#main">回到顶部</a></footer>
+</body>
+</html>
