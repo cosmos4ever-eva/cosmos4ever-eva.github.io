@@ -578,6 +578,18 @@
   hero.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};suppressClick=false;});
   hero.addEventListener('pointerup',()=>{down=null;});
   hero.addEventListener('pointercancel',()=>{down=null;pointer.active=false;suppressClick=true;start();});
+  function openProjectDossier(index){
+    const rail=document.querySelector('#main');
+    target=progress=1;pointer.active=false;dossierOpen=true;setInfoOpen(false);
+    system.restore({detail:true,index,orbitTime:system.snapshot().orbitTime});
+    hero.classList.add('world-open','project-selected');selectProject(index);syncText();updateBack();
+    rail.scrollTo({left:hero.offsetLeft,behavior:reduced.matches?'auto':'smooth'});
+    if(ready){draw(clock);if(!reduced.matches)start();}
+    requestAnimationFrame(()=>dossier.querySelector('.dossier-close').focus({preventScroll:true}));
+  }
+  document.querySelectorAll('[data-land-project]').forEach(link=>link.addEventListener('click',event=>{
+    event.preventDefault();history.pushState(null,'','#home');openProjectDossier(Number(link.dataset.landProject)||0);
+  }));
   let restoredView=false;
   function saveView(){
     if(!ready)return;
