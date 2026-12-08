@@ -59,8 +59,9 @@
     const shots=activeProject?[
       {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
       {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析·实际复盘 · 片段回看和反馈'},
-      {label:'03 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'},
-      {label:'04 用户画像',src:'assets/fitmind-profile-preview.png',caption:'用户画像 · 训练记录与成长变化'}
+      {label:'03 训练偏好',src:'assets/fitmind-preferences-preview.png',caption:'训练偏好 · 对话设置与高级参数'},
+      {label:'04 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'},
+      {label:'05 用户画像',src:'assets/fitmind-profile-preview.png',caption:'用户画像 · 训练记录与成长变化'}
     ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
     const showShot=index=>{
       dossier.querySelector('.dossier-image-controls')?.remove();
