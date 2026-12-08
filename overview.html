@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="用两分钟了解 王若祎 的 AI 产品实践：NLP 学习助手与 FitMind 居家训练复盘。从用户问题、产品设计到实现与验证。">
+  <meta name="description" content="了解王若祎 的 AI 产品实践：NLP 学习助手与 FitMind 居家训练复盘。从用户问题、产品设计到实现与验证。">
   <meta name="theme-color" content="#0b1015">
   <title>项目速览 · 王若祎</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="overview.css?v=3">
+  <link rel="stylesheet" href="overview.css?v=4">
   <script src="overview-gallery.js?v=2" defer></script>
+  <script src="overview-pages.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到内容</a>
   <header class="site-header">
     <a class="brand" href="index.html">王若祎<span>.</span></a>
-    <nav aria-label="速览导航"><a href="#projects">精选项目</a><a href="#about">关于我</a><a href="index.html">探索宇宙</a></nav>
+    <nav aria-label="速览导航"><a href="index.html">探索宇宙</a></nav>
   </header>
   <main id="main">
-    <section class="intro" aria-labelledby="intro-title">
+    <section id="intro" class="intro overview-page" aria-labelledby="intro-title">
       <div class="intro-copy">
-        <p class="eyebrow">PORTFOLIO / QUICK LOOK <span>约 2 分钟阅读</span></p>
+        <p class="eyebrow">PORTFOLIO / QUICK LOOK</p>
         <p class="hello">你好，我是王若祎。</p>
         <h1 id="intro-title">把 AI 能力，做成<br><em>清晰、可用</em>的产品体验。</h1>
         <p class="lead">关注学习与日常生活场景，从问题定义、交互设计到实现与验证，持续迭代自己的作品。</p>
@@ -32,9 +33,7 @@
       </aside>
     </section>
 
-    <section id="projects" aria-labelledby="projects-title">
-      <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">两个场景，同一种关注。</h2></div><p>让结果有依据，让用户能行动、能纠正。</p></div>
-      <article class="project learning" id="nlp" aria-labelledby="learning-title">
+<article class="project learning overview-page" id="nlp" aria-labelledby="learning-title">
         <div class="project-heading"><p class="eyebrow">EDUCATION AI / GRAPH-RAG</p><span class="project-status">独立完成 · 在线 Demo</span></div>
         <h3 id="learning-title">NLP 学习助手</h3>
         <p class="project-subtitle">把“我该怎么学”，变成有依据的下一步。</p>
@@ -43,7 +42,7 @@
         <div class="actions"><a class="button primary" href="https://nlp-rag-learning-assistant.streamlit.app/" target="_blank" rel="noopener noreferrer">体验 Demo</a><a class="text-link" href="https://github.com/cosmos4ever-eva/NLP-RAG-Learning-Assistant" target="_blank" rel="noopener noreferrer">源码</a></div>
       </article>
 
-      <article class="project fitness" id="fitmind" aria-labelledby="fitmind-title">
+      <article class="project fitness overview-page" id="fitmind" aria-labelledby="fitmind-title">
         <div class="project-heading"><p class="eyebrow">MOVEMENT AI / PERSONAL AGENT</p><span class="project-status">独立完成 · 在线 Demo</span></div>
         <h3 id="fitmind-title">FitMind 居家训练复盘</h3>
         <p class="project-subtitle">让一次训练有据可回看，也能由用户纠正。</p>
@@ -51,13 +50,12 @@
         <noscript><p>请启用 JavaScript 查看功能截图，或直接体验 Demo。</p></noscript>
         <div class="actions"><a class="button primary" href="fitmind/fitmind-demo.html" target="_blank" rel="noopener noreferrer">体验 Demo</a><a class="text-link" href="https://github.com/cosmos4ever-eva/fitmind" target="_blank" rel="noopener noreferrer">源码</a></div>
       </article>
-    </section>
 
-    <section class="about" id="about" aria-labelledby="about-title">
+    <section class="about overview-page" id="about" aria-labelledby="about-title">
       <div><p class="eyebrow">A LITTLE ABOUT ME</p><h2 id="about-title">认真做产品，<br>也保留好奇心。</h2><a class="text-link" href="https://github.com/cosmos4ever-eva" target="_blank" rel="noopener noreferrer">我的 GitHub</a></div>
       <div class="about-copy"><p>我是王若祎，关注 AI 产品与人机交互，喜欢从具体的使用困难出发，把想法做成可以体验、验证和持续改进的产品。</p><p>我独立完成了 NLP 学习助手和 FitMind 居家训练复盘项目，围绕学习与运动场景，探索如何把模型能力组织成清晰的操作流程：让用户知道下一步能做什么、理解结果依据，并能够纠正系统。</p><p>除了功能实现，我也关心界面的表达与使用感受。这个网站记录我的产品实践，也保留摄影、交互实验与独立创作的空间。</p><a class="button" href="index.html">进入我的宇宙</a></div>
     </section>
   </main>
-  <footer><a class="brand" href="index.html">王若祎.</a><span>Stay curious. Keep making.</span><a href="#main">回到顶部</a></footer>
+  <nav class="page-controls" aria-label="页面翻页"><button type="button" id="page-prev" aria-label="上一页">↑ 上一页</button><span id="page-status" aria-live="polite">个人介绍 · 1 / 4</span><button type="button" id="page-next" aria-label="下一页">下一页 ↓</button></nav>
 </body>
 </html>
