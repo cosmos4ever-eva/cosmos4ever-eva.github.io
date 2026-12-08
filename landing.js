@@ -6,6 +6,7 @@
   const world=document.querySelector('.helmet-world'),back=document.querySelector('.world-back');
   if (!hero || !image || !button || !heading) return;
   const projectPanel=hero.querySelector('.planet-project-panel:not(.project-dossier)'),dossier=hero.querySelector('.project-dossier'),projectLink=hero.querySelector('.planet-project-link');
+  const swipeCue=hero.querySelector('.swipe-cue'),swipeCueText=swipeCue.querySelector('span');
   let infoOpen=false,dossierOpen=false;
   const probeDock=document.createElement('div');probeDock.className='probe-dock';probeDock.hidden=true;
   const collectButton=document.createElement('button');collectButton.type='button';collectButton.className='probe-collect';
@@ -19,6 +20,11 @@
     infoOpen=value;collectLabel.src=value?'assets/return-cabin-pixel.svg?v=65':'assets/collect-data-pixel.svg?v=65';collectLabel.alt=value?'RETURN TO CABIN':'COLLECT DATA';
     collectButton.setAttribute('aria-expanded',String(value));
     if(!value&&projectPanel.contains(document.activeElement))collectButton.focus();
+  }
+  function setDirectSwipe(value){
+    hero.classList.toggle('landed-from-overview',value);
+    const label=value?'向右滑动继续速览':'点击星球或者向右滑动速览';
+    swipeCueText.textContent=label;swipeCue.setAttribute('aria-label',label);
   }
   collectButton.addEventListener('click',()=>{setInfoOpen(!infoOpen);if(reduced.matches)draw(clock);else start();});
   const projectTitle=dossier.querySelector('.planet-project-title'),projectSummary=dossier.querySelector('.planet-project-summary');
@@ -130,7 +136,7 @@
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   const exploreHand=window.createExploreHand();
-  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{dossierOpen=false;setInfoOpen(false);hero.classList.add('project-selected');selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
+  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{dossierOpen=false;setInfoOpen(false);setDirectSwipe(false);hero.classList.add('project-selected');selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
   function updateBack(){
     back.setAttribute('aria-label','RETURN TO ORBIT');back.title='RETURN TO ORBIT';
   }
@@ -530,7 +536,7 @@
   }
   function enterSystem(contact){
     if(contact)clickWave={...contact,at:clock};
-    setInfoOpen(false);system.reset();updateBack();target=1;pointer.active=false;syncText();
+    setInfoOpen(false);setDirectSwipe(false);system.reset();updateBack();target=1;pointer.active=false;syncText();
     if(!ready){progress=target;fallback();return;}
     if(reduced.matches){progress=target;draw(clock);return;}
     heading.classList.remove('verse-fallback');start();
@@ -546,8 +552,8 @@
   function leaveWorld(){
     if(dossierOpen){dossier.querySelector('.dossier-close').click();return;}
     if(infoOpen){setInfoOpen(false);if(reduced.matches)draw(clock);else start();return;}
-    if(system.active){system.back();hero.classList.remove('project-selected');if(reduced.matches)draw(clock);updateBack();if(!reduced.matches)start();return;}
-    target=0;pointer.active=false;hero.classList.remove('project-selected');syncText();hero.querySelector('.system-picker').hidden=true;
+    if(system.active){system.back();setDirectSwipe(false);hero.classList.remove('project-selected');if(reduced.matches)draw(clock);updateBack();if(!reduced.matches)start();return;}
+    target=0;pointer.active=false;setDirectSwipe(false);hero.classList.remove('project-selected');syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
   projectPanel.querySelector('.satellite-land').addEventListener('click',event=>{
@@ -556,7 +562,7 @@
     requestAnimationFrame(()=>dossier.querySelector('.dossier-close').focus({preventScroll:true}));
   });
   dossier.querySelector('.dossier-close').addEventListener('click',()=>{
-    dossierOpen=false;setInfoOpen(true);
+    dossierOpen=false;setDirectSwipe(false);setInfoOpen(true);
     if(reduced.matches)draw(clock);else start();
     requestAnimationFrame(()=>projectPanel.querySelector('.satellite-land').focus({preventScroll:true}));
   });
@@ -564,7 +570,7 @@
   projectPanel.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   back.addEventListener('click',()=>{
     dossierOpen=false;
-    setInfoOpen(false);system.back();hero.classList.remove('project-selected');probeDock.hidden=true;pointer.active=false;
+    setInfoOpen(false);setDirectSwipe(false);system.back();hero.classList.remove('project-selected');probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
     hero.querySelectorAll('.system-planet')[activeProject]?.focus({preventScroll:true});
   });
@@ -582,7 +588,7 @@
     const rail=document.querySelector('#main');
     target=progress=1;pointer.active=false;dossierOpen=true;setInfoOpen(false);
     system.restore({detail:true,index,orbitTime:system.snapshot().orbitTime});
-    hero.classList.add('world-open','project-selected');selectProject(index);syncText();updateBack();
+    hero.classList.add('world-open','project-selected');setDirectSwipe(true);selectProject(index);syncText();updateBack();
     rail.scrollTo({left:hero.offsetLeft,behavior:reduced.matches?'auto':'smooth'});
     if(ready){draw(clock);if(!reduced.matches)start();}
     requestAnimationFrame(()=>dossier.querySelector('.dossier-close').focus({preventScroll:true}));
