@@ -9,11 +9,11 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/astronaut-warm-white.png" as="image" fetchpriority="high">
   <link rel="preload" href="assets/fonts/NothingYouCouldDo.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="landing.css?v=photo-reveal-268">
+  <link rel="stylesheet" href="landing.css?v=thumbnail-preview-269">
   <script src="space-effects.js?v=238" defer></script>
   <script src="planet-system.js?v=vertical-cursor-262" defer></script>
   <script src="explore-hand.js?v=36" defer></script>
-  <script src="landing.js?v=photo-reveal-268" defer></script>
+  <script src="landing.js?v=thumbnail-preview-269" defer></script>
 </head>
 <body class="astronaut-home">
   <a class="skip" href="#main">跳到内容</a>
@@ -99,12 +99,8 @@
 
     <section class="about section" id="about" aria-label="about" tabindex="-1">
       <span class="about-symbol" aria-hidden="true">✳</span>
-      <div class="about-photo-field" aria-hidden="true">
-        <img src="assets/profile/wang-ruoyi-01.jpg" alt="" loading="lazy" decoding="async">
-        <img src="assets/profile/wang-ruoyi-02.jpg" alt="" loading="lazy" decoding="async">
-        <img src="assets/profile/wang-ruoyi-03.jpg" alt="" loading="lazy" decoding="async">
-        <img src="assets/profile/wang-ruoyi-04.jpg" alt="" loading="lazy" decoding="async">
-        <img src="assets/profile/wang-ruoyi-05.jpg" alt="" loading="lazy" decoding="async">
+      <div class="about-photo-stage" aria-hidden="true">
+        <img alt="" decoding="async">
       </div>
       <div class="about-heading">
         <p class="eyebrow">HELLO, WORLD.</p>
@@ -112,6 +108,13 @@
       </div>
       <div class="about-copy profile-card">
         <div class="profile-card-head"><span>PROFILE CARD</span><strong class="profile-name" data-text="王若祎">王若祎</strong></div>
+        <div class="profile-photos" aria-label="将鼠标放在照片上查看大图">
+          <button type="button" data-photo-src="assets/profile/wang-ruoyi-01.jpg" data-photo-position="82% 54%" aria-label="查看秋日落叶中的照片"><img src="assets/profile/wang-ruoyi-01.jpg" alt="" loading="lazy" decoding="async"></button>
+          <button type="button" data-photo-src="assets/profile/wang-ruoyi-02.jpg" data-photo-position="82% 42%" aria-label="查看草地上的照片"><img src="assets/profile/wang-ruoyi-02.jpg" alt="" loading="lazy" decoding="async"></button>
+          <button type="button" data-photo-src="assets/profile/wang-ruoyi-03.jpg" data-photo-position="43% 42%" aria-label="查看湖边喷泉前的照片"><img src="assets/profile/wang-ruoyi-03.jpg" alt="" loading="lazy" decoding="async"></button>
+          <button type="button" data-photo-src="assets/profile/wang-ruoyi-04.jpg" data-photo-position="58% 70%" aria-label="查看夜游古镇时的照片"><img src="assets/profile/wang-ruoyi-04.jpg" alt="" loading="lazy" decoding="async"></button>
+          <button type="button" data-photo-src="assets/profile/wang-ruoyi-05.jpg" data-photo-position="50% 57%" aria-label="查看夜色中携相机的照片"><img src="assets/profile/wang-ruoyi-05.jpg" alt="" loading="lazy" decoding="async"></button>
+        </div>
         <dl>
           <div><dt>学校</dt><dd>华东师范大学 · 统计学院</dd></div>
           <div><dt>专业</dt><dd>统计学 · 计算机科学与技术课程背景</dd></div>
