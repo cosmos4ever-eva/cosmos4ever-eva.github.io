@@ -58,7 +58,7 @@
     const tabs=dossier.querySelector('.dossier-preview-tabs');
     const shots=activeProject?[
       {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
-      {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析 · 实际复盘结论、片段回看与反馈'},
+      {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析·实际复盘 · 片段回看和反馈·'},
       {label:'03 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'}
     ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
     const showShot=index=>{
@@ -79,7 +79,7 @@
         next.addEventListener('click',()=>{current=(current+1)%slides.length;render();});
         controls.append(previous,counter,next);imageLink.after(controls);render();
       }
-      dossier.querySelector('.dossier-caption').textContent=shot.caption+(shot.src?' · 点击图片查看原图':'');
+      dossier.querySelector('.dossier-caption').textContent=shot.caption+(shot.src&&!shot.detail?' · 点击图片查看原图':'');
       [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
     };
     tabs.replaceChildren();tabs.hidden=shots.length===1;
