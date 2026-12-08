@@ -629,6 +629,28 @@
   syncText();init();
 })();
 
+// Build a non-repeating star field: every star owns its position, scale and pulse.
+(() => {
+  const mulberry32=seed=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  document.querySelectorAll('#main>.explore,#main>.about').forEach((section,sectionIndex)=>{
+    if(section.querySelector(':scope>.section-stars'))return;
+    const random=mulberry32(0xC05A05+sectionIndex*7919),field=document.createElement('span');
+    field.className='section-stars';field.setAttribute('aria-hidden','true');
+    for(let index=0;index<34;index+=1){
+      const star=document.createElement('i'),size=random()<.72?1:random()<.82?2:3;
+      star.style.setProperty('--star-x',`${(2+random()*96).toFixed(2)}%`);
+      star.style.setProperty('--star-y',`${(3+random()*94).toFixed(2)}%`);
+      star.style.setProperty('--star-size',`${size}px`);
+      star.style.setProperty('--star-duration',`${(3.2+random()*6.8).toFixed(2)}s`);
+      star.style.setProperty('--star-delay',`${(-random()*10).toFixed(2)}s`);
+      star.style.setProperty('--star-dim',`${(.08+random()*.2).toFixed(2)}`);
+      star.style.setProperty('--star-peak',`${(.48+random()*.48).toFixed(2)}`);
+      field.append(star);
+    }
+    section.prepend(field);
+  });
+})();
+
 
 (() => {
   const rail=document.querySelector('#main');

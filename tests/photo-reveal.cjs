@@ -5,9 +5,10 @@ assert.match(css,/#main>\.about>\.about-photo-field:has\(\.about-photo:is\(:hove
 assert.match(css,/\.about-photo\{[^}]*opacity:\.16/);
 assert.match(css,/\.about-photo:is\(:hover,:focus-visible\)\{[^}]*z-index:6;opacity:\.92;filter:[^}]*brightness\(1\.12\)/);
 assert.match(css,/\.about-photo img\{[^}]*photo-pixel-dissolve-mask\.svg/);
-assert.match(css,/photo-edge-twinkle-a 2\.9s steps\(1,end\) infinite/);
-assert.match(css,/photo-edge-twinkle-b 4\.1s steps\(1,end\) -1\.3s infinite/);
-assert.match(css,/@keyframes photo-edge-twinkle-a\{/);
-assert.match(css,/@keyframes photo-edge-twinkle-b\{/);
+assert.match(css,/photo-pixel-edge-mask\.svg/);
+assert.match(css,/photo-edge-flow 6\.2s steps\(32,end\) infinite/);
+assert.match(css,/photo-edge-flow-reverse 8\.4s steps\(38,end\) -2\.7s infinite/);
+assert.match(css,/@keyframes photo-edge-flow\{/);
+assert.doesNotMatch(css,/linear-gradient\(#d8e3ed 0 0\) 7% 17%/);
 assert.doesNotMatch(css,/border-color:rgba\(241,234,220,\.78\)/);
 console.log('PASS: dark photo collage dissolves into irregular particles at its edges');

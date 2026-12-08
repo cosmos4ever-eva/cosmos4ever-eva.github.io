@@ -1,8 +1,13 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const css=fs.readFileSync('landing.css','utf8'),html=fs.readFileSync('index.html','utf8');
-assert.match(css,/#main>\.explore::before\{animation:section-star-twinkle/);
-assert.match(css,/#main>\.about::before\{animation:section-star-twinkle/);
+const source=fs.readFileSync('landing.js','utf8');
+assert.match(source,/querySelectorAll\('#main>\.explore,#main>\.about'\)/);
+assert.match(source,/for\(let index=0;index<34;index\+=1\)/);
+assert.match(source,/--star-duration/);
+assert.match(css,/\.section-stars i\{[^}]*animation:section-star-pulse var\(--star-duration\)/);
+assert.match(css,/@keyframes section-star-pulse-alt\{/);
+assert.match(css,/#main>\.explore::before,#main>\.about::before\{display:none\}/);
 assert.equal((html.match(/class="section-meteor"/g)||[]).length,0);
 assert.doesNotMatch(css,/section-meteor|pixel-meteor\.svg/);
-assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{#main>\.explore::before/);
+assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.about-photo::before/);
 console.log('PASS: work and about skies twinkle without meteors');
