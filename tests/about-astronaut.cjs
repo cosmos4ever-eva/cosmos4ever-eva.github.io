@@ -1,10 +1,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('landing.css','utf8');
-assert.match(html,/宇宙很大，<img class="about-astronaut" src="assets\/about-astronaut-right\.png"/);
-assert.match(css,/\.about-astronaut\{position:absolute;left:calc\(100% - 12px\)/);
-assert.match(css,/top:calc\(50% \+ 100px\)/);
-assert.match(css,/width:clamp\(416px,40vw,584px\)/);
+assert.match(html,/宇宙很大，<span class="about-astronaut-visual"/);
+assert.match(css,/\.about-astronaut-visual\{position:absolute;left:calc\(100% - 2px\)/);
+assert.match(css,/width:clamp\(208px,20vw,292px\)/);
+assert.match(css,/@keyframes about-astronaut-glitch/);
 assert.match(css,/image-rendering:pixelated/);
 assert.ok(fs.existsSync('assets/about-astronaut-right.png'));
-console.log('PASS: about title includes a right-facing floating pixel astronaut');
+console.log('PASS: about title includes a half-size disturbed floating pixel astronaut');
