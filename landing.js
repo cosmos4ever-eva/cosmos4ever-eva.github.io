@@ -23,8 +23,8 @@
   collectButton.addEventListener('click',()=>{setInfoOpen(!infoOpen);if(reduced.matches)draw(clock);else start();});
   const projectTitle=dossier.querySelector('.planet-project-title'),projectSummary=dossier.querySelector('.planet-project-summary');
   const projects=[
-    {title:'LEARNING ASSISTANT',summary:'课程问答、学习计划与练习反馈',href:'nlp-learning-agent.html'},
-    {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'fitmind.html'}
+    {title:'LEARNING ASSISTANT',summary:'课程问答、学习计划与练习反馈',href:'overview.html#nlp'},
+    {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'overview.html#fitmind'}
   ];
   let activeProject=0,planetTint=0;
   let system;

@@ -1107,3 +1107,5 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 
 /* Direct route for portfolio readers. */
 .header .quick-nav{display:flex;gap:22px;align-items:center;pointer-events:auto;font-size:14px}.header .quick-nav a{padding:8px 0;color:#f0f1eb;text-shadow:0 1px 8px #000}.header .quick-nav a:hover{color:#d6e7a2}.header .quick-nav a:focus-visible{outline:2px solid #d6e7a2;outline-offset:5px}@media(max-width:540px){.header .quick-nav{gap:14px;font-size:13px}.header{gap:12px;padding-left:18px;padding-right:18px}}
+/* Match the overview entry to the existing brand on one baseline. */
+.header .quick-nav{align-self:center;align-items:center}.header .quick-nav a{padding:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:23px;font-weight:600;line-height:1.7;letter-spacing:-1px;white-space:nowrap}@media(max-width:800px){.header .quick-nav a{font-size:21px}}
