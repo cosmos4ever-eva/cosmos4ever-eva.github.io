@@ -62,14 +62,22 @@
       {label:'03 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'}
     ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
     const showShot=index=>{
-      dossier.querySelector('.dossier-analysis-detail')?.remove();
+      dossier.querySelector('.dossier-image-controls')?.remove();
+      imageLink.classList.remove('analysis-slide');
       const shot=shots[index];imageLink.hidden=!shot.src;pending.hidden=!!shot.src;
       if(shot.src){preview.src=shot.src;preview.alt=shot.caption;imageLink.href=shot.src;}
       if(shot.detail){
-        const detail=document.createElement('a');detail.className='dossier-full-image dossier-analysis-detail';
-        detail.href=shot.detail;detail.target='_blank';detail.rel='noopener';detail.setAttribute('aria-label','查看片段回看与反馈完整截图');
-        const img=document.createElement('img');img.className='dossier-image';img.src=shot.detail;img.alt='分析结果：建议回看的片段、用户反馈与保存训练';
-        detail.append(img);imageLink.after(detail);
+        imageLink.classList.add('analysis-slide');
+        const slides=[{src:shot.src,alt:'动作分析 · 复盘结论'},{src:shot.detail,alt:'动作分析 · 片段回看与反馈'}];
+        let current=0;
+        const controls=document.createElement('div');controls.className='dossier-image-controls';
+        const previous=document.createElement('button'),next=document.createElement('button'),counter=document.createElement('span');
+        previous.type=next.type='button';previous.textContent='←';next.textContent='→';
+        previous.setAttribute('aria-label','上一张分析截图');next.setAttribute('aria-label','下一张分析截图');counter.setAttribute('aria-live','polite');
+        const render=()=>{const slide=slides[current];preview.src=slide.src;preview.alt=slide.alt;imageLink.href=slide.src;imageLink.setAttribute('aria-label',slide.alt+'，打开原图');counter.textContent=`${current+1} / ${slides.length} · ${current?'片段回看与反馈':'复盘结论'}`;};
+        previous.addEventListener('click',()=>{current=(current+slides.length-1)%slides.length;render();});
+        next.addEventListener('click',()=>{current=(current+1)%slides.length;render();});
+        controls.append(previous,counter,next);imageLink.after(controls);render();
       }
       dossier.querySelector('.dossier-caption').textContent=shot.caption+(shot.src?' · 点击图片查看原图':'');
       [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
