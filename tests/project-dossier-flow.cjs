@@ -1,5 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('landing.js','utf8');
+const styles=fs.readFileSync('landing.css','utf8');
 const handlers={};
 const node=key=>({addEventListener:(event,fn)=>handlers[key+':'+event]=fn,focus(){}});
 const panel={hidden:true,querySelector:selector=>node(selector),addEventListener(){}};
@@ -8,7 +9,8 @@ const context=vm.createContext({projectPanel:panel,dossier,dossierOpen:false,inf
 const a=source.indexOf("  projectPanel.querySelector('.satellite-land').addEventListener");
 const b=source.indexOf("  back.addEventListener('click'",a);
 vm.runInContext(source.slice(a,b),context);
-assert.match(source,/index=>\{dossierOpen=false;setInfoOpen\(false\);selectProject\(index\)/);
+assert.match(source,/index=>\{dossierOpen=false;setInfoOpen\(false\);hero\.classList\.add\('project-selected'\);selectProject\(index\)/);
+assert.match(styles,/\.project-selected \.swipe-cue\{opacity:0;visibility:hidden;pointer-events:none\}/);
 const render=source.slice(source.indexOf('    projectPanel.hidden=!(atCraft'),source.indexOf('    probeDock.hidden=!atCraft'));
 context.atCraft=true;context.hero={classList:{toggle(){}}};
 vm.runInContext(render,context);assert.equal(panel.hidden,false);assert.equal(dossier.hidden,true);

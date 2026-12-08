@@ -1112,6 +1112,20 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .swipe-cue b:nth-child(2){animation-delay:.16s}.swipe-cue b:nth-child(3){animation-delay:.32s}
 .swipe-cue:hover,.swipe-cue:focus-visible{color:#fff;transform:translateX(4px)}
 .swipe-cue:focus-visible{outline:1px dashed currentColor;outline-offset:5px}
+.project-selected .swipe-cue{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes swipe-cue-arrow{0%,55%,100%{opacity:.22;transform:translateX(0) rotate(45deg)}25%{opacity:1;transform:translateX(3px) rotate(45deg)}}
 @media(max-width:650px){.swipe-cue{right:20px;bottom:24px;max-width:230px;font-size:13px;gap:10px;text-align:right}.swipe-cue i{width:32px;flex:none}.swipe-cue b{width:8px;height:8px}}
 @media(prefers-reduced-motion:reduce){.swipe-cue,.swipe-cue b{animation:none;transition:none}.swipe-cue b{opacity:.7}}
+
+/* Carry the orbital scene into the horizontal work page. */
+#main>.explore{isolation:isolate;color:#e9edf2;background-color:#05080d;background-image:radial-gradient(ellipse at 54% 58%,transparent 0 45%,rgba(155,179,209,.16) 45.15% 45.45%,transparent 45.6%),radial-gradient(circle at 7% 18%,#f1eadc 0 1px,transparent 1.6px),radial-gradient(circle at 22% 73%,#9bb3d1 0 1px,transparent 1.7px),radial-gradient(circle at 39% 28%,#d8e2ec 0 1px,transparent 1.8px),radial-gradient(circle at 62% 14%,#f1eadc 0 1px,transparent 1.6px),radial-gradient(circle at 78% 68%,#9bb3d1 0 1.5px,transparent 2px),radial-gradient(circle at 91% 30%,#d8e2ec 0 1px,transparent 1.7px),linear-gradient(rgba(15,21,29,.24) 50%,transparent 50%),linear-gradient(90deg,rgba(15,21,29,.24) 50%,transparent 50%);background-size:auto,auto,auto,auto,auto,auto,auto,128px 128px,128px 128px;background-position:center,0 0,0 0,0 0,0 0,0 0,0 0,0 0,64px 64px}
+#main>.explore::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,#d7e2ee 0 1px,transparent 1.6px),radial-gradient(circle,#8198b3 0 1px,transparent 1.6px);background-size:173px 191px,251px 229px;background-position:31px 47px,89px 123px}
+.explore .section-heading{position:relative;z-index:1}
+.explore .section-heading h2{font-family:"Project Pixel","Microsoft YaHei",monospace;font-size:clamp(28px,3.8vw,58px);font-weight:400;line-height:1.55;letter-spacing:0;color:#f1eadc;text-shadow:0 0 12px rgba(155,179,209,.12)}
+.explore .eyebrow,.explore .section-heading>p,.explore .card-top,.explore .project-kicker,.explore .badge,.explore .tag-list,.explore .project-actions,.explore .empty-note{font-family:"Project Pixel","Microsoft YaHei",monospace}
+.explore .section-heading>p{color:#aab7c4}
+.explore .cards{position:relative;z-index:1}
+.explore .card{border:0;border-radius:0;color:#dce5ee;background:repeating-linear-gradient(90deg,#72869d 0 3px,transparent 3px 10px) left top/100% 2px no-repeat,repeating-linear-gradient(90deg,#72869d 0 3px,transparent 3px 10px) left bottom/100% 2px no-repeat,repeating-linear-gradient(0deg,#72869d 0 3px,transparent 3px 10px) left top/2px 100% no-repeat,repeating-linear-gradient(0deg,#72869d 0 3px,transparent 3px 10px) right top/2px 100% no-repeat,rgba(7,11,17,.9);box-shadow:5px 5px 0 rgba(30,43,57,.8)}
+.explore .card h3{font-family:"Project Pixel","Microsoft YaHei",monospace;font-weight:400;letter-spacing:0;color:#f1eadc}
+.explore .card p{color:#aeb9c5}.explore .card-top,.explore .project-kicker,.explore .eyebrow{color:#91a5bb}.explore .badge,.explore .tag-list span{border-radius:0;border-color:#52677c;color:#bcc9d5;background:#0d151e}.explore .project-actions{border-color:#344454}.explore .card-link{border-color:#8298ad;color:#e7edf3}
+@media(max-width:650px){#main>.explore{background-size:auto,auto,auto,auto,auto,auto,auto,88px 88px,88px 88px;background-position:center,0 0,0 0,0 0,0 0,0 0,0 0,0 0,44px 44px}.explore .section-heading h2{font-size:clamp(27px,9vw,38px);line-height:1.6}.explore .card{box-shadow:3px 3px 0 rgba(30,43,57,.8)}}

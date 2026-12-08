@@ -130,7 +130,7 @@
   hero.append(canvas);
   const ctx = canvas.getContext('2d');
   const exploreHand=window.createExploreHand();
-  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{dossierOpen=false;setInfoOpen(false);selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
+  system=window.createPlanetSystem(hero,planetAtlas,reduced,index=>{dossierOpen=false;setInfoOpen(false);hero.classList.add('project-selected');selectProject(index);updateBack();if(reduced.matches)draw(clock);else start();});
   function updateBack(){
     back.setAttribute('aria-label','RETURN TO ORBIT');back.title='RETURN TO ORBIT';
   }
@@ -546,8 +546,8 @@
   function leaveWorld(){
     if(dossierOpen){dossier.querySelector('.dossier-close').click();return;}
     if(infoOpen){setInfoOpen(false);if(reduced.matches)draw(clock);else start();return;}
-    if(system.active){system.back();if(reduced.matches)draw(clock);updateBack();if(!reduced.matches)start();return;}
-    target=0;pointer.active=false;syncText();hero.querySelector('.system-picker').hidden=true;
+    if(system.active){system.back();hero.classList.remove('project-selected');if(reduced.matches)draw(clock);updateBack();if(!reduced.matches)start();return;}
+    target=0;pointer.active=false;hero.classList.remove('project-selected');syncText();hero.querySelector('.system-picker').hidden=true;
     if(!ready){fallback();return;}if(reduced.matches){progress=0;draw(clock);}else start();
   }
   projectPanel.querySelector('.satellite-land').addEventListener('click',event=>{
@@ -564,7 +564,7 @@
   projectPanel.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   back.addEventListener('click',()=>{
     dossierOpen=false;
-    setInfoOpen(false);system.back();probeDock.hidden=true;pointer.active=false;
+    setInfoOpen(false);system.back();hero.classList.remove('project-selected');probeDock.hidden=true;pointer.active=false;
     if(reduced.matches)draw(clock);else start();
     hero.querySelectorAll('.system-planet')[activeProject]?.focus({preventScroll:true});
   });
@@ -593,7 +593,7 @@
     if(!saved||typeof saved.world!=='boolean')return;
     target=progress=saved.world?1:0;
     system.restore(saved.world&&saved.system?saved.system:{});
-    dossierOpen=!!(saved.world&&saved.system?.detail&&saved.dossierOpen);selectProject(saved.project===1?1:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
+    dossierOpen=!!(saved.world&&saved.system?.detail&&saved.dossierOpen);hero.classList.toggle('project-selected',!!(saved.world&&saved.system?.detail));selectProject(saved.project===1?1:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
     syncText();updateBack();
   }
   async function init(){
