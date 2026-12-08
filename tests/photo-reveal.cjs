@@ -1,9 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const js=fs.readFileSync('landing.js','utf8');
 const css=fs.readFileSync('landing.css','utf8');
-assert.match(js,/button\.addEventListener\('pointerenter'/);
-assert.match(js,/large\.src=button\.dataset\.photoSrc/);
-assert.match(js,/gallery\.addEventListener\('pointerleave',hide\)/);
-assert.match(css,/\.about-photo-stage img\{[^}]*opacity:\.42/);
-assert.match(css,/#main>\.about>\.about-photo-stage\{[^}]*z-index:0/);
-console.log('PASS: thumbnail hover reveals its large translucent photo beneath the astronaut');
+assert.match(css,/#main>\.about>\.about-photo-field\{[^}]*z-index:0/);
+assert.match(css,/#main>\.about>\.about-photo-field:has\(\.about-photo:is\(:hover,:focus-visible\)\)\{z-index:5/);
+assert.match(css,/\.about-photo\{[^}]*opacity:\.16/);
+assert.match(css,/\.about-photo:is\(:hover,:focus-visible\)\{[^}]*z-index:6;opacity:\.92;filter:[^}]*brightness\(1\.12\)/);
+console.log('PASS: dark photo collage lifts and brightens the hovered photo like a spotlight');

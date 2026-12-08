@@ -655,26 +655,6 @@
   if(initialPage)requestAnimationFrame(()=>{const page=document.getElementById(aliases[initialPage]||initialPage);if(pages.includes(page))rail.scrollTo({left:page.offsetLeft,behavior:'instant'});});
 })();
 
-// Preview the selected thumbnail as a large, translucent photograph beneath the astronaut.
-(() => {
-  const about=document.querySelector('#about'),stage=about?.querySelector('.about-photo-stage'),large=stage?.querySelector('img'),gallery=about?.querySelector('.profile-photos');
-  const thumbnails=[...(gallery?.querySelectorAll('[data-photo-src]')||[])];
-  if(!stage||!large||!gallery||!thumbnails.length)return;
-  function show(button){
-    thumbnails.forEach(item=>item.classList.toggle('is-active',item===button));
-    large.src=button.dataset.photoSrc;large.style.objectPosition=button.dataset.photoPosition||'center';
-    stage.classList.add('is-visible');
-  }
-  function hide(){stage.classList.remove('is-visible');thumbnails.forEach(item=>item.classList.remove('is-active'));}
-  thumbnails.forEach(button=>{
-    button.addEventListener('pointerenter',()=>show(button));
-    button.addEventListener('focus',()=>show(button));
-    button.addEventListener('click',()=>show(button));
-  });
-  gallery.addEventListener('pointerleave',hide);
-  gallery.addEventListener('focusout',event=>{if(!gallery.contains(event.relatedTarget))hide();});
-})();
-
 // Each perimeter tile has its own brightness cycle; hover only raises its brightness floor.
 (() => {
   document.querySelectorAll('.planet-project-panel .landing-actions a').forEach(link=>{
