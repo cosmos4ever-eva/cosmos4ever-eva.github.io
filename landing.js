@@ -655,6 +655,23 @@
   if(initialPage)requestAnimationFrame(()=>{const page=document.getElementById(aliases[initialPage]||initialPage);if(pages.includes(page))rail.scrollTo({left:page.offsetLeft,behavior:'instant'});});
 })();
 
+// Reveal personal photographs only around the pointer, behind the astronaut layer.
+(() => {
+  const about=document.querySelector('#about'),field=about?.querySelector('.about-photo-field');
+  if(!about||!field)return;
+  const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
+  function hide(){about.classList.remove('photo-field-active');}
+  about.addEventListener('pointermove',event=>{
+    if(!finePointer.matches)return;
+    const rect=field.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){hide();return;}
+    const x=(event.clientX-rect.left)/rect.width*100,y=(event.clientY-rect.top)/rect.height*100;
+    field.style.setProperty('--photo-x',`${x}%`);field.style.setProperty('--photo-y',`${y}%`);
+    about.classList.add('photo-field-active');
+  });
+  about.addEventListener('pointerleave',hide);
+})();
+
 // Each perimeter tile has its own brightness cycle; hover only raises its brightness floor.
 (() => {
   document.querySelectorAll('.planet-project-panel .landing-actions a').forEach(link=>{
