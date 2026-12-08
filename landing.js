@@ -81,6 +81,9 @@
         next.addEventListener('click',()=>{current=(current+1)%slides.length;render();});
         controls.append(previous,counter,next);imageLink.after(controls);render();
       }
+      if(!shot.detail){
+        const spacer=document.createElement('div');spacer.className='dossier-image-controls dossier-controls-spacer';spacer.setAttribute('aria-hidden','true');imageLink.after(spacer);
+      }
       dossier.querySelector('.dossier-caption').textContent=shot.caption;
       [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
     };
