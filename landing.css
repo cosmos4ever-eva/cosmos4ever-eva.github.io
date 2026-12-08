@@ -1093,3 +1093,14 @@ html,body{height:100%;overflow:hidden}html{scroll-padding-top:0}.header{position
 .project-dossier .dossier-image-controls{height:55px;box-sizing:border-box;flex-shrink:0}
 .project-dossier .dossier-controls-spacer{visibility:hidden}
 .project-dossier .dossier-caption{height:70px;box-sizing:border-box;display:flex;align-items:center;margin:0}
+
+/* Keep feature navigation on one scrollable row, independent of image paging. */
+.dossier-tab-nav{display:flex;align-items:center;gap:4px;min-width:0;padding:8px;border-bottom:1px solid #9bb3d12b}
+.dossier-tab-nav[hidden]{display:none}
+.dossier-tab-nav .dossier-preview-tabs{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 0;border:0;overscroll-behavior-x:contain}
+.dossier-tab-nav .dossier-preview-tabs::-webkit-scrollbar{display:none}
+.dossier-tab-nav .dossier-preview-tabs button{flex:0 0 auto;white-space:nowrap}
+.dossier-tab-prev,.dossier-tab-next{flex:0 0 30px;width:30px;height:34px;padding:0;font:inherit;font-size:18px;color:#b9cde2;background:#9bb3d10d;border:1px solid #9bb3d144;cursor:pointer}
+.dossier-tab-prev:hover:not(:disabled),.dossier-tab-next:hover:not(:disabled){color:#eff7ff;background:#9bb3d12b;border-color:#9bb3d199}
+.dossier-tab-prev:disabled,.dossier-tab-next:disabled{opacity:.3;cursor:default}
+.dossier-tab-nav button:focus-visible{outline:2px solid #b9cde2;outline-offset:-2px}

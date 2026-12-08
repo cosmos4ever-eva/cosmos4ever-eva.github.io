@@ -56,6 +56,17 @@
     const imageLink=dossier.querySelector('.dossier-full-image');
     const pending=dossier.querySelector('.dossier-preview-pending');
     const tabs=dossier.querySelector('.dossier-preview-tabs');
+    const tabNav=dossier.querySelector('.dossier-tab-nav');
+    const tabPrev=tabNav.querySelector('.dossier-tab-prev'),tabNext=tabNav.querySelector('.dossier-tab-next');
+    const updateTabArrows=()=>{
+      tabPrev.disabled=tabs.scrollLeft<=1;
+      tabNext.disabled=tabs.scrollLeft+tabs.clientWidth>=tabs.scrollWidth-1;
+    };
+    const scrollTabs=direction=>tabs.scrollBy({left:direction*Math.max(160,tabs.clientWidth*.75),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    tabPrev.onclick=()=>scrollTabs(-1);tabNext.onclick=()=>scrollTabs(1);
+    tabs.onscroll=updateTabArrows;
+    if(!tabs.resizeObserver){tabs.resizeObserver=new ResizeObserver(()=>tabs.onscroll?.());tabs.resizeObserver.observe(tabs);}
+
     const shots=activeProject?[
       {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
       {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析·实际复盘 · 片段回看和反馈'},
@@ -69,7 +80,8 @@
       {label:'04 错题本',src:'assets/nlp-mistakes-overview.png',detail:'assets/nlp-mistakes-review.png',slideLabels:['错题记录与手动添加','错题词条复习'],caption:'错题本 · 薄弱知识点记录与复习'},
       {label:'05 概念辨析',src:'assets/nlp-compare-setup.png',detail:'assets/nlp-compare-results.png',slideLabels:['概念选择','辨析结果与小题'],caption:'概念辨析 · 易混概念对比与辨析练习'},
       {label:'06 学习路径',src:'assets/nlp-path-setup.png',detail:'assets/nlp-path-results.png',slideLabels:['目标知识点选择','推荐路径与学习步骤'],caption:'学习路径 · 先修关系与学习步骤'},
-      {label:'07 知识覆盖度',src:'assets/nlp-coverage-overview.png',detail:'assets/nlp-coverage-graph.png',slideLabels:['知识覆盖统计','知识图谱覆盖高亮'],caption:'知识覆盖度 · 覆盖统计与图谱状态'}
+      {label:'07 知识覆盖度',src:'assets/nlp-coverage-overview.png',detail:'assets/nlp-coverage-graph.png',slideLabels:['知识覆盖统计','知识图谱覆盖高亮'],caption:'知识覆盖度 · 覆盖统计与图谱状态'},
+      {label:'08 学习诊断报告',src:'assets/nlp-report-overview.png',detail:'assets/nlp-report-profile.png',slideLabels:['诊断摘要与学习状态','优先任务与能力画像'],additionalSlides:[{src:'assets/nlp-report-plan.png',alt:'下一步学习计划'}],caption:'学习诊断报告 · 学习状态、能力画像与后续计划'}
     ];
     const showShot=index=>{
       dossier.querySelector('.dossier-image-controls')?.remove();
@@ -79,7 +91,7 @@
       if(shot.detail){
         imageLink.classList.add('analysis-slide');
         const labels=shot.slideLabels||['复盘结论','片段回看与反馈'];
-        const slides=[{src:shot.src,alt:labels[0]},{src:shot.detail,alt:labels[1]}];
+        const slides=[{src:shot.src,alt:labels[0]},{src:shot.detail,alt:labels[1]},...(shot.additionalSlides||[])];
         let current=0;
         const controls=document.createElement('div');controls.className='dossier-image-controls';
         const previous=document.createElement('button'),next=document.createElement('button'),counter=document.createElement('span');
@@ -96,9 +108,10 @@
       dossier.querySelector('.dossier-caption').textContent=shot.caption;
       [...tabs.children].forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
     };
-    tabs.replaceChildren();tabs.hidden=shots.length===1;
+    tabs.replaceChildren();tabs.hidden=shots.length===1;tabNav.hidden=shots.length===1;tabs.scrollLeft=0;
     shots.forEach((shot,index)=>{const tab=document.createElement('button');tab.type='button';tab.textContent=shot.label;tab.addEventListener('click',()=>showShot(index));tabs.append(tab);});
     showShot(0);
+    requestAnimationFrame(updateTabArrows);
     dossier.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
     if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
     if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
