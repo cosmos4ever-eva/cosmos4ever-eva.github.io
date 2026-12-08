@@ -62,7 +62,7 @@
       {label:'03 训练偏好',src:'assets/fitmind-preferences-preview.png',caption:'训练偏好 · 对话设置与高级参数'},
       {label:'04 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'},
       {label:'05 用户画像',src:'assets/fitmind-profile-preview.png',caption:'用户画像 · 训练记录与成长变化'}
-    ]:[{label:'课程学习助手',src:'assets/learning-product-preview.jpg',caption:'实际产品界面 · 课程学习助手'}];
+    ]:[{label:'课程学习助手',src:'assets/nlp-question-preview.png',detail:'assets/nlp-answer-preview.png',slideLabels:['智能问答','回答与证据'],caption:'Graph-RAG · 智能问答与课程证据'}];
     const showShot=index=>{
       dossier.querySelector('.dossier-image-controls')?.remove();
       imageLink.classList.remove('analysis-slide');
@@ -70,13 +70,14 @@
       if(shot.src){preview.src=shot.src;preview.alt=shot.caption;imageLink.href=shot.src;}
       if(shot.detail){
         imageLink.classList.add('analysis-slide');
-        const slides=[{src:shot.src,alt:'动作分析 · 复盘结论'},{src:shot.detail,alt:'动作分析 · 片段回看与反馈'}];
+        const labels=shot.slideLabels||['复盘结论','片段回看与反馈'];
+        const slides=[{src:shot.src,alt:labels[0]},{src:shot.detail,alt:labels[1]}];
         let current=0;
         const controls=document.createElement('div');controls.className='dossier-image-controls';
         const previous=document.createElement('button'),next=document.createElement('button'),counter=document.createElement('span');
         previous.type=next.type='button';previous.textContent='←';next.textContent='→';
-        previous.setAttribute('aria-label','上一张分析截图');next.setAttribute('aria-label','下一张分析截图');counter.setAttribute('aria-live','polite');
-        const render=()=>{const slide=slides[current];preview.src=slide.src;preview.alt=slide.alt;imageLink.href=slide.src;imageLink.setAttribute('aria-label',slide.alt+'，打开原图');counter.textContent=`${current+1} / ${slides.length} · ${current?'片段回看与反馈':'复盘结论'}`;};
+        previous.setAttribute('aria-label','上一张截图');next.setAttribute('aria-label','下一张截图');counter.setAttribute('aria-live','polite');
+        const render=()=>{const slide=slides[current];preview.src=slide.src;preview.alt=slide.alt;imageLink.href=slide.src;imageLink.setAttribute('aria-label',slide.alt+'，打开原图');counter.textContent=`${current+1} / ${slides.length} · ${slide.alt}`;};
         previous.addEventListener('click',()=>{current=(current+slides.length-1)%slides.length;render();});
         next.addEventListener('click',()=>{current=(current+1)%slides.length;render();});
         controls.append(previous,counter,next);imageLink.after(controls);render();
