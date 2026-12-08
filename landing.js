@@ -66,7 +66,8 @@
       {label:'01 学习助手',src:'assets/learning-product-preview.jpg',detail:'assets/learning-result-preview.png',slideLabels:['学习助手','学习结果与专项工具'],caption:'学习助手 · 学习安排与结果'},
       {label:'02 智能问答',src:'assets/nlp-question-preview.png',detail:'assets/nlp-answer-preview.png',slideLabels:['智能问答','回答与证据'],caption:'Graph-RAG · 智能问答与课程证据'},
       {label:'03 自动出题与答题',src:'assets/nlp-practice-setup.png',detail:'assets/nlp-practice-results.png',slideLabels:['自动出题','生成结果与质量自检'],caption:'自动出题与答题 · 题目生成与质量自检'},
-      {label:'04 错题本',src:'assets/nlp-mistakes-overview.png',detail:'assets/nlp-mistakes-review.png',slideLabels:['错题记录与手动添加','错题词条复习'],caption:'错题本 · 薄弱知识点记录与复习'}
+      {label:'04 错题本',src:'assets/nlp-mistakes-overview.png',detail:'assets/nlp-mistakes-review.png',slideLabels:['错题记录与手动添加','错题词条复习'],caption:'错题本 · 薄弱知识点记录与复习'},
+      {label:'05 概念辨析',src:'assets/nlp-compare-setup.png',detail:'assets/nlp-compare-results.png',slideLabels:['概念选择','辨析结果与小题'],caption:'概念辨析 · 易混概念对比与辨析练习'}
     ];
     const showShot=index=>{
       dossier.querySelector('.dossier-image-controls')?.remove();
