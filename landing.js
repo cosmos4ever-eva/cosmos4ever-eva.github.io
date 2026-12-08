@@ -63,7 +63,7 @@
       {label:'04 知识问答',src:'assets/fitmind-knowledge-preview.jpg',caption:'知识问答 · 实际词项检索结果与引用'},
       {label:'05 用户画像',src:'assets/fitmind-profile-preview.png',caption:'用户画像 · 训练记录与成长变化'}
     ]:[
-      {label:'01 学习助手',src:'assets/learning-product-preview.jpg',caption:'学习助手 · 实际产品界面'},
+      {label:'01 学习助手',src:'assets/learning-product-preview.jpg',detail:'assets/learning-result-preview.png',slideLabels:['学习助手','学习结果与专项工具'],caption:'学习助手 · 学习安排与结果'},
       {label:'02 智能问答',src:'assets/nlp-question-preview.png',detail:'assets/nlp-answer-preview.png',slideLabels:['智能问答','回答与证据'],caption:'Graph-RAG · 智能问答与课程证据'},
       {label:'03 自动出题与答题',src:'assets/nlp-practice-setup.png',detail:'assets/nlp-practice-results.png',slideLabels:['自动出题','生成结果与质量自检'],caption:'自动出题与答题 · 题目生成与质量自检'}
     ];
