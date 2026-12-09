@@ -8,6 +8,7 @@ assert.match(html,/class="profile-card-head"><strong class="profile-name"[^>]*>ç
 const css=fs.readFileSync('landing.css','utf8');
 assert.match(css,/\.about-copy\.profile-card\{overflow:visible;background:repeating-linear-gradient/);
 assert.match(css,/\.profile-card::before,\.profile-card::after\{display:none;animation:none\}/);
+assert.match(css,/\.about footer\{margin-top:44px;/);
 assert.equal((html.match(/assets\/profile\/wang-ruoyi-\d\d\.jpg/g)||[]).length,5);
 assert.match(html,/class="about-photo-field"/);
 assert.equal((html.match(/class="about-photo"/g)||[]).length,5);
