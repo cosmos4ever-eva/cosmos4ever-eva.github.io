@@ -8,6 +8,7 @@ assert.match(css,/\.about-photo:is\(:hover,:focus-visible\)\{[^}]*z-index:6;opac
 assert.match(css,/\.about-photo img\{[^}]*photo-pixel-dissolve-mask\.svg/);
 assert.match(css,/\.about-photo\{--spot-x:50%;--spot-y:50%;animation:none;opacity:1;filter:none\}/);
 assert.match(css,/\.about-photo>\.photo-lit-copy\{[^}]*radial-gradient\(circle at var\(--spot-x\) var\(--spot-y\)/);
+assert.match(css,/\.about-photo>\.photo-lit-copy\{[^}]*#000 0 28%[^}]*transparent 64%/);
 assert.match(css,/\.about-photo\.is-spotlit>\.photo-lit-copy\{opacity:1\}/);
 assert.match(css,/\.about-photo::before,\.about-photo::after\{display:none!important;animation:none!important\}/);
 assert.doesNotMatch(css,/linear-gradient\(#d8e3ed 0 0\) 7% 17%/);
