@@ -4,6 +4,8 @@ for(const label of ['学校','专业','研究方向','感兴趣的方向','意�
 for(const value of ['华东师范大学','统计学（计算机科学与技术双学位）','深度学习 · 智能体开发','Agent 开发 · Human-AI Interaction','AI 产品经理 · Agent 产品开发'])assert.ok(html.includes(`<dd>${value}</dd>`));
 assert.match(html,/class="about-copy profile-card"/);
 assert.match(html,/class="profile-name" data-text="王若祎">王若祎<\/strong>/);
+assert.match(html,/class="profile-card-head"><strong class="profile-name"[^>]*>王若祎<\/strong><span>PROFILE CARD<\/span>/);
+assert.match(fs.readFileSync('landing.css','utf8'),/@keyframes profile-border-flow\{/);
 assert.equal((html.match(/assets\/profile\/wang-ruoyi-\d\d\.jpg/g)||[]).length,5);
 assert.match(html,/class="about-photo-field"/);
 assert.equal((html.match(/class="about-photo"/g)||[]).length,5);

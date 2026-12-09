@@ -12,8 +12,10 @@ assert.match(css,/photo-edge-flow-reverse 8\.4s steps\(38,end\) -2\.7s infinite/
 assert.match(css,/@keyframes photo-edge-flow\{/);
 assert.doesNotMatch(css,/linear-gradient\(#d8e3ed 0 0\) 7% 17%/);
 assert.doesNotMatch(css,/border-color:rgba\(241,234,220,\.78\)/);
-assert.equal((html.match(/class="photo-idle-glint /g)||[]).length,5);
+assert.equal((html.match(/class="photo-idle-aura /g)||[]).length,5);
 assert.match(html,/class="about-light-hint">轻触以点亮</);
-assert.match(css,/@keyframes photo-idle-glint\{/);
-assert.match(css,/\.about-photo-field:has\(\.about-photo:nth-child\(1\):is\(:hover,:focus-visible\)\)>\.glint-1/);
+assert.match(css,/@keyframes photo-idle-aura-flow\{/);
+assert.match(css,/@keyframes photo-idle-aura-pulse\{/);
+assert.match(css,/\.about-photo-field:has\(\.about-photo:nth-child\(1\):is\(:hover,:focus,:focus-visible,\.is-lit\)\)>\.aura-1/);
+assert.match(fs.readFileSync('photo-light.js','utf8'),/photo\.classList\.contains\('is-lit'\)/);
 console.log('PASS: dark photo collage dissolves into irregular particles at its edges');
