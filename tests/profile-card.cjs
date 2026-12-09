@@ -7,7 +7,7 @@ assert.match(html,/class="profile-name" data-text="王若祎">王若祎<\/strong
 assert.match(html,/class="profile-card-head">[\s\S]*?<strong class="profile-name"[^>]*>王若祎<\/strong>[\s\S]*?<p class="profile-availability">上海，随时到岗<\/p>[\s\S]*?class="profile-contact"[\s\S]*?<img class="profile-id-photo"[^>]*width="118" height="148">[\s\S]*?<\/div>/);
 assert.doesNotMatch(html,/>PROFILE CARD</);
 const css=fs.readFileSync('landing.css','utf8');
-assert.match(css,/\.about-copy\.profile-card\{overflow:visible;background:repeating-linear-gradient/);
+assert.match(css,/\.about-copy\.profile-card\{align-self:start;margin-top:39px;overflow:visible;background:repeating-linear-gradient/);
 assert.match(css,/\.profile-card::before,\.profile-card::after\{display:none;animation:none\}/);
 assert.match(css,/\.about footer\{margin-top:44px;/);
 assert.doesNotMatch(html,/class="profile-status"/);

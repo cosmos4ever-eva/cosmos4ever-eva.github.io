@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/id="echo-atlas"/);
 assert.match(html,/03 \/ HUMAN-CENTERED AI/);
-assert.match(html,/余响 · Echo Atlas/);
+assert.match(html,/echo atlas · 个性化照片日记/);
 assert.match(html,/PHOTO DIARY · USER-CONTROLLED AI/);
 assert.match(html,/AI 只在用户选择并授权后生成可编辑草稿、标签与回顾问题，最终保存始终由用户确认/);
 for(const tag of ['照片日记','用户授权','可编辑 AI 草稿','隐私边界'])assert.ok(html.includes(`<span>${tag}</span>`));
