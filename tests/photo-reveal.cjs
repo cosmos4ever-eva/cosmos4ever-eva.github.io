@@ -1,5 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const css=fs.readFileSync('landing.css','utf8');
+const html=fs.readFileSync('index.html','utf8');
 assert.match(css,/#main>\.about>\.about-photo-field\{[^}]*z-index:0/);
 assert.match(css,/#main>\.about>\.about-photo-field:has\(\.about-photo:is\(:hover,:focus-visible\)\)\{z-index:5/);
 assert.match(css,/\.about-photo\{[^}]*opacity:\.16/);
@@ -11,4 +12,8 @@ assert.match(css,/photo-edge-flow-reverse 8\.4s steps\(38,end\) -2\.7s infinite/
 assert.match(css,/@keyframes photo-edge-flow\{/);
 assert.doesNotMatch(css,/linear-gradient\(#d8e3ed 0 0\) 7% 17%/);
 assert.doesNotMatch(css,/border-color:rgba\(241,234,220,\.78\)/);
+assert.equal((html.match(/class="photo-idle-glint /g)||[]).length,5);
+assert.match(html,/class="about-light-hint">轻触以点亮</);
+assert.match(css,/@keyframes photo-idle-glint\{/);
+assert.match(css,/\.about-photo-field:has\(\.about-photo:nth-child\(1\):is\(:hover,:focus-visible\)\)>\.glint-1/);
 console.log('PASS: dark photo collage dissolves into irregular particles at its edges');
