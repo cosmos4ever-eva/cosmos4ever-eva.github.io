@@ -6,6 +6,7 @@ assert.match(html,/echo atlas · 个性化照片日记/);
 assert.match(html,/PHOTO DIARY · USER-CONTROLLED AI/);
 assert.match(html,/AI 只在用户选择并授权后生成可编辑草稿、标签与回顾问题，最终保存始终由用户确认/);
 for(const tag of ['照片日记','用户授权','可编辑 AI 草稿','隐私边界'])assert.ok(html.includes(`<span>${tag}</span>`));
+assert.match(html,/href="echo-atlas\.html">查看项目/);
 assert.match(html,/href="https:\/\/github\.com\/cosmos4ever-eva\/echo-atlas"/);
 assert.doesNotMatch(html,/手势圣诞树|gesture-christmas-tree|03 \/ GAMES/);
 console.log('PASS: third overview card presents Echo Atlas with verified product boundaries');

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('echo-atlas.html','utf8');
+const css=fs.readFileSync('echo-atlas.css','utf8');
+const js=fs.readFileSync('echo-atlas.js','utf8');
+for(const phrase of ['Echo Atlas','摄影先于功能','声音由用户触发','AI 只提供草稿','私人数据不公开'])assert.ok(html.includes(phrase));
+for(const asset of ['assets/echo-cosmos-demo.png','assets/echo-assistant-demo.png'])assert.ok(html.includes(asset));
+assert.match(html,/完整写入能力仍在本地运行/);
+assert.match(css,/@media\(max-width:800px\)/);
+assert.match(js,/aria-pressed/);
+console.log('PASS: Echo Atlas public case study has verified scope, responsive layout and gallery controls');

@@ -31,7 +31,7 @@
   const projects=[
     {title:'LEARNING ASSISTANT',summary:'课程问答、学习计划与练习反馈',href:'overview.html#nlp'},
     {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'overview.html#fitmind'},
-    {title:'Echo Atlas · 私人摄影记录',summary:'照片展览、回想问题与可编辑 AI 草稿',href:'index.html#echo-atlas'}
+    {title:'Echo Atlas · 私人摄影记录',summary:'照片展览、回想问题与可编辑 AI 草稿',href:'echo-atlas.html'}
   ];
   let activeProject=0,planetTint=0;
   let system;
@@ -122,8 +122,8 @@
     showShot(0);
     requestAnimationFrame(updateTabArrows);
     const demo=dossier.querySelector('.project-demo-link');
-    demo.href=['https://nlp-rag-learning-assistant.streamlit.app/','https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html','https://github.com/cosmos4ever-eva/echo-atlas'][activeProject];
-    demo.textContent=activeProject===2?'查看项目代码 ↗':'体验 Demo ↗';
+    demo.href=['https://nlp-rag-learning-assistant.streamlit.app/','https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html','echo-atlas.html'][activeProject];
+    demo.textContent=activeProject===2?'查看项目 ↗':'体验 Demo ↗';
     if(!ready){planetImage.style.filter=activeProject===1?'hue-rotate(170deg)':'none';return;}
     if(reduced.matches){planetTint=activeProject===1?1:0;draw(clock);}else start();
   }
