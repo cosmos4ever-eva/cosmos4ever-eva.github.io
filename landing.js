@@ -30,13 +30,15 @@
   const projectTitle=dossier.querySelector('.planet-project-title'),projectSummary=dossier.querySelector('.planet-project-summary');
   const projects=[
     {title:'LEARNING ASSISTANT',summary:'课程问答、学习计划与练习反馈',href:'overview.html#nlp'},
-    {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'overview.html#fitmind'}
+    {title:'FitMind · 居家训练复盘',summary:'动作分析、训练复盘与个人 Agent',href:'overview.html#fitmind'},
+    {title:'Echo Atlas · 私人摄影记录',summary:'照片展览、回想问题与可编辑 AI 草稿',href:'index.html#echo-atlas'}
   ];
   let activeProject=0,planetTint=0;
   let system;
   const descriptions=[
     '基于 NLP 课程资料，结合学习问题与练习表现，提供有课程依据的个性化反馈与辅导，降低认知负荷，形成学习闭环。',
-    '上传居家训练视频，查看动作计数与复盘依据。通过对话纠正结果、表达偏好，让下一次训练建立在已确认的历史上。'
+    '上传居家训练视频，查看动作计数与复盘依据。通过对话纠正结果、表达偏好，让下一次训练建立在已确认的历史上。',
+    '通过展览、照片墙与记录重新浏览个人摄影。AI只在用户授权后提出回想问题与草稿，用户可修改、预览、应用和撤销。当前为本地原型，真实用户效果尚待验证。'
   ];
 
   function selectProject(index){
@@ -45,8 +47,8 @@
     projectLink.href=project.href;projectLink.setAttribute('aria-label',`打开 ${project.title}项目`);
     projectTitle.setAttribute('aria-label',project.title);
     const titleImage=document.createElement('img');titleImage.className='project-title-pixels';
-    titleImage.src=activeProject?'assets/fitmind-label-pixel.svg?v=51':'assets/nlp-label-pixel.svg?v=51';
-    titleImage.alt=activeProject?'FITMIND':'LEARNING ASSISTANT';projectTitle.replaceChildren(titleImage);
+    titleImage.src=['assets/nlp-label-pixel.svg?v=51','assets/fitmind-label-pixel.svg?v=51','assets/echo-atlas-label-pixel.svg'][activeProject];
+    titleImage.alt=['LEARNING ASSISTANT','FITMIND','ECHO ATLAS'][activeProject];projectTitle.replaceChildren(titleImage);
     dossier.querySelector('.planet-project-description').textContent=descriptions[activeProject];
 
 
@@ -55,9 +57,10 @@
     projectPanel.querySelector('.planet-project-description').textContent=descriptions[activeProject];
     projectPanel.querySelector('.satellite-land').href=project.href;
     if(system)system.select(activeProject);
-    projectSummary.textContent=activeProject?'把一次居家练习，变成可回看的复盘。':'把课程资料，变成下一步学习行动。';
+    projectSummary.textContent=['把课程资料，变成下一步学习行动。','把一次居家练习，变成可回看的复盘。','让照片留下线索，让表达仍属于自己。'][activeProject];
     dossier.querySelector('.dossier-number').textContent=`PROJECT / 0${activeProject+1}`;
-    dossier.querySelector('.dossier-category').textContent=activeProject?'FITNESS / AI':'EDUCATION / AI';
+    dossier.querySelector('.dossier-category').textContent=['EDUCATION / AI','FITNESS / AI','PHOTOGRAPHY / HUMAN-AI INTERACTION'][activeProject];
+    dossier.querySelector('.dossier-meta div:last-child dd').innerHTML='<i aria-hidden="true"></i>'+(activeProject===2?'本地原型':'在线 Demo');
     const preview=dossier.querySelector('.dossier-image');
     const imageLink=dossier.querySelector('.dossier-full-image');
     const pending=dossier.querySelector('.dossier-preview-pending');
@@ -73,7 +76,7 @@
     tabs.onscroll=updateTabArrows;
     if(!tabs.resizeObserver){tabs.resizeObserver=new ResizeObserver(()=>tabs.onscroll?.());tabs.resizeObserver.observe(tabs);}
 
-    const shots=activeProject?[
+    const shots=activeProject===2?[{label:'Echo Atlas 行星',src:'assets/echo-atlas-planet-original.gif?v=280',caption:'Echo Atlas · 项目标识，非产品截图'}]:activeProject===1?[
       {label:'01 上传视频',src:'assets/fitmind-upload-preview.jpg',caption:'上传视频 · 完整功能区域'},
       {label:'02 动作分析',src:'assets/fitmind-analysis-summary.png',detail:'assets/fitmind-analysis-feedback.png',caption:'动作分析·实际复盘 · 片段回看和反馈'},
       {label:'03 训练偏好',src:'assets/fitmind-preferences-preview.png',caption:'训练偏好 · 对话设置与高级参数'},
@@ -118,9 +121,11 @@
     shots.forEach((shot,index)=>{const tab=document.createElement('button');tab.type='button';tab.textContent=shot.label;tab.addEventListener('click',()=>showShot(index));tabs.append(tab);});
     showShot(0);
     requestAnimationFrame(updateTabArrows);
-    dossier.querySelector('.project-demo-link').href=activeProject?'https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html':'https://nlp-rag-learning-assistant.streamlit.app/';
-    if(!ready){planetImage.style.filter=activeProject?'hue-rotate(170deg)':'none';return;}
-    if(reduced.matches){planetTint=activeProject;draw(clock);}else start();
+    const demo=dossier.querySelector('.project-demo-link');
+    demo.href=['https://nlp-rag-learning-assistant.streamlit.app/','https://cosmos4ever-eva.github.io/fitmind/fitmind-demo.html','https://github.com/cosmos4ever-eva/echo-atlas'][activeProject];
+    demo.textContent=activeProject===2?'查看项目代码 ↗':'体验 Demo ↗';
+    if(!ready){planetImage.style.filter=activeProject===1?'hue-rotate(170deg)':'none';return;}
+    if(reduced.matches){planetTint=activeProject===1?1:0;draw(clock);}else start();
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const orbit=world.querySelector('.planet-orbit'),planetImage=orbit.querySelector('img');
@@ -414,7 +419,7 @@
   function draw(now) {
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     image.style.opacity='0';
-    planetTint+=(activeProject-planetTint)*.055;
+    planetTint+=((activeProject===1?1:0)-planetTint)*.055;
     projectLink.hidden=true;
     world.style.opacity=String(ease(progress));world.style.clipPath='none';
     // The original GIF is only a fallback; all scene pixels share this canvas.
@@ -611,7 +616,7 @@
     if(!saved||typeof saved.world!=='boolean')return;
     target=progress=saved.world?1:0;
     system.restore(saved.world&&saved.system?saved.system:{});
-    dossierOpen=!!(saved.world&&saved.system?.detail&&saved.dossierOpen);hero.classList.toggle('project-selected',!!(saved.world&&saved.system?.detail));selectProject(saved.project===1?1:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
+    dossierOpen=!!(saved.world&&saved.system?.detail&&saved.dossierOpen);hero.classList.toggle('project-selected',!!(saved.world&&saved.system?.detail));selectProject(Number.isInteger(saved.project)&&saved.project>=0&&saved.project<projects.length?saved.project:0);setInfoOpen(!!(saved.world&&saved.system?.detail&&saved.infoOpen));
     syncText();updateBack();
   }
   async function init(){

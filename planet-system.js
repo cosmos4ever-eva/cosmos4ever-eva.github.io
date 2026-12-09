@@ -48,7 +48,8 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   preview.append(hologramCorners,previewConnector,previewNumber,previewHeading,previewText,previewTags);picker.append(preview);
   const previews=[
     ['LEARNING ASSISTANT','把课程资料变成个性化学习辅导。',['课程问答','学习计划','练习反馈']],
-    ['FITMIND','居家训练的视频复盘助手。',['视频分析','动作反馈','训练记录']]
+    ['FITMIND','居家训练的视频复盘助手。',['视频分析','动作反馈','训练记录']],
+    ['ECHO ATLAS','照片、文字与声音组成的私人记忆空间。',['照片记录','人本 AI','自主表达']]
   ];
   previewHint.addEventListener('click',()=>{if(previewIndex>=0)enter(previewIndex);});
   function setSignText(element,text,offset=0){
@@ -92,9 +93,10 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   let amount=0,target=0,selected=0,previous=null,frozen=null,lastTime=0,orbitTime=0;
   const hovered=new Set(),focused=new Set();
   const disturbances=new Map();let trackSize="";
-  function radii(i,w,h){const scale=i===0?.72:1.18;return {rx:w*.31*scale,ry:h*.19*scale};}
+  function radii(i,w,h){const scale=[.72,1.18,.96][i];return {rx:w*.31*scale,ry:h*.19*scale};}
   const fitmindAtlas=new Image();fitmindAtlas.src='assets/fitmind-planet-frames.png';
-  const loaded=fitmindAtlas.decode().catch(()=>{});
+  const echoAtlas=new Image();echoAtlas.src='assets/echo-atlas-planet-frames.png?v=280';
+  const loaded=Promise.all([fitmindAtlas.decode().catch(()=>{}),echoAtlas.decode().catch(()=>{})]);
   const frames=new Map(),smooth=t=>t*t*(3-2*t);
   function orbitPoint(i,w,h,angle){
     const {rx,ry}=radii(i,w,h);
@@ -102,12 +104,12 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
     return {x:w*.5+Math.cos(angle)*rx,y:h*.62+Math.sin(angle)*ry};
   }
   function position(i,w,h,time){
-    const narrow=w<650,angle=(i===0?2.7:-.35)+time*Math.PI*2/(i===0?90:125);
+    const narrow=w<650,angle=[2.7,-.35,1.3][i]+time*Math.PI*2/[90,125,108][i];
     const point=orbitPoint(i,w,h,angle);
     return {...point,size:Math.min(w*(narrow?.22:.13),h*.22)*(i===0?.48:.64)};
   }
   function sprite(i,frame){
-    const source=i===1?fitmindAtlas:atlas;
+    const source=[atlas,fitmindAtlas,echoAtlas][i];
     if(!source.complete||!source.naturalWidth)return null;
     const key=i*60+frame;if(frames.has(key))return frames.get(key);
     const c=document.createElement('canvas');c.width=c.height=100;const ink=c.getContext('2d');
@@ -129,7 +131,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
     back(){target=0;},reset(){hidePreview();hovered.clear();focused.clear();target=0;amount=0;frozen=null;},
     select(i){selected=i;},
     snapshot(){return {detail:target===1,index:selected,orbitTime};},
-    restore(saved){hidePreview();hovered.clear();focused.clear();selected=saved.index===1?1:0;orbitTime=Number.isFinite(saved.orbitTime)?saved.orbitTime:0;target=saved.detail?1:0;amount=target;frozen=null;},
+    restore(saved){hidePreview();hovered.clear();focused.clear();selected=Number.isInteger(saved.index)&&saved.index>=0&&saved.index<buttons.length?saved.index:0;orbitTime=Number.isFinite(saved.orbitTime)?saved.orbitTime:0;target=saved.detail?1:0;amount=target;frozen=null;},
     draw(ctx,w,h,time,visibility,pointer={active:false}){
       const dt=Math.max(0,Math.min(.07,time-lastTime));lastTime=time;
       drawExploreOrbit(dt);
@@ -137,18 +139,18 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
       amount=reduced.matches?target:Math.max(0,Math.min(1,amount+(target?1:-1)*dt/1.65));
       const u=smooth(amount),appear=smooth(Math.max(0,Math.min(1,(visibility-.55)/.45)));
       if(amount===0)frozen=null;
-      const positions=[0,1].map(i=>position(i,w,h,reduced.matches?0:orbitTime));previous=positions;
+      const positions=buttons.map((_,i)=>i).map(i=>position(i,w,h,reduced.matches?0:orbitTime));previous=positions;
       picker.hidden=visibility<.98||amount>.001||target===1;
       ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=appear*(1-u);
       // Brighter square segments, spaced by screen distance along each ellipse.
       const block=Math.max(2,Math.round(w/420));
       const sizeKey=w+','+h;if(sizeKey!==trackSize){disturbances.clear();trackSize=sizeKey;}
       const response=1-Math.exp(-dt*9),radius=Math.min(115,Math.max(65,w*.075));
-      for(let i=0;i<2;i++){
+      for(let i=0;i<buttons.length;i++){
         const {rx,ry}=radii(i,w,h);
         const circumference=Math.PI*(3*(rx+ry)-Math.sqrt((3*rx+ry)*(rx+3*ry)));
         const steps=Math.ceil(circumference/(block*3));
-        const travel=reduced.matches?0:orbitTime*Math.PI*2/(i===0?90:125);
+        const travel=reduced.matches?0:orbitTime*Math.PI*2/[90,125,108][i];
         for(let j=0;j<steps;j++){
           const a=j/steps*Math.PI*2+travel;
           const point=orbitPoint(i,w,h,a);
@@ -177,14 +179,14 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
         ctx.fillStyle=Math.abs(row)<2?'#fff3d2':'#d5b77a';
         for(let column=0;column<2;column++)ctx.fillRect(Math.round(w*.5-cursorWidth/2+column*(cursorBlock+2)),Math.round(h*.62+row*cursorStep),cursorBlock,cursorBlock);
       }
-      for(let i=0;i<2;i++){
+      for(let i=0;i<buttons.length;i++){
         const p=frozen?.[i]||positions[i];
         const landingPhase=smooth(amount);
         const detailSize=Math.min(w*.64,h*.83),endX=w<650?w*.13:w*.18,endY=h*.87;
         let x=p.x,y=p.y,size=p.size;
         if(i===selected){x=p.x+(endX-p.x)*landingPhase;y=p.y+(endY-p.y)*landingPhase;size+=(detailSize-size)*landingPhase;}
         ctx.globalAlpha=appear*(i===selected?1:1-u);
-        const img=sprite(i,reduced.matches?0:Math.floor(time*1000/510)%60);
+        const img=sprite(i,reduced.matches?0:Math.floor(time*1000/(i===2?170:510))%60);
         if(img)ctx.drawImage(img,Math.round(x-size/2),Math.round(y-size/2),Math.round(size),Math.round(size));
         else{ctx.fillStyle=i?'#8caacb':'#dfc58a';ctx.fillRect(x-size/2,y-size/2,size,size);}
         const button=buttons[i];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=p.size+'px';button.style.height=p.size+'px';
