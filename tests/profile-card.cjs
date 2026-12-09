@@ -5,7 +5,9 @@ for(const value of ['华东师范大学','统计学（计算机科学与技术�
 assert.match(html,/class="about-copy profile-card"/);
 assert.match(html,/class="profile-name" data-text="王若祎">王若祎<\/strong>/);
 assert.match(html,/class="profile-card-head"><strong class="profile-name"[^>]*>王若祎<\/strong><span>PROFILE CARD<\/span>/);
-assert.match(fs.readFileSync('landing.css','utf8'),/@keyframes profile-border-flow\{/);
+const css=fs.readFileSync('landing.css','utf8');
+assert.match(css,/\.about-copy\.profile-card\{overflow:visible;background:repeating-linear-gradient/);
+assert.match(css,/\.profile-card::before,\.profile-card::after\{display:none;animation:none\}/);
 assert.equal((html.match(/assets\/profile\/wang-ruoyi-\d\d\.jpg/g)||[]).length,5);
 assert.match(html,/class="about-photo-field"/);
 assert.equal((html.match(/class="about-photo"/g)||[]).length,5);
