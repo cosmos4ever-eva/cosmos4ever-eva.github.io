@@ -93,7 +93,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   let amount=0,target=0,selected=0,previous=null,frozen=null,lastTime=0,orbitTime=0;
   const hovered=new Set(),focused=new Set();
   const disturbances=new Map();let trackSize="";
-  function radii(i,w,h){const scale=[.72,1.18,.96][i];return {rx:w*.31*scale,ry:h*.19*scale};}
+  function radii(i,w,h){const scale=[.56,1.24,.90][i];return {rx:w*.31*scale,ry:h*.19*scale};}
   const fitmindAtlas=new Image();fitmindAtlas.src='assets/fitmind-planet-frames.png';
   const echoAtlas=new Image();echoAtlas.src='assets/echo-atlas-planet-frames.png?v=280';
   const loaded=Promise.all([fitmindAtlas.decode().catch(()=>{}),echoAtlas.decode().catch(()=>{})]);
@@ -106,7 +106,7 @@ window.createPlanetSystem=function(hero,atlas,reduced,onSelect){
   function position(i,w,h,time){
     const narrow=w<650,angle=[2.7,-.35,1.3][i]+time*Math.PI*2/[90,125,108][i];
     const point=orbitPoint(i,w,h,angle);
-    return {...point,size:Math.min(w*(narrow?.22:.13),h*.22)*(i===0?.48:.64)};
+    return {...point,size:Math.min(w*(narrow?.22:.13),h*.22)*(i===0?.48:.64)*.84};
   }
   function sprite(i,frame){
     const source=[atlas,fitmindAtlas,echoAtlas][i];
